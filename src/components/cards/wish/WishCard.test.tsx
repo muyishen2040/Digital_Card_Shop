@@ -12,6 +12,7 @@ describe("Make a Wish recipient experience", () => {
     );
 
     expect(html).toContain('aria-label="Blow out the birthday candle"');
+    expect(html).toContain("/cards/make-a-wish/cake.webp");
     expect(html).toContain("To Morgan,");
     expect(html).toContain("Have an amazing birthday!");
     expect(html).toContain("— Riley");

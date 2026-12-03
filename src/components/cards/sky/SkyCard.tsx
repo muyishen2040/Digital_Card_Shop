@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { CardPersonalization } from "@/types/card";
 import { toPreviewContent } from "@/lib/cards/personalization";
@@ -8,39 +9,13 @@ import { finishFold, toggleFold } from "@/lib/cards/fold";
 import type { FoldPhase } from "@/lib/cards/fold";
 import styles from "./SkyCard.module.css";
 
-const SMALL_STARS = [
-  [11, 14], [21, 29], [33, 11], [42, 56], [58, 18], [72, 31],
-  [85, 15], [92, 56], [13, 73], [26, 87], [53, 79], [77, 82],
-] as const;
+export const SKY_ARTWORK_SRC = "/cards/same-sky/celestial.webp";
 
-function Crescent({ className = "" }: { className?: string }) {
+function MoonMark({ className = "" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 88 88" fill="none" aria-hidden="true" focusable="false">
-      <path
-        d="M64 12a35 35 0 1 0 11 61 34 34 0 0 1-11-61Z"
-        fill="#F1E3BF"
-        stroke="#F6ECD4"
-        strokeWidth="1.3"
-      />
-      <path d="M25 68c7 7 17 10 25 10" stroke="#E8CF9D" strokeWidth="1.1" strokeLinecap="round" opacity=".55" />
+    <svg className={className} width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true" focusable="false">
+      <path d="M16.5 4a9 9 0 1 0 3.2 16.5 8 8 0 0 1-3.2-16.5Z" fill="#b79658" />
     </svg>
-  );
-}
-
-function CelestialArt({ inside = false }: { inside?: boolean }) {
-  return (
-    <div className={inside ? styles.insideArt : styles.coverArt} aria-hidden="true">
-      <Crescent className={styles.moon} />
-      <svg className={styles.constellation} viewBox="0 0 300 310" fill="none" focusable="false">
-        <path d="M49 170L114 102L181 143L255 60" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeDasharray="2 5" />
-        {[[49,170],[114,102],[181,143],[255,60]].map(([x,y]) => (
-          <g key={`${x}-${y}`}>
-            <circle cx={x} cy={y} r="3.3" fill="currentColor"/>
-            <path d={`M${x} ${y - 11}v22M${x-11} ${y}h22`} stroke="currentColor" strokeWidth=".8" opacity=".72" />
-          </g>
-        ))}
-      </svg>
-    </div>
   );
 }
 
@@ -85,11 +60,7 @@ export function SkyCard({ content }: { content: CardPersonalization }) {
 
   return (
     <main className={styles.sky} aria-label="Under the Same Sky greeting card">
-      <div className={styles.atmosphere} aria-hidden="true">
-        {SMALL_STARS.map(([x, y]) => (
-          <span key={`${x}-${y}`} className={styles.ambientStar} style={{ left: `${x}%`, top: `${y}%` }} />
-        ))}
-      </div>
+      <div className={styles.paperGrain} aria-hidden="true" />
       <div className={styles.scene}>
         <div className={`${styles.book} ${unfolded ? styles.unfolded : ""} ${phase === "open" ? styles.fullyOpen : ""}`}>
           <section
@@ -105,7 +76,9 @@ export function SkyCard({ content }: { content: CardPersonalization }) {
               tabIndex={-1}
               aria-label={`Message for ${note.recipientName}`}
             >
-              <span className={styles.insideSun} aria-hidden="true">✧</span>
+              <span className={styles.insideMark} aria-hidden="true">
+                <MoonMark />
+              </span>
               <h1>For {note.recipientName}</h1>
               <p className={styles.message}>{note.message}</p>
               <p className={styles.signature}>— {note.senderName}</p>
@@ -117,9 +90,15 @@ export function SkyCard({ content }: { content: CardPersonalization }) {
               onClick={activateFold}
               disabled={phase !== "open"}
             >
-              <span className={styles.cornerShape} aria-hidden="true" />
+              <svg viewBox="0 0 56 56" fill="none" aria-hidden="true" focusable="false">
+                <path d="M8 0H56V48L8 0Z" fill="#e2dfd8" />
+                <path d="M8 0L56 48" stroke="#bab4aa" strokeWidth="1.2" />
+                <path d="M11 1L55 45" stroke="rgba(255,255,255,0.7)" strokeWidth="1.1" />
+                <path d="M8 0L26 18L8 21Z" fill="rgba(20,28,54,0.08)" />
+              </svg>
             </button>
           </section>
+
           <button
             ref={coverRef}
             type="button"
@@ -131,13 +110,40 @@ export function SkyCard({ content }: { content: CardPersonalization }) {
             onTransitionEnd={settleFold}
           >
             <span className={`${styles.face} ${styles.front}`}>
+              <Image
+                src={SKY_ARTWORK_SRC}
+                alt=""
+                fill
+                sizes="(max-width: 700px) 92vw, 440px"
+                className={styles.coverArtImage}
+                priority
+                unoptimized
+              />
+              <span className={styles.spine} aria-hidden="true" />
               <span className={styles.coverBorder} aria-hidden="true" />
-              <CelestialArt />
-              <span className={styles.coverTitle}>under the same sky</span>
-              <span className={styles.coverBottom} aria-hidden="true">✦</span>
+              <span className={styles.coverTitle}>
+                under the
+                <br />
+                same sky
+              </span>
             </span>
             <span className={`${styles.face} ${styles.inside}`}>
-              <CelestialArt inside />
+              <Image
+                src={SKY_ARTWORK_SRC}
+                alt=""
+                fill
+                sizes="(max-width: 700px) 92vw, 440px"
+                className={styles.insideArtImage}
+                unoptimized
+              />
+              <span className={styles.insideVeil} aria-hidden="true" />
+              <span className={styles.insideBorder} aria-hidden="true" />
+              <span className={styles.insideEmblem} aria-hidden="true">
+                <svg width="72" height="72" viewBox="0 0 72 72" fill="none" focusable="false">
+                  <circle cx="36" cy="36" r="30" stroke="#e4c98e" strokeWidth="0.7" strokeDasharray="2 4" opacity="0.58" />
+                  <path d="M42 20a16 16 0 1 0 5.4 29 14 14 0 0 1-5.4-29Z" fill="#e8cfa0" opacity="0.72" />
+                </svg>
+              </span>
             </span>
           </button>
         </div>

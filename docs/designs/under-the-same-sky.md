@@ -10,11 +10,11 @@ The sample route `/cards/same-sky` uses demo personalization, while expiring pri
 
 - **Feeling:** Connection, stillness, tenderness across distance
 - **Character:** Cinematic, contemplative, intimate
-- **World:** Midnight indigo cover with a crescent moon, star points and fine celestial linework; a lighter moonlit interior with handwritten-feeling editorial display typography
+- **World:** Full-bleed midnight-indigo gouache and antique gold-leaf celestial cover (`/cards/same-sky/celestial.webp`) with a luminous crescent moon, watercolor clouds, fine orbital lines, misty nocturnal mountains, and hairline gold border; a warm moonlit ivory cotton interior with `Italiana` display lettering, `Lora` reading copy, and italic `Cormorant Garamond` signature
 - **Moment:** A single cover unfolds around a vertical spine, revealing a personalized right-hand page; folding the cover back restores the original card
-- **Signature:** Night sky on the front and a quieter constellation motif on the inside of the turning cover
+- **Signature:** Hand-painted night sky on the front cover and a muted moonlit wash with a delicate engraved crescent emblem on the inside of the turning cover
 
-Unlike A Little Sunshine, this design has **no envelope and no letter emerging from one**. The meaningful action is the entire folded greeting card opening into a spread. Unlike Make a Wish, the response is contemplative rather than celebratory.
+Unlike A Little Sunshine, this design has **no envelope and no letter emerging from one**. The meaningful action is the entire folded greeting card opening into a spread. Unlike Make a Wish, the response is contemplative rather than celebratory. Personal text is rendered as selectable DOM text, never baked into the cover artwork.
 
 ## Layout and motion
 
