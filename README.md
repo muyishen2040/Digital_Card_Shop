@@ -34,7 +34,7 @@ npm run build
 - `src/components/cards/` — Independently styled card interactions and the shared city-postcard renderer.
 - `src/lib/cards/` — Typed catalog, destination registry, validation and presentation helpers.
 - `src/server/cards/` — Server-only persistence, public-creation security, quotas and retention.
-- `public/cards/city-postcards/` — Independent front/back artwork and provenance records for each city.
+- `public/cards/` — Reviewed card artwork and provenance records grouped by collection (`general/`, `birthday/`, and `city-postcards/`).
 - `supabase/migrations/` — Versioned database changes; a merged file is **not** proof that a migration is applied.
 - `docs/` — [Architecture](docs/ARCHITECTURE.md), [product brief](docs/PRODUCT_BRIEF.md), [card design specifications](docs/designs/README.md), [roadmap](docs/ROADMAP.md), [implementation plans](docs/plans/README.md), and [archived plans](docs/archive/README.md).
 

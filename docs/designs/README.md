@@ -4,22 +4,22 @@ This folder holds maintained design specifications for shipped card experiences.
 
 ## General Cards
 
-- [A Little Sunshine](a-little-sunshine.md): warm stationery, an envelope reveal and a personal letter.
-- [Under the Same Sky](under-the-same-sky.md): distance and connection through a fold-open night-sky card.
+- [A Little Sunshine](general/little-sunshine.md): warm stationery, an envelope reveal and a personal letter.
+- [Under the Same Sky](general/same-sky.md): distance and connection through a fold-open night-sky card.
 
 ## Birthday Cards
 
-- [Make a Wish](make-a-wish.md): a candle-led birthday reveal and brief celebratory confetti.
-- [Velvet Encore](velvet-encore.md): part theatrical curtains to reveal a birthday note.
-- [Birthday Bloom](birthday-bloom.md): unfurl a garden bloom to reveal a botanical letter.
-- [Golden Parcel](golden-parcel.md): untie a present and discover a note.
-- [Another Orbit](another-orbit.md): launch an illustrated rocket and reveal a birthday mission.
-- [Birthday Record](birthday-record.md): slide a vinyl record from its sleeve to discover liner notes.
+- [Make a Wish](birthday/make-a-wish.md): a candle-led birthday reveal and brief celebratory confetti.
+- [Velvet Encore](birthday/velvet-encore.md): part theatrical curtains to reveal a birthday note.
+- [Birthday Bloom](birthday/birthday-bloom.md): unfurl a garden bloom to reveal a botanical letter.
+- [Golden Parcel](birthday/golden-parcel.md): untie a present and discover a note.
+- [Another Orbit](birthday/another-orbit.md): launch an illustrated rocket and reveal a birthday mission.
+- [Birthday Record](birthday/birthday-record.md): slide a vinyl record from its sleeve to discover liner notes.
 
 ## City Postcards
 
-- [Collection design](city-postcards.md): the repeatable postcard layout and interaction.
-- [Artwork playbook](city-postcard-artwork-playbook.md): creation and review of each city's artwork.
+- [Collection design](city-postcards/design.md): the repeatable postcard layout and interaction.
+- [Artwork playbook](city-postcards/artwork-playbook.md): creation and review of each city's artwork.
 
 ## Designing a new card
 

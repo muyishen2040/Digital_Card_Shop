@@ -4,7 +4,7 @@
 
 - **Feeling:** Admiration and celebration
 - **Character:** Theatrical, refined, gilded
-- **World:** Full-bleed antique Parisian theater proscenium (`/cards/velvet-encore/proscenium.webp`) framed by sculpted burgundy velvet curtains with antique-gold bullion fringe
+- **World:** Full-bleed antique Parisian theater proscenium (`/cards/birthday/velvet-encore.webp`) framed by sculpted burgundy velvet curtains with antique-gold bullion fringe
 - **Reveal moment:** Parting the velvet curtains unveils a spotlit opera-playbill birthday note on the warm footlit stage
 - **Signature detail:** An antique-gold curtain tassel returns the stage to its closed state
 - **Typography:** Italiana, Lora, and italic Cormorant Garamond via `next/font/google`

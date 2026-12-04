@@ -110,7 +110,7 @@
 .envelopeLiner {
   position: absolute;
   inset: 0;
-  background: url("/cards/little-sunshine/botanical.webp") right bottom / cover no-repeat;
+  background: url("/cards/general/little-sunshine.webp") right bottom / cover no-repeat;
   clip-path: polygon(1.5% 1%, 98.5% 1%, 50% 56%);
 }
 
@@ -159,7 +159,7 @@
   filter: drop-shadow(0 4px 5px rgba(84, 54, 32, 0.16));
 }
 .envelopeFlapInner {
-  background: url("/cards/little-sunshine/botanical.webp") center / cover no-repeat;
+  background: url("/cards/general/little-sunshine.webp") center / cover no-repeat;
   transform: rotateX(180deg);
 }
 

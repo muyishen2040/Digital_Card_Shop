@@ -8,7 +8,7 @@ import { toPreviewContent } from "@/lib/cards/personalization";
 import { cardTextStyle } from "@/lib/cards/text-size";
 import styles from "./WishCard.module.css";
 
-export const WISH_ARTWORK_SRC = "/cards/make-a-wish/cake.webp";
+export const WISH_ARTWORK_SRC = "/cards/birthday/make-a-wish.webp";
 
 const CONFETTI_SPECKS = [
   { x: 14, y: 22, dx: "-16px", dy: "-18px", rot: "-32deg", w: 7, h: 11, r: "2px", c: "#d8aa65", d: "0ms" },

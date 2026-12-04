@@ -17,7 +17,7 @@ describe("A Little Sunshine interaction controls", () => {
 
     expect(html).toContain('aria-label="Open the envelope for Alex"');
     expect(html).toContain('aria-label="Fold the letter back into the envelope"');
-    expect(html).toContain("/cards/little-sunshine/botanical.webp");
+    expect(html).toContain("/cards/general/little-sunshine.webp");
     expect(html).not.toContain("Close the letter and replay");
     expect(html).not.toContain('title="Replay"');
     expect(html.match(/<button\b/g)).toHaveLength(2);
