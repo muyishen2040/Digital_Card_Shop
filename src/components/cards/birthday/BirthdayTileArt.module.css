@@ -120,7 +120,9 @@
 }
 
 .record {
-  background: linear-gradient(175deg, #0b1d24 0%, #142c35 55%, #1d1612 100%);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(242, 196, 126, 0.28) 0%, rgba(48, 108, 120, 0.28) 44%, transparent 74%),
+    linear-gradient(175deg, #1c4652 0%, #14323c 55%, #191d20 100%);
   align-items: end;
   padding-bottom: 10%;
 }
@@ -132,21 +134,52 @@
 .recordLp {
   position: absolute;
   left: 50%;
-  top: -38%;
+  top: -42%;
   width: 92%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   transform: translateX(-50%);
-  background: repeating-radial-gradient(circle at 50% 50%, #161514 0 2px, #252321 2.5px, #121110 3.5px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  background: repeating-radial-gradient(circle at 50% 50%, #191817 0 2px, #312f2c 2.6px, #131211 3.6px);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.58),
+    inset 0 0 0 1.5px rgba(255, 240, 210, 0.28);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.recordLp::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 16deg,
+    transparent 0deg,
+    rgba(255, 244, 222, 0.26) 30deg,
+    transparent 64deg,
+    transparent 188deg,
+    rgba(255, 244, 222, 0.2) 220deg,
+    transparent 254deg
+  );
+}
+.recordLpLabel {
+  position: relative;
+  z-index: 1;
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fae6ba, #d29746 76%, #a66c28 100%);
+  box-shadow: inset 0 0 0 2px rgba(72, 42, 16, 0.32), inset 0 0 0 5px rgba(255, 245, 220, 0.24);
   display: grid;
   place-items: center;
 }
-.recordLpLabel {
-  width: 40%;
-  height: 40%;
+.recordLpLabel::after {
+  content: "";
+  width: 18%;
+  height: 18%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fae6ba, #c88e40);
+  background: #163742;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 0 1.2px rgba(255, 240, 210, 0.5);
 }
 .recordSleeve {
   position: relative;
@@ -156,5 +189,6 @@
   height: 100%;
   border-radius: 3px;
   overflow: hidden;
+  background: #17343e;
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
 }
