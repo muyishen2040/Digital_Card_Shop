@@ -13,6 +13,51 @@ import { BirthdayTileArt } from "@/components/cards/birthday/BirthdayTileArt";
 import { isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
 import styles from "./page.module.css";
 
+/** Hand-poured terracotta wax seal embossed with the Sunshine starburst emblem. */
+function SunshineWaxSeal() {
+  return (
+    <svg className={styles.paperSeal} viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="tileSunshineWax" cx="34%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#df9882" />
+          <stop offset="48%" stopColor="#b8654f" />
+          <stop offset="86%" stopColor="#863d2d" />
+          <stop offset="100%" stopColor="#692d20" />
+        </radialGradient>
+        <radialGradient id="tileSunshineWell" cx="62%" cy="66%" r="64%">
+          <stop offset="0%" stopColor="#c5745d" />
+          <stop offset="72%" stopColor="#9d4c39" />
+          <stop offset="100%" stopColor="#773425" />
+        </radialGradient>
+      </defs>
+      <path
+        d="M31.5 4.8 C38.4 4.3 45.2 7.1 50.1 11.4 C55 15.8 58.6 21.6 59.1 28.4 C59.6 35.2 57.5 42.3 53.3 48 C49.1 53.6 42.6 58 35.4 59.2 C28.2 60.4 20.5 58.5 14.8 54 C9.1 49.4 5.2 42.4 4.8 35 C4.3 27.6 6.8 19.9 11.8 14.2 C16.8 8.6 24.4 5.2 31.5 4.8 Z"
+        fill="url(#tileSunshineWax)"
+      />
+      <path
+        d="M14.8 16.4 C19.8 10.6 27.2 7.9 35 8.4"
+        stroke="rgba(255, 226, 210, 0.52)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <circle cx="32" cy="32" r="20.2" fill="url(#tileSunshineWell)" stroke="rgba(88, 30, 18, 0.48)" strokeWidth="1.2" />
+      <circle cx="32" cy="32" r="18.6" stroke="rgba(255, 224, 208, 0.32)" strokeWidth="0.9" />
+      {/* Embossed starburst matching SunshineCard */}
+      <circle cx="32" cy="32" r="5.2" stroke="rgba(255, 232, 218, 0.88)" strokeWidth="1.5" />
+      <g stroke="rgba(255, 232, 218, 0.86)" strokeWidth="1.4" strokeLinecap="round">
+        <path d="M32 17.5v5.5M32 41v5.5M17.5 32h5.5M41 32h5.5" />
+        <path d="M21.8 21.8l3.9 3.9M38.3 38.3l3.9 3.9M42.2 21.8l-3.9 3.9M25.7 38.3l-3.9 3.9" />
+      </g>
+      <g fill="rgba(255, 232, 218, 0.82)">
+        <circle cx="32" cy="14.6" r="1.15" />
+        <circle cx="32" cy="49.4" r="1.15" />
+        <circle cx="14.6" cy="32" r="1.15" />
+        <circle cx="49.4" cy="32" r="1.15" />
+      </g>
+    </svg>
+  );
+}
+
 export default function ExperienceLibrary() {
   const [filter, setFilter] = useState<Filter>("all");
   const groups = getCollectionGroups(filter);
@@ -61,7 +106,7 @@ export default function ExperienceLibrary() {
                             unoptimized
                           />
                           <div className={styles.paperEnvelope} aria-hidden="true">
-                            <span className={styles.paperSeal} />
+                            <SunshineWaxSeal />
                           </div>
                         </>
                       )}

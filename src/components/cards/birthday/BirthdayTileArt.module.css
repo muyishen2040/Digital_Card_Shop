@@ -13,53 +13,100 @@
 .velvetCurtains {
   position: absolute;
   inset: 14% 9% 8% 9%;
-  background:
-    repeating-linear-gradient(90deg, rgba(14, 2, 5, 0.45) 0 8px, rgba(164, 42, 60, 0.22) 15px, rgba(18, 3, 7, 0.5) 26px),
-    linear-gradient(180deg, #3c0a14 0%, #6b1424 45%, #340810 100%);
-  border-bottom: 5px solid #d4a756;
+  display: flex;
+  overflow: hidden;
+  box-shadow: inset 0 8px 18px rgba(10, 1, 4, 0.55);
 }
-.velvetEmblem {
+.velvetPanel {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  background:
+    repeating-linear-gradient(90deg, rgba(14, 2, 5, 0.48) 0 7px, rgba(176, 48, 66, 0.24) 14px, rgba(18, 3, 7, 0.54) 24px),
+    linear-gradient(180deg, #3a0913 0%, #6d1424 44%, #31070f 100%);
+  border-bottom: 5px solid #d4a756;
+  box-shadow: inset 0 -2px 0 rgba(255, 236, 186, 0.45);
+}
+.velvetLeft {
+  border-right: 1px solid rgba(12, 2, 5, 0.72);
+  box-shadow: inset -6px 0 12px rgba(10, 2, 4, 0.48), inset 0 -2px 0 rgba(255, 236, 186, 0.45);
+}
+.velvetRight {
+  border-left: 1px solid rgba(255, 212, 148, 0.14);
+  box-shadow: inset 6px 0 12px rgba(10, 2, 4, 0.42), inset 0 -2px 0 rgba(255, 236, 186, 0.45);
+}
+.velvetClasp {
   position: relative;
   z-index: 2;
-  color: #f6e1ad;
-  font-size: 20px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  width: 44%;
+  max-width: 122px;
+  height: auto;
+  margin-top: 3%;
+  filter: drop-shadow(0 6px 14px rgba(10, 2, 4, 0.72));
 }
 
 .bloom { background: #fbf6ee; }
-.bloomVeil {
+.bloomGate {
   position: absolute;
   inset: 0;
-  background: rgba(251, 246, 238, 0.58);
+  display: flex;
 }
-.bloomSeal {
+.bloomDoor {
+  flex: 1;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 50%, rgba(251, 246, 238, 0.46) 0%, rgba(251, 246, 238, 0.24) 100%);
+}
+.bloomDoorLeft {
+  border-right: 1px solid rgba(164, 128, 108, 0.32);
+  box-shadow: inset -4px 0 10px rgba(120, 86, 68, 0.08);
+}
+.bloomDoorRight {
+  border-left: 1px solid rgba(255, 252, 246, 0.72);
+  box-shadow: inset 4px 0 10px rgba(120, 86, 68, 0.06);
+}
+.bloomSealSvg {
   position: relative;
   z-index: 2;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #e4a196 0%, #c4746a 50%, #984d45 95%);
-  box-shadow: 0 5px 14px rgba(96, 48, 40, 0.28), inset 0 1px 2px rgba(255, 232, 224, 0.5);
+  width: 50px;
+  height: 50px;
+  filter: drop-shadow(0 6px 12px rgba(96, 44, 36, 0.32));
 }
 
 .parcel { background: #172b24; }
 .parcelRibbonV, .parcelRibbonH {
   position: absolute;
   z-index: 2;
-  background: linear-gradient(135deg, #f6e4bc 0%, #c89d54 45%, #966c2e 100%);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.46);
 }
-.parcelRibbonV { top: 0; bottom: 0; left: 50%; width: 18px; transform: translateX(-50%); }
-.parcelRibbonH { left: 0; right: 0; top: 47%; height: 18px; transform: translateY(-50%); }
-.parcelKnot {
+.parcelRibbonV {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 18px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #986d2f 0%, #e7c988 26%, #faecc9 50%, #cca158 76%, #885f24 100%);
+  border-left: 1px solid rgba(255, 246, 218, 0.35);
+  border-right: 1px solid rgba(88, 58, 18, 0.55);
+}
+.parcelRibbonH {
+  left: 0;
+  right: 0;
+  top: 47%;
+  height: 18px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, #986d2f 0%, #e7c988 26%, #faecc9 50%, #cca158 76%, #885f24 100%);
+  border-top: 1px solid rgba(255, 246, 218, 0.35);
+  border-bottom: 1px solid rgba(88, 58, 18, 0.55);
+}
+.parcelBowSvg {
   position: relative;
   z-index: 3;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  margin-top: -6%;
-  background: radial-gradient(circle at 35% 30%, #faecc9, #c89d54 68%, #8c6228 100%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  width: 54%;
+  max-width: 150px;
+  height: auto;
+  margin-top: -1%;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.48));
 }
 
 .orbit { background: #0d1730; }
@@ -73,7 +120,9 @@
 }
 
 .record {
-  background: linear-gradient(175deg, #0b1d24 0%, #142c35 55%, #1d1612 100%);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(242, 196, 126, 0.28) 0%, rgba(48, 108, 120, 0.28) 44%, transparent 74%),
+    linear-gradient(175deg, #1c4652 0%, #14323c 55%, #191d20 100%);
   align-items: end;
   padding-bottom: 10%;
 }
@@ -85,21 +134,52 @@
 .recordLp {
   position: absolute;
   left: 50%;
-  top: -38%;
+  top: -42%;
   width: 92%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   transform: translateX(-50%);
-  background: repeating-radial-gradient(circle at 50% 50%, #161514 0 2px, #252321 2.5px, #121110 3.5px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  background: repeating-radial-gradient(circle at 50% 50%, #191817 0 2px, #312f2c 2.6px, #131211 3.6px);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.58),
+    inset 0 0 0 1.5px rgba(255, 240, 210, 0.28);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.recordLp::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 16deg,
+    transparent 0deg,
+    rgba(255, 244, 222, 0.26) 30deg,
+    transparent 64deg,
+    transparent 188deg,
+    rgba(255, 244, 222, 0.2) 220deg,
+    transparent 254deg
+  );
+}
+.recordLpLabel {
+  position: relative;
+  z-index: 1;
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fae6ba, #d29746 76%, #a66c28 100%);
+  box-shadow: inset 0 0 0 2px rgba(72, 42, 16, 0.32), inset 0 0 0 5px rgba(255, 245, 220, 0.24);
   display: grid;
   place-items: center;
 }
-.recordLpLabel {
-  width: 40%;
-  height: 40%;
+.recordLpLabel::after {
+  content: "";
+  width: 18%;
+  height: 18%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fae6ba, #c88e40);
+  background: #163742;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 0 1.2px rgba(255, 240, 210, 0.5);
 }
 .recordSleeve {
   position: relative;
@@ -109,5 +189,6 @@
   height: 100%;
   border-radius: 3px;
   overflow: hidden;
+  background: #17343e;
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
 }
