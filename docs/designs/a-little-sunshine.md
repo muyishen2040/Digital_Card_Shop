@@ -9,12 +9,12 @@ This specification covers the sample card at `/cards/little-sunshine` and person
 ## Art direction
 
 - **Emotion:** Warmth, remembrance, quiet delight
-- **Character:** Tactile, tender, lightly playful
-- **Material:** Peach-colored folded envelope, cream letter paper, soft afternoon light
+- **Character:** Tactile, tender, handmade
+- **Material:** Warm-sand cotton rag envelope with sculpted terracotta wax seal, watercolor-and-gouache botanical envelope liner and cream cotton letter paper (`/cards/little-sunshine/botanical.webp`), soft dappled afternoon light
 - **Hero interaction:** Tap/click to open the envelope; tap its letter's folded corner to fold the note back into the envelope
-- **Signature motif:** A round sun seal and restrained botanical details
+- **Signature motif:** Embossed sun wax seal, painted mimosa/chamomile/garden-rose botanicals revealed inside the flap and along the lower-right margin of the letter
 
-The artwork should feel coherent and handmade. Avoid floating interface labels, manufactured excitement, unrelated animations and excessive ornament.
+The artwork should feel cohesive and handmade, matching the illustrated Atelier Gouache craft across the core card collection. Personal text is always rendered as live HTML over a softly veiled cream reading zone—never baked into artwork. Avoid floating interface labels, manufactured excitement, unrelated animations and excessive ornament.
 
 ## Visual composition and typography
 

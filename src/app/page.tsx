@@ -6,6 +6,9 @@ import Image from "next/image";
 import { cardBrowseLabel, getCollectionGroups } from "@/lib/cards/catalog";
 import type { CollectionFilter as Filter } from "@/lib/cards/catalog";
 import { CollectionFilter } from "@/components/cards/CollectionFilter";
+import { SUNSHINE_ARTWORK_SRC } from "@/components/cards/sunshine/SunshineCard";
+import { SKY_ARTWORK_SRC } from "@/components/cards/sky/SkyCard";
+import { WISH_ARTWORK_SRC } from "@/components/cards/wish/WishCard";
 import styles from "./page.module.css";
 
 export default function ExperienceLibrary() {
@@ -46,21 +49,48 @@ export default function ExperienceLibrary() {
                   >
                     <div className={`${styles.art} ${styles[card.theme]}`}>
                       {card.theme === "sunshine" && (
-                        <div className={styles.paperEnvelope} aria-hidden="true">
-                          <span className={styles.paperSeal} />
-                        </div>
+                        <>
+                          <Image
+                            className={styles.sunshineThumbArt}
+                            src={SUNSHINE_ARTWORK_SRC}
+                            alt=""
+                            fill
+                            sizes="(max-width: 560px) 90vw, (max-width: 830px) 45vw, 350px"
+                            unoptimized
+                          />
+                          <div className={styles.paperEnvelope} aria-hidden="true">
+                            <span className={styles.paperSeal} />
+                          </div>
+                        </>
                       )}
                       {card.theme === "night-sky" && (
                         <div className={styles.nightScene} aria-hidden="true">
                           <span className={styles.nightBook}>
-                            <span className={styles.nightMoon} />
-                            <span className={styles.nightSpark}>✦</span>
+                            <Image
+                              className={styles.nightBookArt}
+                              src={SKY_ARTWORK_SRC}
+                              alt=""
+                              fill
+                              sizes="(max-width: 560px) 70vw, 240px"
+                              unoptimized
+                            />
+                            <span className={styles.nightBookBorder} />
                           </span>
                         </div>
                       )}
                       {card.theme === "birthday" && (
-                        <div className={styles.cakeScene} aria-hidden="true">
-                          <span className={styles.candle} />
+                        <div className={styles.cakeThumbScene} aria-hidden="true">
+                          <Image
+                            className={styles.cakeThumbArt}
+                            src={WISH_ARTWORK_SRC}
+                            alt=""
+                            fill
+                            sizes="(max-width: 560px) 90vw, (max-width: 830px) 45vw, 350px"
+                            unoptimized
+                          />
+                          <span className={styles.thumbCandle}>
+                            <span className={styles.thumbFlame} />
+                          </span>
                         </div>
                       )}
                       {card.theme === "city-postcard" && (

@@ -35,91 +35,138 @@
 }
 .tile:hover .art { box-shadow: 0 10px 32px rgba(52, 41, 32, .08); }
 .tile:focus-visible { outline: 3px solid #906d5a; outline-offset: 7px; }
-.sunshine { background: #f6e6d8; }
-.night-sky { background: #252d4b; }
-.birthday { background: #e9dcd8; }
+
+.sunshine {
+  background:
+    radial-gradient(ellipse 75% 65% at 80% 15%, rgba(255, 224, 168, 0.36), transparent 70%),
+    linear-gradient(155deg, #f5ece0 0%, #fbf6ee 52%, #efe3d2 100%);
+}
+.sunshineThumbArt {
+  object-fit: cover;
+  object-position: right bottom;
+  opacity: 0.56;
+  mix-blend-mode: multiply;
+}
 .paperEnvelope {
   position: relative;
-  width: 62%;
-  aspect-ratio: 1.5;
-  background: #dab098;
-  box-shadow: 0 14px 18px rgba(108, 67, 47, .11);
-  transform: rotate(-5deg);
+  z-index: 2;
+  width: 68%;
+  aspect-ratio: 1.44;
+  border-radius: 2px;
+  background: linear-gradient(160deg, #ead7c2 0%, #dfc5aa 100%);
+  box-shadow: 0 16px 26px rgba(78, 53, 33, .22), inset 0 0 0 1px rgba(255, 250, 242, .55);
+  transform: rotate(-3deg);
   transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+  overflow: hidden;
 }
 .paperEnvelope::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: #ebc9b1;
-  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  z-index: 2;
+  background: linear-gradient(175deg, #f6eadb 0%, #e7d1ba 88%);
+  clip-path: polygon(0 0, 100% 0, 50% 58%);
+  filter: drop-shadow(0 3px 4px rgba(84, 54, 32, .16));
 }
 .paperEnvelope::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, #edcdb7, #dba88a);
-  clip-path: polygon(0 33%, 50% 73%, 100% 33%, 100% 100%, 0 100%);
+  background: linear-gradient(155deg, #f2e4d3 0%, #e4ccb2 55%, #d9bc9f 100%);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
 }
 .paperSeal {
   position: absolute;
-  z-index: 2;
-  top: 40%; left: 50%;
-  width: 32px; height: 32px;
-  border: 2px solid #f1d9c9;
-  border-radius: 50%;
-  background: #b67a69;
+  z-index: 3;
+  top: 54%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 48% 52% 50% 50% / 51% 49% 51% 49%;
+  background: radial-gradient(circle at 32% 28%, #d7917b 0%, #b3624d 48%, #7f3929 100%);
+  box-shadow: 0 3px 8px rgba(72, 34, 22, .32), inset 0 1px 2px rgba(255, 222, 206, .5);
   transform: translate(-50%, -50%);
 }
-.tile:hover .paperEnvelope { transform: translateY(-6px) rotate(-3deg); }
+.tile:hover .paperEnvelope { transform: translateY(-6px) rotate(-1.5deg); }
+
+.night-sky { background: #0c1730; }
 .nightScene {
   position: relative;
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at 52% 35%, #485070, #252d4b 72%);
+  background:
+    radial-gradient(ellipse 68% 55% at 50% 35%, rgba(65, 92, 148, 0.34), transparent 72%),
+    linear-gradient(175deg, #070e1f 0%, #101d3a 60%, #162544 100%);
 }
 .nightBook {
   position: relative;
   display: block;
-  width: 60%;
-  aspect-ratio: 0.78;
-  border: 1px solid rgba(241, 229, 203, .32);
-  border-left: 5px solid #0b1530;
-  background: linear-gradient(160deg, #111b38, #29395e);
-  box-shadow: 12px 14px 20px rgba(4, 8, 23, .36), inset 9px 0 15px rgba(4, 8, 23, .21);
-  transform: rotate(-4deg);
-  transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+  width: 66%;
+  aspect-ratio: 3 / 4;
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  box-shadow:
+    12px 18px 28px rgba(2, 6, 18, .55),
+    inset 0 0 0 1px rgba(242, 224, 184, .22);
+  transform: rotate(-2.5deg);
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
 }
-.nightMoon {
-  position: absolute;
-  top: 19%; left: 23%;
-  width: 25%; aspect-ratio: 1;
-  border-radius: 50%;
-  background: #efe3c7;
-  box-shadow: 0 0 23px rgba(248, 230, 189, .17);
-}
-.nightMoon::after {
+.nightBook::before {
   content: "";
   position: absolute;
-  inset: -15% -31% 9% 27%;
-  border-radius: 50%;
-  background: #182442;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 10px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.36) 0%, rgba(255, 255, 255, 0.12) 30%, transparent 100%);
 }
-.nightSpark { position: absolute; top: 47%; left: 65%; color: #eed7aa; font: 34px Georgia, serif; }
-.tile:hover .nightBook { transform: rotate(-2deg) translateY(-5px); }
-.cakeScene {
+.nightBookArt { object-fit: cover; object-position: center; }
+.nightBookBorder {
+  position: absolute;
+  inset: 8px;
+  z-index: 3;
+  border: 1px solid rgba(235, 208, 152, 0.44);
+}
+.tile:hover .nightBook { transform: rotate(-1deg) translateY(-5px); }
+
+.birthday { background: #fbf6ee; }
+.cakeThumbScene {
   position: relative;
-  width: 47%; height: 30%;
-  margin-top: 18%;
-  border-radius: 8px 8px 15px 15px;
-  background: linear-gradient(#f5e6c8 0 19%, #d3a79b 20% 100%);
-  box-shadow: 0 13px 18px rgba(85, 61, 70, .1);
+  width: 100%;
+  height: 100%;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
 }
-.cakeScene::before { content: ""; position: absolute; top: -7%; left: 0; width: 100%; height: 23%; border-radius: 50%; background: #fff2e2; }
-.candle { position: absolute; width: 9px; height: 42px; left: calc(50% - 4px); top: -45px; background: #e8af88; }
-.candle::after { content: ""; position: absolute; width: 10px; height: 18px; top: -23px; left: -1px; border-radius: 80% 5% 75% 50%; transform: rotate(14deg); background: #e6ac61; }
+.cakeThumbArt {
+  object-fit: contain;
+  object-position: center bottom;
+}
+.thumbCandle {
+  position: absolute;
+  left: 50%;
+  bottom: 43%;
+  width: 8px;
+  height: 32px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #e5d8c5 0%, #fbf7ef 40%, #cfbda6 100%);
+  box-shadow: 0 2px 6px rgba(84, 52, 34, 0.22);
+}
+.thumbFlame {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  width: 11px;
+  height: 19px;
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 45% 50% at 50% 74%, #ffffff 0%, #fff7cc 42%, #ffbe52 74%, rgba(235, 102, 46, 0.85) 100%);
+  box-shadow: 0 0 14px rgba(255, 180, 68, 0.72);
+}
+.tile:hover .cakeThumbScene { transform: translateY(-4px); }
+
 .tileMeta { display: flex; justify-content: space-between; align-items: center; padding: 21px 2px 0; gap: 14px; }
 .tileMeta h3 { margin: 0 0 6px; font: normal 25px Georgia, serif; letter-spacing: -.025em; }
 .tileMeta span { color: #89807a; font: 12px Arial, sans-serif; }
@@ -137,7 +184,7 @@
   .art { aspect-ratio: 5 / 4; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .art, .paperEnvelope { transition: none; }
+  .art, .paperEnvelope, .nightBook, .cakeThumbScene { transition: none; }
 }
 
 .headerLinks { display:flex; align-items:center; gap:22px; }

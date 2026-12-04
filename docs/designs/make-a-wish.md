@@ -2,19 +2,19 @@
 
 ## Purpose
 
-Make a birthday greeting feel like a small celebration the recipient starts themselves. A handcrafted, colorful cake sits in a graphic paper-cut world. Tapping the candle extinguishes its flame; a short burst of paper confetti accompanies a playful birthday message. Tapping the wick again relights the candle and resets the scene.
+Make a birthday greeting feel like a small, tactile celebration the recipient starts themselves. An artisanal patisserie cake sits on warm ivory cotton paper, topped by a single lit wax taper candle. Tapping the candle extinguishes its flame; a wisp of smoke rises and a restrained burst of warm gold and berry-rose confetti accompanies a framed birthday note. Tapping the wick again relights the candle and resets the scene.
 
 The demo experience lives at `/cards/make-a-wish`. Personalized private cards use the same component at `/c/[token]`. The recipient view is not a shop, editor, checkout, or email preview.
 
 ## Creative identity
 
-- **Feeling:** Birthday excitement, affection, playful delight
-- **Character:** Graphic, charming, optimistic, tactile in a different way from stationery
-- **World:** Sunflower-yellow backdrop, coral-and-lavender layered cake, irregular cut-paper shapes, a restrained burst of colored paper
-- **Key interaction:** Touch the candle flame to blow it out; the flame becomes a little smoke curl and a personalized celebration poster appears
-- **Signature detail:** The candle remains in the scene, turning into a natural way to reset: touch the unlit wick to relight it
+- **Feeling:** Birthday warmth, affection, joyful anticipation
+- **Character:** Artisanal, celebratory, tactile, refined
+- **World:** Seamless warm-ivory cotton backdrop (`#fbf6ee`), gouache-and-oil-pastel buttercream patisserie cake on a fluted ceramic pedestal (`/cards/make-a-wish/cake.webp`), sculpted wax taper candle with a warm radial flame halo, and a restrained confetti burst in champagne gold, berry-rose, and sage
+- **Key interaction:** Touch the candle flame to blow it out; the flame extinguishes into a delicate rising smoke curl while a framed cream celebration note blooms cleanly in the open space above the cake
+- **Signature detail:** The candle remains planted in the cake, turning into a natural way to reset: touch the unlit wick to relight it
 
-The palette, illustrated cake and cheerful typography are deliberately different from Under the Same Sky's folded indigo night-sky card and A Little Sunshine's quiet folded envelope. The recipient never opens a paper envelope.
+The palette, illustrated patisserie cake, and living candlelight are deliberately distinct from Under the Same Sky's folded indigo night-sky card and A Little Sunshine's cotton envelope. The recipient never opens a paper envelope.
 
 ## Recipient journey
 
@@ -25,10 +25,10 @@ The palette, illustrated cake and cheerful typography are deliberately different
 
 ## Typography and art
 
-- Display: Fraunces, with rounded, spirited lettering in deep plum.
-- Body: DM Sans for a clear, approachable message.
-- Colors: Warm lemon and ochre, soft coral frosting, pale lilac poster, plum ink. Decorative confetti is a finite burst, not perpetual animation.
-- The main paper-cut illustration is an original inline SVG. All recipient text is live DOM text, not text baked into art.
+- Display: Fraunces for warm celebratory salutations in deep berry-plum (`#552c35`).
+- Body & signature: Lora for readable body copy and italic Cormorant Garamond for the sender signature.
+- Colors: Warm ivory cotton (`#fbf6ee`), buttercream, muted berry-rose glaze, champagne gold, and sage accents. Confetti is a single finite burst, not perpetual animation.
+- The cake centerpiece is a static 3:4 WebP gouache illustration (`/cards/make-a-wish/cake.webp`) with no candle, flame, or text baked in; the candle is a native interactive HTML control locked to the cake's 3:4 proportion so it aligns across mobile and desktop viewports. All recipient text is live DOM text.
 
 ## Accessibility, robustness and responsive behavior
 
