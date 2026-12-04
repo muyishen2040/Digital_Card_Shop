@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { SunshineCard } from "@/components/cards/sunshine/SunshineCard";
 import { SkyCard } from "@/components/cards/sky/SkyCard";
 import { WishCard } from "@/components/cards/wish/WishCard";
+import { BirthdayArtCard } from "@/components/cards/birthday/BirthdayArtCard";
+import { birthdayArtDemo, isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
 import { WISH_DEMO } from "@/lib/cards/wish-demo";
 import { SKY_DEMO } from "@/lib/cards/sky-demo";
 import { SUNSHINE_DEMO } from "@/lib/cards/personalization";
@@ -36,6 +38,9 @@ export default async function CardConceptPage({
   }
   if (slug === "make-a-wish") {
     return <WishCard content={WISH_DEMO} />;
+  }
+  if (isBirthdayArtSlug(slug)) {
+    return <BirthdayArtCard design={slug} content={birthdayArtDemo[slug]} />;
   }
 
   return (

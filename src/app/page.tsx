@@ -9,6 +9,8 @@ import { CollectionFilter } from "@/components/cards/CollectionFilter";
 import { SUNSHINE_ARTWORK_SRC } from "@/components/cards/sunshine/SunshineCard";
 import { SKY_ARTWORK_SRC } from "@/components/cards/sky/SkyCard";
 import { WISH_ARTWORK_SRC } from "@/components/cards/wish/WishCard";
+import { BirthdayTileArt } from "@/components/cards/birthday/BirthdayTileArt";
+import { isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
 import styles from "./page.module.css";
 
 export default function ExperienceLibrary() {
@@ -78,7 +80,10 @@ export default function ExperienceLibrary() {
                           </span>
                         </div>
                       )}
-                      {card.theme === "birthday" && (
+                      {card.theme === "birthday" && isBirthdayArtSlug(card.slug) && (
+                        <BirthdayTileArt slug={card.slug} />
+                      )}
+                      {card.theme === "birthday" && !isBirthdayArtSlug(card.slug) && (
                         <div className={styles.cakeThumbScene} aria-hidden="true">
                           <Image
                             className={styles.cakeThumbArt}

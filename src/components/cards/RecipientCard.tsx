@@ -3,7 +3,9 @@ import type { CardPersonalization } from "@/types/card";
 import { SunshineCard } from "./sunshine/SunshineCard";
 import { SkyCard } from "./sky/SkyCard";
 import { WishCard } from "./wish/WishCard";
+import { BirthdayArtCard } from "./birthday/BirthdayArtCard";
 import { CityPostcard } from "./postcard/CityPostcard";
+import { isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
 import { getCardTemplate } from "@/lib/cards/catalog";
 
 /** Reuse the exact recipient experience; private instances never get storefront chrome. */
@@ -14,6 +16,9 @@ export function renderRecipientCard(
   const template = getCardTemplate(templateSlug);
   if (template?.theme === "city-postcard") {
     return <CityPostcard design={template.postcard} content={content} />;
+  }
+  if (isBirthdayArtSlug(templateSlug)) {
+    return <BirthdayArtCard design={templateSlug} content={content} />;
   }
   switch (templateSlug) {
     case "little-sunshine":
