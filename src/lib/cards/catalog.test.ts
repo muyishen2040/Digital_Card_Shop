@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cardBrowseLabel, cardTemplates, getCardTemplate, getCollectionFilters, getCollectionGroups, getVisibleCardTemplates } from "./catalog";
+import { birthdayArtSlugs } from "./birthday/designs";
 import { cityPostcardManifests } from "./postcards/destinations";
 
 describe("card template catalog", () => {
@@ -63,7 +64,10 @@ describe("card template catalog", () => {
       "city-postcard-hong-kong", "city-postcard-taipei",
       ...cityPostcardManifests.map((destination) => destination.slug),
     ]));
-    expect(groups[1].cards.map((card) => card.slug)).toContain("make-a-wish");
+    expect(groups[1].cards.map((card) => card.slug)).toEqual(expect.arrayContaining([
+      "make-a-wish",
+      ...birthdayArtSlugs,
+    ]));
     expect(groups[2].cards.map((card) => card.slug)).toEqual(expect.arrayContaining(["little-sunshine", "same-sky"]));
   });
 

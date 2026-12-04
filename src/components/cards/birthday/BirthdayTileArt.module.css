@@ -1,0 +1,113 @@
+.tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.cover { object-fit: cover; object-position: center; }
+.stretch { object-fit: fill; }
+
+.velvet { background: #230d12; }
+.velvetCurtains {
+  position: absolute;
+  inset: 14% 9% 8% 9%;
+  background:
+    repeating-linear-gradient(90deg, rgba(14, 2, 5, 0.45) 0 8px, rgba(164, 42, 60, 0.22) 15px, rgba(18, 3, 7, 0.5) 26px),
+    linear-gradient(180deg, #3c0a14 0%, #6b1424 45%, #340810 100%);
+  border-bottom: 5px solid #d4a756;
+}
+.velvetEmblem {
+  position: relative;
+  z-index: 2;
+  color: #f6e1ad;
+  font-size: 20px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.bloom { background: #fbf6ee; }
+.bloomVeil {
+  position: absolute;
+  inset: 0;
+  background: rgba(251, 246, 238, 0.58);
+}
+.bloomSeal {
+  position: relative;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #e4a196 0%, #c4746a 50%, #984d45 95%);
+  box-shadow: 0 5px 14px rgba(96, 48, 40, 0.28), inset 0 1px 2px rgba(255, 232, 224, 0.5);
+}
+
+.parcel { background: #172b24; }
+.parcelRibbonV, .parcelRibbonH {
+  position: absolute;
+  z-index: 2;
+  background: linear-gradient(135deg, #f6e4bc 0%, #c89d54 45%, #966c2e 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+}
+.parcelRibbonV { top: 0; bottom: 0; left: 50%; width: 18px; transform: translateX(-50%); }
+.parcelRibbonH { left: 0; right: 0; top: 47%; height: 18px; transform: translateY(-50%); }
+.parcelKnot {
+  position: relative;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin-top: -6%;
+  background: radial-gradient(circle at 35% 30%, #faecc9, #c89d54 68%, #8c6228 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.orbit { background: #0d1730; }
+.orbitRocket {
+  position: relative;
+  z-index: 2;
+  width: 24%;
+  height: auto;
+  margin-top: 32%;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+
+.record {
+  background: linear-gradient(175deg, #0b1d24 0%, #142c35 55%, #1d1612 100%);
+  align-items: end;
+  padding-bottom: 10%;
+}
+.recordWrap {
+  position: relative;
+  width: 72%;
+  aspect-ratio: 1 / 1;
+}
+.recordLp {
+  position: absolute;
+  left: 50%;
+  top: -38%;
+  width: 92%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: repeating-radial-gradient(circle at 50% 50%, #161514 0 2px, #252321 2.5px, #121110 3.5px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  display: grid;
+  place-items: center;
+}
+.recordLpLabel {
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fae6ba, #c88e40);
+}
+.recordSleeve {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+}
