@@ -10,7 +10,7 @@ The demo experience lives at `/cards/make-a-wish`. Personalized private cards us
 
 - **Feeling:** Birthday warmth, affection, joyful anticipation
 - **Character:** Artisanal, celebratory, tactile, refined
-- **World:** Seamless warm-ivory cotton backdrop (`#fbf6ee`), gouache-and-oil-pastel buttercream patisserie cake on a fluted ceramic pedestal (`/cards/make-a-wish/cake.webp`), sculpted wax taper candle with a warm radial flame halo, and a restrained confetti burst in champagne gold, berry-rose, and sage
+- **World:** Seamless warm-ivory cotton backdrop (`#fbf6ee`), gouache-and-oil-pastel buttercream patisserie cake on a fluted ceramic pedestal (`/cards/birthday/make-a-wish.webp`), sculpted wax taper candle with a warm radial flame halo, and a restrained confetti burst in champagne gold, berry-rose, and sage
 - **Key interaction:** Touch the candle flame to blow it out; the flame extinguishes into a delicate rising smoke curl while a framed cream celebration note blooms cleanly in the open space above the cake
 - **Signature detail:** The candle remains planted in the cake, turning into a natural way to reset: touch the unlit wick to relight it
 
@@ -28,7 +28,7 @@ The palette, illustrated patisserie cake, and living candlelight are deliberatel
 - Display: Fraunces for warm celebratory salutations in deep berry-plum (`#552c35`).
 - Body & signature: Lora for readable body copy and italic Cormorant Garamond for the sender signature.
 - Colors: Warm ivory cotton (`#fbf6ee`), buttercream, muted berry-rose glaze, champagne gold, and sage accents. Confetti is a single finite burst, not perpetual animation.
-- The cake centerpiece is a static 3:4 WebP gouache illustration (`/cards/make-a-wish/cake.webp`) with no candle, flame, or text baked in; the candle is a native interactive HTML control locked to the cake's 3:4 proportion so it aligns across mobile and desktop viewports. All recipient text is live DOM text.
+- The cake centerpiece is a static 3:4 WebP gouache illustration (`/cards/birthday/make-a-wish.webp`) with no candle, flame, or text baked in; the candle is a native interactive HTML control locked to the cake's 3:4 proportion so it aligns across mobile and desktop viewports. All recipient text is live DOM text.
 
 ## Accessibility, robustness and responsive behavior
 

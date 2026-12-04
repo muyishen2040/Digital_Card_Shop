@@ -10,7 +10,7 @@ The sample route `/cards/same-sky` uses demo personalization, while expiring pri
 
 - **Feeling:** Connection, stillness, tenderness across distance
 - **Character:** Cinematic, contemplative, intimate
-- **World:** Full-bleed midnight-indigo gouache and antique gold-leaf celestial cover (`/cards/same-sky/celestial.webp`) with a luminous crescent moon, watercolor clouds, fine orbital lines, misty nocturnal mountains, and hairline gold border; a warm moonlit ivory cotton interior with `Italiana` display lettering, `Lora` reading copy, and italic `Cormorant Garamond` signature
+- **World:** Full-bleed midnight-indigo gouache and antique gold-leaf celestial cover (`/cards/general/same-sky.webp`) with a luminous crescent moon, watercolor clouds, fine orbital lines, misty nocturnal mountains, and hairline gold border; a warm moonlit ivory cotton interior with `Italiana` display lettering, `Lora` reading copy, and italic `Cormorant Garamond` signature
 - **Moment:** A single cover unfolds around a vertical spine, revealing a personalized right-hand page; folding the cover back restores the original card
 - **Signature:** Hand-painted night sky on the front cover and a muted moonlit wash with a delicate engraved crescent emblem on the inside of the turning cover
 

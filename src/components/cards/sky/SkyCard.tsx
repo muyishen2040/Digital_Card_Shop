@@ -9,7 +9,7 @@ import { finishFold, toggleFold } from "@/lib/cards/fold";
 import type { FoldPhase } from "@/lib/cards/fold";
 import styles from "./SkyCard.module.css";
 
-export const SKY_ARTWORK_SRC = "/cards/same-sky/celestial.webp";
+export const SKY_ARTWORK_SRC = "/cards/general/same-sky.webp";
 
 function MoonMark({ className = "" }: { className?: string }) {
   return (

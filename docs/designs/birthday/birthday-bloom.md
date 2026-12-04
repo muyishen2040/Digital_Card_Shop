@@ -4,7 +4,7 @@
 
 - **Feeling:** Joy, warmth, and renewal
 - **Character:** Botanical, luminous, handmade
-- **World:** Full-bleed watercolor celebration wreath of coral peonies, garden roses, anemones, forget-me-nots, and eucalyptus (`/cards/birthday-bloom/botanical.webp`) behind translucent cream-vellum gatefold doors
+- **World:** Full-bleed watercolor celebration wreath of coral peonies, garden roses, anemones, forget-me-nots, and eucalyptus (`/cards/birthday/birthday-bloom.webp`) behind translucent cream-vellum gatefold doors
 - **Reveal moment:** Unfurling the vellum doors opens onto a borderless organic watercolor reading halo directly within the floral wreath
 - **Signature detail:** A sculpted rose-terracotta botanical wax seal clasps the closed doors; a quiet close control folds the folio shut
 - **Typography:** Cormorant Garamond and Lora via `next/font/google`

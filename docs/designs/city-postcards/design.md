@@ -4,7 +4,7 @@
 
 City Postcards is a family of collectible, mobile-first cards that let a sender share a memory of a place with someone they care about. Use one repeatable visual grammar and one tactile postcard flip across destinations. Each city should feel recognizable and individually art-directed, not like a generic template with a name swapped.
 
-The [artwork generation playbook](city-postcard-artwork-playbook.md) describes one repeatable two-source-photo process. Each destination requires its own artwork, source-rights and rendering review regardless of whether multiple destinations share one pull request. See the [publishing guide](../CITY_POSTCARDS.md).
+The [artwork generation playbook](artwork-playbook.md) describes one repeatable two-source-photo process. Each destination requires its own artwork, source-rights and rendering review regardless of whether multiple destinations share one pull request. See the [publishing guide](../../CITY_POSTCARDS.md).
 
 ## Design identity
 
@@ -96,4 +96,4 @@ Store public design assets in a predictable directory, e.g. `public/cards/city-p
 - Run lint, type check, unit tests and production build, plus review rendered screenshots/recordings. An actual created private card opens without login.
 - Add a second approved destination without new interaction code to prove the pattern.
 
-Follow [the card design quality guide](../CARD_DESIGN_QUALITY.md) and [artwork playbook](city-postcard-artwork-playbook.md). This design specification does not itself authorize publication of any new destination.
+Follow [the card design quality guide](../../CARD_DESIGN_QUALITY.md) and [artwork playbook](artwork-playbook.md). This design specification does not itself authorize publication of any new destination.

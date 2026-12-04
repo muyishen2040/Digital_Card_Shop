@@ -4,7 +4,7 @@
 
 - **Feeling:** Curiosity, wonder, and adventure
 - **Character:** Poetic, nostalgic, celestial
-- **World:** Full-bleed Prussian-indigo and antique-gold astronomical atlas (`/cards/another-orbit/atlas.webp`) with a sculpted mid-century rocket poised along a dashed gold orbital arc
+- **World:** Full-bleed Prussian-indigo and antique-gold astronomical atlas (`/cards/birthday/another-orbit.webp`) with a sculpted mid-century rocket poised along a dashed gold orbital arc
 - **Reveal moment:** Launching the rocket sends it arcing smoothly into orbit near the moon while a translucent midnight-vellum note framed in dashed gold rises below
 - **Signature detail:** Tapping the orbiting rocket returns it cleanly to the launchpad
 - **Typography:** Italiana, Lora, and italic Cormorant Garamond via `next/font/google`

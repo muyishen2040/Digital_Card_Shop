@@ -10,11 +10,11 @@ import { cardTextStyle } from "@/lib/cards/text-size";
 import styles from "./BirthdayArtCard.module.css";
 
 export const BIRTHDAY_ARTWORK_SRCS: Readonly<Record<BirthdayArtSlug, string>> = {
-  "velvet-encore": "/cards/velvet-encore/proscenium.webp",
-  "birthday-bloom": "/cards/birthday-bloom/botanical.webp",
-  "golden-parcel": "/cards/golden-parcel/florentine.webp",
-  "another-orbit": "/cards/another-orbit/atlas.webp",
-  "birthday-record": "/cards/birthday-record/sleeve.webp",
+  "velvet-encore": "/cards/birthday/velvet-encore.webp",
+  "birthday-bloom": "/cards/birthday/birthday-bloom.webp",
+  "golden-parcel": "/cards/birthday/golden-parcel.webp",
+  "another-orbit": "/cards/birthday/another-orbit.webp",
+  "birthday-record": "/cards/birthday/birthday-record.webp",
 };
 
 const LABELS: Readonly<Record<BirthdayArtSlug, { card: string; open: string; close: string }>> = {

@@ -8,4 +8,4 @@ The project follows [Superpowers](https://github.com/obra/superpowers): agree on
 
 Once a feature is complete, update the relevant design specification and current operational documentation, then move only the finished implementation plan to [the archive](../archive/README.md). Do not leave completed plans here with repeated status notices.
 
-Reusable City Postcards references are the [design specification](../designs/city-postcards.md) and [artwork playbook](../designs/city-postcard-artwork-playbook.md). The [text-fit calibration](card-text-fit-calibration.md) provides QA cases and explicitly non-binding exploratory measurements.
+Reusable City Postcards references are the [design specification](../designs/city-postcards/design.md) and [artwork playbook](../designs/city-postcards/artwork-playbook.md). The [text-fit calibration](card-text-fit-calibration.md) provides QA cases and explicitly non-binding exploratory measurements.

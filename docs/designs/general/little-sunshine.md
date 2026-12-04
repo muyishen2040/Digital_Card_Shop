@@ -10,7 +10,7 @@ This specification covers the sample card at `/cards/little-sunshine` and person
 
 - **Emotion:** Warmth, remembrance, quiet delight
 - **Character:** Tactile, tender, handmade
-- **Material:** Warm-sand cotton rag envelope with sculpted terracotta wax seal, watercolor-and-gouache botanical envelope liner and cream cotton letter paper (`/cards/little-sunshine/botanical.webp`), soft dappled afternoon light
+- **Material:** Warm-sand cotton rag envelope with sculpted terracotta wax seal, watercolor-and-gouache botanical envelope liner and cream cotton letter paper (`/cards/general/little-sunshine.webp`), soft dappled afternoon light
 - **Hero interaction:** Tap/click to open the envelope; tap its letter's folded corner to fold the note back into the envelope
 - **Signature motif:** Embossed sun wax seal, painted mimosa/chamomile/garden-rose botanicals revealed inside the flap and along the lower-right margin of the letter
 
@@ -64,4 +64,4 @@ The other card concepts, Under the Same Sky and Make a Wish, are separate design
 
 The sender editor creates expiring private card instances, and the same card component renders both sample content and personalized recipient messages. Token validation, storage, and abuse controls are handled separately on the server. Email delivery and checkout are not part of this card design.
 
-See [CARD_DESIGN_QUALITY.md](../CARD_DESIGN_QUALITY.md) for cross-card design standards.
+See [CARD_DESIGN_QUALITY.md](../../CARD_DESIGN_QUALITY.md) for cross-card design standards.

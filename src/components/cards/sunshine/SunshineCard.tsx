@@ -7,7 +7,7 @@ import { toPreviewContent } from "@/lib/cards/personalization";
 import { cardTextStyle } from "@/lib/cards/text-size";
 import styles from "./SunshineCard.module.css";
 
-export const SUNSHINE_ARTWORK_SRC = "/cards/little-sunshine/botanical.webp";
+export const SUNSHINE_ARTWORK_SRC = "/cards/general/little-sunshine.webp";
 
 function SunSealEmblem() {
   return (

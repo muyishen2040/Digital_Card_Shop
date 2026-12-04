@@ -559,7 +559,7 @@
   top: 0;
   bottom: 0;
   width: 50.5%;
-  background-image: url("/cards/golden-parcel/florentine.webp");
+  background-image: url("/cards/birthday/golden-parcel.webp");
   background-repeat: repeat;
   background-size: max(50vw, 540px) auto;
   transition: transform 0.9s cubic-bezier(.22, 1, .36, 1), opacity 0.4s ease 0.42s;
