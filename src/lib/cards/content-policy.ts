@@ -17,6 +17,7 @@ export type CardContentPolicy = Readonly<{
 const RECOMMENDED_LENGTH: Readonly<Record<CardTheme, number>> = {
   sunshine: 240,
   "night-sky": 140,
+  general: 180,
   birthday: 100,
   "city-postcard": 180,
 };

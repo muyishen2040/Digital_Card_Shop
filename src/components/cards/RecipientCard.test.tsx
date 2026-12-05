@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { renderRecipientCard } from "./RecipientCard";
 import { birthdayArtSlugs } from "@/lib/cards/birthday/designs";
+import { generalArtSlugs } from "@/lib/cards/general/designs";
 import { cityPostcardManifests } from "@/lib/cards/postcards/destinations";
 
 const content = {
@@ -14,6 +15,9 @@ describe("private recipient card rendering", () => {
   it.each([
     ["little-sunshine", "Open the envelope for"] as const,
     ["same-sky", "Unfold the night-sky card"] as const,
+    ["paper-lantern", "Kindle and release the paper lantern"] as const,
+    ["heres-to-you", "Pop the champagne cork to read the celebration note"] as const,
+    ["raise-a-glass", "Clink the champagne glasses to read the toast"] as const,
     ["make-a-wish", "Blow out the birthday candle"] as const,
     ["velvet-encore", "Part the velvet theater curtains"] as const,
     ["birthday-bloom", "Unfurl the botanical birthday card"] as const,
@@ -64,7 +68,7 @@ describe("private recipient card rendering", () => {
     },
   );
 
-  it.each(["little-sunshine", "same-sky", "make-a-wish", ...birthdayArtSlugs,
+  it.each(["little-sunshine", "same-sky", ...generalArtSlugs, "make-a-wish", ...birthdayArtSlugs,
     ...cityPostcardManifests.map((destination) => destination.slug)])(
     "applies each text size to the reading region of %s",
     (slug) => {

@@ -6,6 +6,9 @@ This folder holds maintained design specifications for shipped card experiences.
 
 - [A Little Sunshine](general/little-sunshine.md): warm stationery, an envelope reveal and a personal letter.
 - [Under the Same Sky](general/same-sky.md): distance and connection through a fold-open night-sky card.
+- [Paper Lantern](general/paper-lantern.md): kindle and release a hand-painted sky lantern at twilight to reveal a dusk letter.
+- [Here's to You](general/heres-to-you.md): pop a hand-painted champagne cork for a celebratory milestone note.
+- [Raise a Glass](general/raise-a-glass.md): clink two hand-painted crystal coupes to unveil a warm toast.
 
 ## Birthday Cards
 

@@ -4,8 +4,10 @@ import { SunshineCard } from "./sunshine/SunshineCard";
 import { SkyCard } from "./sky/SkyCard";
 import { WishCard } from "./wish/WishCard";
 import { BirthdayArtCard } from "./birthday/BirthdayArtCard";
+import { GeneralArtCard } from "./general/GeneralArtCard";
 import { CityPostcard } from "./postcard/CityPostcard";
 import { isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
+import { isGeneralArtSlug } from "@/lib/cards/general/designs";
 import { getCardTemplate } from "@/lib/cards/catalog";
 
 /** Reuse the exact recipient experience; private instances never get storefront chrome. */
@@ -19,6 +21,9 @@ export function renderRecipientCard(
   }
   if (isBirthdayArtSlug(templateSlug)) {
     return <BirthdayArtCard design={templateSlug} content={content} />;
+  }
+  if (isGeneralArtSlug(templateSlug)) {
+    return <GeneralArtCard design={templateSlug} content={content} />;
   }
   switch (templateSlug) {
     case "little-sunshine":

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardBrowseLabel, cardTemplates, getCardTemplate, getCollectionFilters, getCollectionGroups, getVisibleCardTemplates } from "./catalog";
 import { birthdayArtSlugs } from "./birthday/designs";
+import { generalArtSlugs } from "./general/designs";
 import { cityPostcardManifests } from "./postcards/destinations";
 
 describe("card template catalog", () => {
@@ -68,7 +69,11 @@ describe("card template catalog", () => {
       "make-a-wish",
       ...birthdayArtSlugs,
     ]));
-    expect(groups[2].cards.map((card) => card.slug)).toEqual(expect.arrayContaining(["little-sunshine", "same-sky"]));
+    expect(groups[2].cards.map((card) => card.slug)).toEqual(expect.arrayContaining([
+      "little-sunshine",
+      "same-sky",
+      ...generalArtSlugs,
+    ]));
   });
 
   it("filters both browsing surfaces without duplicates or empty collections", () => {

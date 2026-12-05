@@ -1,4 +1,4 @@
-export type CardTheme = "sunshine" | "night-sky" | "birthday" | "city-postcard";
+export type CardTheme = "sunshine" | "night-sky" | "general" | "birthday" | "city-postcard";
 
 /** Trusted catalog artwork, never sender-provided image URLs or HTML. */
 export interface CityPostcardDesign {
@@ -14,7 +14,7 @@ export interface CityPostcardDesign {
 }
 
 export type CardCollectionId = "city-postcards" | "birthday" | "general";
-export type CardOccasion = "encouragement" | "friendship" | "birthday" | "travel" | "everyday";
+export type CardOccasion = "encouragement" | "friendship" | "celebration" | "birthday" | "travel" | "everyday";
 
 interface CardTemplateMetadata {
   slug: string;

@@ -10,7 +10,9 @@ import { SUNSHINE_ARTWORK_SRC } from "@/components/cards/sunshine/SunshineCard";
 import { SKY_ARTWORK_SRC } from "@/components/cards/sky/SkyCard";
 import { WISH_ARTWORK_SRC } from "@/components/cards/wish/WishCard";
 import { BirthdayTileArt } from "@/components/cards/birthday/BirthdayTileArt";
+import { GeneralTileArt } from "@/components/cards/general/GeneralTileArt";
 import { isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
+import { isGeneralArtSlug } from "@/lib/cards/general/designs";
 import styles from "./page.module.css";
 
 /** Hand-poured terracotta wax seal embossed with the Sunshine starburst emblem. */
@@ -124,6 +126,9 @@ export default function ExperienceLibrary() {
                             <span className={styles.nightBookBorder} />
                           </span>
                         </div>
+                      )}
+                      {card.theme === "general" && isGeneralArtSlug(card.slug) && (
+                        <GeneralTileArt slug={card.slug} />
                       )}
                       {card.theme === "birthday" && isBirthdayArtSlug(card.slug) && (
                         <BirthdayTileArt slug={card.slug} />
