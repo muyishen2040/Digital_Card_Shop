@@ -3,12 +3,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BIRTHDAY_ARTWORK_SRCS } from "@/components/cards/birthday/BirthdayArtCard";
+import { GENERAL_ARTWORK_SRCS, GENERAL_SPRITE_SRCS } from "@/components/cards/general/GeneralArtCard";
 import { SKY_ARTWORK_SRC } from "@/components/cards/sky/SkyCard";
 import { SUNSHINE_ARTWORK_SRC } from "@/components/cards/sunshine/SunshineCard";
 import { WISH_ARTWORK_SRC } from "@/components/cards/wish/WishCard";
 import { cardTemplates } from "./catalog";
 
-/** Pinned SHA-256 hashes for reviewed Atelier Gouache general and birthday illustrations. */
+/** Pinned SHA-256 hashes for reviewed Atelier Gouache general and birthday backdrops. */
 const approvedCardArtwork = [
   {
     collection: "general",
@@ -21,6 +22,24 @@ const approvedCardArtwork = [
     slug: "same-sky",
     url: SKY_ARTWORK_SRC,
     sha256: "be5bb6c4e4d5cbedf40ec5a5f153e7d521c71891ae0a0f07ee5f87fce91a0831",
+  },
+  {
+    collection: "general",
+    slug: "paper-lantern",
+    url: GENERAL_ARTWORK_SRCS["paper-lantern"],
+    sha256: "6195630586be2615b3420da9977b6655d889bc08c03877cb3c11d51c1eef2c87",
+  },
+  {
+    collection: "general",
+    slug: "heres-to-you",
+    url: GENERAL_ARTWORK_SRCS["heres-to-you"],
+    sha256: "e4d9cb27b788c920a002c0bb13d1ba14393ec50cc42f3804e7da61102c0b83fb",
+  },
+  {
+    collection: "general",
+    slug: "raise-a-glass",
+    url: GENERAL_ARTWORK_SRCS["raise-a-glass"],
+    sha256: "438ffd49ad92eb10a76a812aa722ff1c3e7f52bd6e6dc75fa434592132b2e226",
   },
   {
     collection: "birthday",
@@ -60,6 +79,39 @@ const approvedCardArtwork = [
   },
 ] as const;
 
+/** Pinned SHA-256 hashes for hand-painted transparent foreground sprites. */
+const approvedForegroundSprites = [
+  {
+    name: "paper-lantern-prop",
+    url: GENERAL_SPRITE_SRCS.paperLanternProp,
+    sha256: "adf3664bae92c63c8e1231ab03e939ae514999de3d0402897a74b6402ac95046",
+  },
+  {
+    name: "heres-to-you-bottle",
+    url: GENERAL_SPRITE_SRCS.heresToYouBottle,
+    sha256: "790ba89e35007df98f1525a7bbba6a649e07bd32c768a05c21676c3ebfa1fd4f",
+  },
+  {
+    name: "heres-to-you-cork",
+    url: GENERAL_SPRITE_SRCS.heresToYouCork,
+    sha256: "4d45868babf28ae18f4191666e46f253db563212805db34adf4e98905153fec6",
+  },
+  {
+    name: "raise-a-glass-coupe",
+    url: GENERAL_SPRITE_SRCS.raiseAGlassCoupe,
+    sha256: "1ff3be769eee69f8cbf09918067e70dff48a07779154bb7297db7973095b2cb6",
+  },
+] as const;
+
+function verifyWebp(url: string, sha256: string) {
+  const path = resolve(process.cwd(), "public", url.slice(1));
+  expect(existsSync(path), "Required artwork is missing: " + url).toBe(true);
+  const bytes = readFileSync(path);
+  expect(bytes.subarray(0, 4).toString("ascii")).toBe("RIFF");
+  expect(bytes.subarray(8, 12).toString("ascii")).toBe("WEBP");
+  expect(createHash("sha256").update(bytes).digest("hex")).toBe(sha256);
+}
+
 describe("general and birthday card artwork integrity", () => {
   it("pins every published general and birthday card template", () => {
     const publishedSlugs = cardTemplates
@@ -73,12 +125,14 @@ describe("general and birthday card artwork integrity", () => {
     "verifies the approved WebP artwork for $collection/$slug",
     ({ collection, slug, url, sha256 }) => {
       expect(url).toBe(`/cards/${collection}/${slug}.webp`);
-      const path = resolve(process.cwd(), "public", url.slice(1));
-      expect(existsSync(path), "Required artwork is missing: " + url).toBe(true);
-      const bytes = readFileSync(path);
-      expect(bytes.subarray(0, 4).toString("ascii")).toBe("RIFF");
-      expect(bytes.subarray(8, 12).toString("ascii")).toBe("WEBP");
-      expect(createHash("sha256").update(bytes).digest("hex")).toBe(sha256);
+      verifyWebp(url, sha256);
+    },
+  );
+
+  it.each(approvedForegroundSprites)(
+    "verifies the approved transparent foreground sprite for $name",
+    ({ url, sha256 }) => {
+      verifyWebp(url, sha256);
     },
   );
 });

@@ -1,5 +1,6 @@
 import type { CardCollectionId, CardOccasion, CardTemplate } from "@/types/card";
 import { birthdayArtTemplates } from "./birthday/designs";
+import { generalArtTemplates } from "./general/designs";
 import { cityPostcardTemplates } from "./postcards/destinations";
 
 export const cardTemplates: readonly CardTemplate[] = [
@@ -19,6 +20,7 @@ export const cardTemplates: readonly CardTemplate[] = [
     description: "A folded night-sky greeting opens to a moonlit personal message.",
     theme: "night-sky",
   },
+  ...generalArtTemplates,
   {
     slug: "make-a-wish",
     title: "Make a Wish",
@@ -52,6 +54,7 @@ export const cardCollections: readonly CardCollection[] = [
 const occasionNames: Readonly<Record<CardOccasion, string>> = {
   encouragement: "Encouragement",
   friendship: "Friendship",
+  celebration: "Celebration",
   birthday: "Birthday",
   travel: "Travel",
   everyday: "Everyday",

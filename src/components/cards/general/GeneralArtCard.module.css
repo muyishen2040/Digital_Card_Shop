@@ -1,0 +1,544 @@
+.root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+.root *, .root *::before, .root *::after { box-sizing: border-box; }
+
+.fullBleedArt {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.coverImage { object-fit: cover; object-position: center; }
+
+.paperGrain {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.paperGrainDark {
+  mix-blend-mode: soft-light;
+  opacity: 0.14;
+}
+
+.scrollNote {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(164, 134, 102, 0.38) transparent;
+  user-select: text;
+}
+.scrollNote:focus { outline: none; }
+.scrollNote:focus-visible { outline: 2px solid #cfa257; outline-offset: -4px; }
+
+.bodyCopy {
+  margin: 0;
+  font-family: var(--font-sunshine-reading), Georgia, serif;
+  font-size: calc(var(--card-text-scale, 1) * clamp(14.5px, 1.55vw, 16px));
+  line-height: 1.82;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.signature {
+  margin: 22px 0 0;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--card-text-scale, 1) * clamp(22px, 2.5vw, 26px));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.closeDisc {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: transparent;
+  opacity: 0.62;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.closeDisc:hover { opacity: 1; transform: scale(1.06); }
+.closeDisc:disabled { visibility: hidden; cursor: default; }
+.closeDisc:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; opacity: 1; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ================================================================
+   1. PAPER LANTERN (Floating Painted Washi Lantern + Dusk Letter)
+   ================================================================ */
+.lanternCard {
+  background: #1b2440;
+}
+
+.lanternHalo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 2;
+  width: clamp(240px, 56vw, 360px);
+  height: clamp(240px, 56vw, 360px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.76);
+  background: radial-gradient(circle, rgba(255, 206, 120, 0.52) 0%, rgba(238, 146, 74, 0.22) 45%, transparent 72%);
+  opacity: 0.48;
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 1.35s cubic-bezier(.22, 1, .36, 1);
+}
+.open .lanternHalo {
+  opacity: 0.88;
+  transform: translate(-50%, -125%) scale(1.05);
+}
+
+.lanternBtn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lanternBtn:focus-visible { outline: 3px solid #fae3b0; outline-offset: -6px; }
+.open .lanternBtn { pointer-events: none; }
+
+.lanternSpriteWrap {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: clamp(148px, 38vw, 210px);
+  max-height: 54svh;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 18px 28px rgba(10, 14, 34, 0.46)) brightness(0.97);
+  transition: transform 1.35s cubic-bezier(.22, 1, .36, 1), filter 0.6s ease;
+}
+.lanternSprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 54svh;
+  object-fit: contain;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lanternBtn:hover .lanternSpriteWrap {
+    transform: translate(-50%, -54%);
+    filter: drop-shadow(0 0 32px rgba(255, 198, 108, 0.62)) brightness(1.08);
+  }
+}
+.open .lanternSpriteWrap {
+  transform: translate(-50%, -148%) scale(0.46);
+  filter: drop-shadow(0 0 36px rgba(255, 198, 108, 0.85)) brightness(1.16);
+}
+
+.lanternFor {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(44px, 10svh, 92px);
+  transform: translateX(-50%);
+  max-width: 82vw;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(22px, 4.8vw, 28px);
+  color: #fdf1d6;
+  text-shadow: 0 2px 14px rgba(12, 14, 32, 0.82);
+  overflow-wrap: anywhere;
+  transition: opacity 0.45s ease;
+}
+.open .lanternFor { opacity: 0; }
+
+.ember {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  z-index: 9;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe19c;
+  box-shadow: 0 0 10px #ffb954;
+  opacity: 0;
+  pointer-events: none;
+}
+.open .ember { animation: emberFloat 1.5s ease-out forwards; }
+.ember1 { --dx: -42px; --dy: -130px; animation-delay: 0.08s; }
+.ember2 { --dx: 36px;  --dy: -165px; animation-delay: 0.16s; }
+.ember3 { --dx: -16px; --dy: -185px; animation-delay: 0.24s; }
+.ember4 { --dx: 52px;  --dy: -115px; animation-delay: 0.3s; }
+@keyframes emberFloat {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+.lanternInterior {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: clamp(128px, 22svh, 190px) clamp(18px, 5vw, 32px) clamp(24px, 5svh, 48px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s ease 0.4s;
+}
+.open .lanternInterior {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lanternLetter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 460px);
+  max-height: 100%;
+  background: linear-gradient(180deg, rgba(254, 248, 236, 0.94) 0%, rgba(248, 236, 214, 0.92) 100%);
+  border: 1px solid rgba(226, 178, 108, 0.56);
+  border-radius: 6px;
+  box-shadow: 0 22px 48px rgba(14, 16, 34, 0.48), 0 0 32px rgba(255, 198, 114, 0.22);
+  transform: translateY(24px);
+  transition: transform 0.8s cubic-bezier(.22, 1, .36, 1) 0.36s;
+}
+.open .lanternLetter { transform: translateY(0); }
+.lanternNoteInner {
+  padding: clamp(26px, 5vw, 38px) clamp(22px, 5vw, 34px);
+  color: #362a28;
+}
+.lanternNoteInner h1 {
+  margin: 0 0 14px;
+  padding-right: 34px;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-weight: 500;
+  font-size: calc(var(--card-text-scale, 1) * clamp(28px, 4.4vw, 36px));
+  line-height: 1.12;
+  color: #542f2a;
+  overflow-wrap: anywhere;
+}
+.lanternClose { color: #6a4a38; }
+
+/* ================================================================
+   2 & 3. HERE'S TO YOU & RAISE A GLASS (Parisian Celebration World)
+   ================================================================ */
+.toastBackdrop {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 48%, rgba(108, 52, 68, 0.36), transparent 72%),
+    linear-gradient(180deg, #1b0c14 0%, #2a1320 55%, #160910 100%);
+}
+.toastStage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  max-width: 540px;
+  overflow: hidden;
+  background: #27131e;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.7);
+}
+
+/* Here's to You — Painted Vintage Bottle + Popping Cork */
+.bottleBtn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottleBtn:focus-visible { outline: 3px solid #fae3b0; outline-offset: -6px; }
+.open .bottleBtn { pointer-events: none; }
+
+.bottleAssembly {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: min(35%, 184px);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.6));
+  transition: transform 0.9s cubic-bezier(.22, 1, .36, 1) 0.2s, opacity 0.55s ease 0.3s;
+}
+.open .bottleAssembly {
+  transform: translate(-50%, 38%);
+  opacity: 0;
+}
+.corkSprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: -1px;
+  transform-origin: 50% 85%;
+  transition: transform 0.72s cubic-bezier(.16, 1, .3, 1), opacity 0.42s ease 0.32s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bottleBtn:hover .corkSprite {
+    transform: translateY(-5px) rotate(-2.5deg);
+  }
+}
+.open .corkSprite {
+  transform: translate(16%, -180px) rotate(28deg);
+  opacity: 0;
+}
+.bottleSprite {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bottleLabelFor {
+  position: absolute;
+  left: 50%;
+  top: 75%;
+  transform: translate(-50%, -50%);
+  width: 62%;
+  text-align: center;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(13px, 3vw, 17px);
+  font-weight: 500;
+  color: #462d16;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* Raise a Glass — Hand-Painted Clinking Cut-Crystal Coupes */
+.coupeBtn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.coupeBtn:focus-visible { outline: 3px solid #fae3b0; outline-offset: -6px; }
+.open .coupeBtn { pointer-events: none; }
+
+.coupeFor {
+  position: absolute;
+  left: 50%;
+  top: clamp(56px, 15svh, 130px);
+  transform: translateX(-50%);
+  max-width: 80%;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(24px, 5vw, 30px);
+  color: #fae9c2;
+  text-shadow: 0 2px 14px rgba(10, 2, 8, 0.85);
+  overflow-wrap: anywhere;
+  transition: opacity 0.4s ease;
+}
+.open .coupeFor { opacity: 0; }
+
+.coupesPair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.coupeWrap {
+  position: absolute;
+  top: 56%;
+  width: min(41%, 212px);
+  filter: drop-shadow(0 16px 26px rgba(10, 2, 8, 0.56));
+  transition: transform 0.72s cubic-bezier(.22, 1, .36, 1), opacity 0.55s ease 0.25s;
+}
+.coupeSprite {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.coupeLeft {
+  left: 13%;
+  transform: translateY(-50%) rotate(-10deg);
+  transform-origin: 65% 80%;
+}
+.coupeRight {
+  right: 13%;
+  transform: translateY(-50%) scaleX(-1) rotate(-10deg);
+  transform-origin: 65% 80%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .coupeBtn:hover .coupeLeft { transform: translate(12%, -54%) rotate(2deg); }
+  .coupeBtn:hover .coupeRight { transform: translate(-12%, -54%) scaleX(-1) rotate(2deg); }
+}
+.open .coupeLeft { animation: clinkLeft 1.05s cubic-bezier(.22, 1, .36, 1) forwards; }
+.open .coupeRight { animation: clinkRight 1.05s cubic-bezier(.22, 1, .36, 1) forwards; }
+@keyframes clinkLeft {
+  0% { transform: translateY(-50%) rotate(-10deg); opacity: 1; }
+  32% { transform: translate(22%, -56%) rotate(7deg); opacity: 1; }
+  100% { transform: translate(-28%, 16%) rotate(-18deg) scale(0.82); opacity: 0.2; }
+}
+@keyframes clinkRight {
+  0% { transform: translateY(-50%) scaleX(-1) rotate(-10deg); opacity: 1; }
+  32% { transform: translate(-22%, -56%) scaleX(-1) rotate(7deg); opacity: 1; }
+  100% { transform: translate(28%, 16%) scaleX(-1) rotate(-18deg) scale(0.82); opacity: 0.2; }
+}
+
+.clinkRing {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 10;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.8px solid #fae5b2;
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+.open .clinkRing { animation: chimeRing 0.8s ease-out 0.22s forwards; }
+@keyframes chimeRing {
+  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+}
+
+/* Champagne golden effervescence */
+.bubble {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 11;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fffaf0, #e8be6c 70%, rgba(212, 158, 72, 0.2));
+  opacity: 0;
+  pointer-events: none;
+}
+.open .bubble { animation: bubblePop 1.25s cubic-bezier(.18, .9, .32, 1) 0.14s forwards; }
+.bubble1 { width: 8px; height: 8px; --bx: -42px; --by: -108px; }
+.bubble2 { width: 6px; height: 6px; --bx: 38px;  --by: -124px; animation-delay: 0.18s; }
+.bubble3 { width: 10px; height: 10px; --bx: -16px; --by: -140px; animation-delay: 0.22s; }
+.bubble4 { width: 5px; height: 5px; --bx: 52px;  --by: -86px; animation-delay: 0.25s; }
+.bubble5 { width: 7px; height: 7px; --bx: -56px; --by: -78px; animation-delay: 0.28s; }
+.bubble6 { width: 6px; height: 6px; --bx: 16px;  --by: -148px; animation-delay: 0.3s; }
+@keyframes bubblePop {
+  0% { transform: translate(-50%, 0) scale(0.3); opacity: 0; }
+  22% { opacity: 0.95; }
+  100% { transform: translate(calc(-50% + var(--bx)), var(--by)) scale(0.7); opacity: 0; }
+}
+
+/* Shared Gilded Parisian Bistro Interior */
+.toastInterior {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  padding: clamp(32px, 6svh, 58px) clamp(24px, 6vw, 44px) clamp(54px, 10svh, 88px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s ease 0.34s;
+}
+.open .toastInterior {
+  opacity: 1;
+  pointer-events: auto;
+}
+.toastCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  background: linear-gradient(170deg, #fcf7ed 0%, #f5ead6 100%);
+  border: 1px solid #d4ae64;
+  border-radius: 4px;
+  box-shadow:
+    0 26px 52px rgba(10, 2, 8, 0.58),
+    inset 0 0 0 6px #fcf7ed,
+    inset 0 0 0 7px rgba(206, 162, 84, 0.55);
+  transform: translateY(20px) scale(0.94);
+  transition: transform 0.72s cubic-bezier(.22, 1, .36, 1) 0.32s;
+}
+.open .toastCard { transform: translateY(0) scale(1); }
+.toastNoteInner {
+  padding: clamp(28px, 5vw, 40px) clamp(24px, 5vw, 34px);
+  color: #362027;
+}
+.toastNoteInner h1 {
+  margin: 0 0 12px;
+  padding-right: 34px;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-weight: 500;
+  font-size: calc(var(--card-text-scale, 1) * clamp(27px, 4.4vw, 35px));
+  line-height: 1.12;
+  color: #541c2c;
+  overflow-wrap: anywhere;
+}
+.toastRule {
+  width: 52px;
+  height: 1px;
+  margin: 0 0 16px;
+  background: linear-gradient(90deg, #c99d4e, transparent);
+}
+.toastClose { color: #6a3d46; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lanternHalo,
+  .lanternSpriteWrap,
+  .lanternFor,
+  .lanternInterior,
+  .lanternLetter,
+  .bottleAssembly,
+  .corkSprite,
+  .coupeFor,
+  .coupeWrap,
+  .toastInterior,
+  .toastCard,
+  .closeDisc {
+    transition: none;
+    animation: none;
+  }
+  .open .ember,
+  .open .bubble,
+  .open .clinkRing {
+    animation: none;
+    opacity: 0;
+  }
+  .open .coupeLeft,
+  .open .coupeRight {
+    animation: none;
+    opacity: 0.2;
+  }
+}

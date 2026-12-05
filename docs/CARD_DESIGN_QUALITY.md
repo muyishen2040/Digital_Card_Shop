@@ -54,7 +54,18 @@ Build an intentional arc: **anticipation → recipient action → reveal → cal
 | **Under the Same Sky** | Midnight-blue folded card, celestial cover, moonlit interior | The cover folds outward to reveal the message, then folds back | Hidden star-selection puzzles and unreadably narrow mobile spreads |
 | **Make a Wish** | Tactile little cake, soft candlelight, playful paper accents | Blow/tap to extinguish candle; one celebratory reveal | Endless confetti and cartoonish overload |
 
-The table illustrates distinct design directions. See the maintained specifications for [A Little Sunshine](designs/general/little-sunshine.md), [Under the Same Sky](designs/general/same-sky.md), and [Make a Wish](designs/birthday/make-a-wish.md). Study them as examples of design intent and quality—not templates for duplicating the same interaction.
+The table illustrates distinct design directions. See the maintained specifications in [docs/designs/](designs/README.md), including [A Little Sunshine](designs/general/little-sunshine.md), [Under the Same Sky](designs/general/same-sky.md), and [Make a Wish](designs/birthday/make-a-wish.md). Study them as examples of design intent and quality—not templates for duplicating the same interaction.
+
+## Atelier Gouache house style (approved aesthetic standards)
+
+Across General and Birthday Cards, the collection follows a cohesive boutique stationery direction called **Atelier Gouache**—tactile matte gouache and watercolor illustration paired with crisp live editorial typography:
+
+- **Unify foreground and background craft (no flat vector clipart on painterly art).** When a card uses a hand-painted gouache or watercolor backdrop, interactive foreground objects (lanterns, champagne bottles, crystal glasses, cakes) must share the same painterly medium—either as part of the illustration or as cleanly extracted hand-painted transparent WebP sprites with anti-aliased edges. Do not layer flat geometric `<svg>` clipart over rich painterly scenes.
+- **No bare geometric dots or raw text glyphs as focal emblems.** Both full cards and homepage gallery tiles must avoid empty CSS circles (`border-radius: 50%`) or raw Unicode symbols (`✦`) as centerpiece seals, bows, or clasps. When an emblem is rendered in vector form (wax seals, satin bows, filigree clasps), sculpt organic silhouettes, recessed rims, embossing, metallic highlights, and plausible shadows.
+- **Full-bleed covers and bespoke material interiors.** Card covers should fill the stage edge-to-edge with lighting, depth, and paper grain rather than sitting as a boxed card inside a flat backdrop. Each card's opened reading state must belong materially to its own world (warm rice paper over twilight dusk, gilded Parisian bistro stationery, cream herbarium rag, footlit playbill linen) rather than reusing one generic inner card box.
+- **Intimate, uncluttered reading typography.** Keep opened messages personal (`For [Name],` → message → `— [Sender]`). Omit redundant uppercase decorative subtitles or catalog labels (`ACT I`, `SOLAR RETURN`, `CAT. NO.`) on inner reading pages.
+- **Clear figure-ground contrast on cards and gallery tiles.** Dark focal objects (such as vinyl records on dark backdrops) need warm studio halos, crisp rim light, and specular sheen so their silhouette reads at a glance. Homepage thumbnails should match the craft of the full card and include opaque fallback surfaces on overlapping layers so artwork never bleeds through while loading.
+- **Clean collection organization and immutable provenance.** Group artwork under `public/cards/<collection>/<slug>.webp` (with `<slug>-<part>.webp` for animated foreground sprites) and design specs under `docs/designs/<collection>/<slug>.md`, backed by a consolidated collection `README.md` provenance table and pinned SHA-256 integrity tests. Never bake recipient names, sender names, faux lettering, or messages into generated assets.
 
 ## Review a rendered card (mobile first)
 
