@@ -4,6 +4,7 @@ out/
 build/
 coverage/
 .vercel/
+.shopify-cache/
 .env
 .env.*
 !.env.example
