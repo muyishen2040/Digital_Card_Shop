@@ -35,8 +35,9 @@ npm run build
 - `src/lib/cards/` — Typed catalog, destination registry, validation and presentation helpers.
 - `src/server/cards/` — Server-only persistence, public-creation security, quotas and retention.
 - `public/cards/` — Reviewed card artwork and provenance records grouped by collection (`general/`, `birthday/`, and `city-postcards/`).
+- `scripts/shopify/` — Retina thumbnail renderer and idempotent Shopify GraphQL catalog sync (see [docs/SHOPIFY.md](docs/SHOPIFY.md)).
 - `supabase/migrations/` — Versioned database changes; a merged file is **not** proof that a migration is applied.
-- `docs/` — [Architecture](docs/ARCHITECTURE.md), [product brief](docs/PRODUCT_BRIEF.md), [card design specifications](docs/designs/README.md), [roadmap](docs/ROADMAP.md), [implementation plans](docs/plans/README.md), and [archived plans](docs/archive/README.md).
+- `docs/` — [Architecture](docs/ARCHITECTURE.md), [product brief](docs/PRODUCT_BRIEF.md), [card design specifications](docs/designs/README.md), [Shopify runbook](docs/SHOPIFY.md), [roadmap](docs/ROADMAP.md), [implementation plans](docs/plans/README.md), and [archived plans](docs/archive/README.md).
 
 To publish another city, follow [the City Postcards guide](docs/CITY_POSTCARDS.md). New destinations reuse the existing renderer and public/private creation flow; they need two reviewed image assets, metadata, integrity hashes and an approved database allowlist migration.
 
