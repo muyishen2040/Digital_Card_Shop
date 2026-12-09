@@ -43,14 +43,14 @@ The reusable postcard renderer supports destination-specific artwork and shared 
 
 ## Future user journey
 
-A sender will be able to choose a design by collection and occasion, personalize a note, create a temporary private card and share it directly. Scheduled transactional delivery and an optional storefront may extend this flow later. A recipient's address does not imply permission to send marketing. Expiration must be enforced by access control, with eventual deletion for retention.
+A sender browses designs by collection and occasion on a custom Shopify storefront, personalizes the note and text size with a live interactive preview **before checkout**, completes checkout through Shopify, and receives an expiring private `/c/[token]` link to share (or schedule via transactional delivery). A recipient's address does not imply permission to send marketing. Expiration must be enforced by access control, with eventual deletion for retention. Pricing tiers (paid-only with free interactive previews vs. freemium) and paid link retention durations remain open decisions to finalize before commercial launch.
 
-## Future integrations
+## Platform and planned integrations
 
-- Vercel / Next.js: reusable card experiences under one app
-- Supabase: card instances, expiration and future delivery schedules
-- Resend or equivalent: scheduled transactional delivery
-- WooCommerce / WordPress: optional storefront, orders and inventory
-- Klaviyo: consented customer lifecycle and recommendation experiments
+- **Current beta host (Vercel / Next.js):** Serves the prototype card visualizer, free beta creation flow, and recipient routes while the storefront is being designed.
+- **Target storefront & host (Shopify Hydrogen on Oxygen):** Custom React storefront, Cart/Checkout, orders, catalog, interactive card routes (`/c/$token`), and HMAC-verified `orders/paid` webhooks running on Shopify's included Oxygen edge hosting—allowing Vercel to be retired once Oxygen launches.
+- **Supabase:** Private card instances, hashed bearer tokens, RLS-protected storage, and scheduled expiration cleanup (`pg_cron` after moving off Vercel Cron).
+- **Resend (or equivalent):** Transactional email delivery of purchased private links and future scheduled sending.
+- **Klaviyo (optional later):** Consented customer lifecycle and recommendation experiments via Shopify integration.
 
 Use budget limits as guardrails; do not assume a fixed number of deployed pages is inventory. Scheduling and inventory must be race-safe when introduced.

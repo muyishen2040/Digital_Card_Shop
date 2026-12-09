@@ -1,6 +1,6 @@
 # Development instructions for coding agents
 
-Before substantial changes, read `docs/PRODUCT_BRIEF.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md`. For implementation details, follow the current guides (such as `docs/CITY_POSTCARDS.md`, `docs/RETENTION.md`, and `db/README.md`). `docs/designs/` contains maintained card design specifications, `docs/plans/` contains implementation plans and unfinished verification, and `docs/archive/` contains completed plans.
+Before substantial changes, read `docs/PRODUCT_BRIEF.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md`. For implementation details, follow the current guides (such as `docs/CITY_POSTCARDS.md`, `docs/SHOPIFY.md`, `docs/RETENTION.md`, and `db/README.md`). `docs/designs/` contains maintained card design specifications, `docs/plans/` contains implementation plans and unfinished verification, and `docs/archive/` contains completed plans.
 
 ## Use obra/superpowers
 
@@ -15,7 +15,7 @@ This project deliberately uses https://github.com/obra/superpowers as its develo
 
 ## Project boundaries
 
-The app has a live, free sender → private link → recipient flow with abuse controls. The next product focus is **collection expansion, starting with City Postcards**. Keep the homepage a lightweight collection gallery, not a storefront. Preserve existing storage, security and expiration behavior. Do not introduce accounts, paid checkout, new credential requirements, email delivery, WooCommerce, Klaviyo or hard-coded inventory limits without an approved design.
+The app currently runs a live, free Next.js beta on Vercel (sender → private link → recipient) with abuse controls and 18 cards across City Postcards, Birthday Cards, and General Cards, while the planned commercial storefront targets **Shopify Hydrogen on Oxygen + Supabase** (see `docs/ARCHITECTURE.md` and `docs/ROADMAP.md`). Keep the current Next.js homepage a lightweight collection gallery, not a storefront. Preserve existing storage, security and expiration behavior. Do not introduce accounts, paid Shopify checkout, new credential requirements, email delivery, Klaviyo or hard-coded inventory limits into the live app without an approved design.
 
 Concepts that should remain separate:
 1. **Card template:** Reusable interactive UI and customizable fields.

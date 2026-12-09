@@ -49,29 +49,34 @@ Keep this roadmap destination-independent. Review each city's artwork, provenanc
 
 Collection browsing can ship alongside the first postcard when useful. Do not add empty category pages or a storefront.
 
-### 3C — Birthday and General Cards (later)
+### 3C — Birthday and General Cards
 
-- [ ] Explore additional birthday designs with distinct celebrations
-- [ ] Explore gratitude, everyday friendship and encouragement designs
-- [ ] Reuse existing personalization infrastructure and distinguish each non-postcard concept's interaction
+- [x] Expand Birthday Cards with five distinct Atelier Gouache experiences (`velvet-encore`, `birthday-bloom`, `golden-parcel`, `another-orbit`, `birthday-record`)
+- [x] Expand General Cards with three distinct Atelier Gouache experiences (`paper-lantern`, `heres-to-you`, `raise-a-glass`)
+- [x] Codify Atelier Gouache visual craft standards in `docs/CARD_DESIGN_QUALITY.md` and organize assets/specs by collection
+- [ ] Continue adding gratitude, everyday friendship and seasonal designs as needed, reusing existing personalization infrastructure
 
 ## Phase 4 — Delivery
 
-- [ ] Verified sending domain, provider and rate limits
-- [ ] Timezone-safe scheduling, retries and failure handling
+- [ ] Verified sending domain, provider (Resend or equivalent) and rate limits
+- [ ] Transactional delivery of purchased private `/c/[token]` links and optional timezone-safe scheduling
 - [ ] Separate sender confirmation and recipient message
 - [ ] Evaluate optional image uploads with validation and limits
 
-## Phase 5 — Storefront
+## Phase 5 — Storefront (Shopify Hydrogen on Oxygen)
 
-- [ ] Evaluate WordPress + WooCommerce
-- [ ] Customization/checkout handoff and verified order webhooks
-- [ ] Atomic shared-capacity reservation and automatic replenishment if needed
+- [x] Provision Shopify store and add reusable thumbnail renderer + GraphQL Admin API catalog sync (`scripts/shopify/`, `docs/SHOPIFY.md`)
+- [ ] Design the custom storefront UI (distinct from the minimal Vercel beta launcher)
+- [ ] Scaffold Shopify Hydrogen in `storefront/` and deploy private preview builds to Shopify Oxygen during trial
+- [ ] Port interactive card components (swapping `next/image` to `<img>`), pre-checkout live personalization on product pages, and `/c/$token` edge loader (`crypto.subtle`)
+- [ ] Implement HMAC-verified, idempotent Shopify `orders/paid` webhook fulfillment and decide commercial pricing tiers & paid link retention duration
+- [ ] Move scheduled expiration cleanup from Vercel Cron to Supabase `pg_cron`
+- [ ] Activate Shopify Basic, promote Hydrogen to repository root (tagging `v0-nextjs-beta`), connect custom domain to Oxygen, and retire Vercel
 
 ## Phase 6 — Klaviyo
 
-- [ ] WooCommerce integration and Customer Hub eligibility check
+- [ ] Shopify integration and Customer Hub eligibility check
 - [ ] Buyer/customer events and optional marketing consent
 - [ ] Recommendation and retention experiments
 
-Phases 3–6 are planned, not deployed features.
+Phases 4–6 are planned (with Phase 5 catalog sync completed locally), not commercially launched features.
