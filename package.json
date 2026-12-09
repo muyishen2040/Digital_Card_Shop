@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "shopify:render-thumbs": "node scripts/shopify/render-thumbnails.mjs",
+    "shopify:sync": "node scripts/shopify/sync-catalog.mjs"
   },
   "dependencies": {
     "next": "^16.4.0",
