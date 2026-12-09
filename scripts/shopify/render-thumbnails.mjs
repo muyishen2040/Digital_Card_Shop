@@ -11,8 +11,8 @@
  *   node scripts/shopify/render-thumbnails.mjs --url http://127.0.0.1:3000
  */
 
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -29,21 +29,63 @@ function parseArgs(argv) {
   return opts;
 }
 
+function loadEnvLocal() {
+  const envPath = join(REPO_ROOT, ".env.local");
+  const env = { ...process.env };
+  if (!existsSync(envPath)) return env;
+  for (const line of readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const idx = trimmed.indexOf("=");
+    if (idx === -1) continue;
+    const key = trimmed.slice(0, idx).trim();
+    const val = trimmed.slice(idx + 1).trim().replace(/^["']|["']$/g, "");
+    if (!env[key]) env[key] = val;
+  }
+  return env;
+}
+
+function findInPath(names) {
+  const cmd = process.platform === "win32" ? "where" : "which";
+  for (const name of names) {
+    try {
+      const out = execFileSync(cmd, [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+      const first = out.split(/\r?\n/).map((s) => s.trim()).find((s) => s && existsSync(s));
+      if (first) return first;
+    } catch {
+      // Binary not on PATH
+    }
+  }
+  return null;
+}
+
 function findChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/usr/bin/google-chrome",
-    "/usr/bin/chromium-browser",
-    "/usr/bin/chromium",
-  ].filter(Boolean);
+  const env = loadEnvLocal();
+  if (env.CHROME_PATH) {
+    if (existsSync(env.CHROME_PATH)) return env.CHROME_PATH;
+    throw new Error(`CHROME_PATH does not exist: ${env.CHROME_PATH}`);
+  }
+
+  const fromPath = findInPath(["google-chrome", "chromium", "chromium-browser", "chrome", "msedge"]);
+  if (fromPath) return fromPath;
+
+  const candidates = [];
+  if (process.platform === "win32") {
+    const roots = [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA].filter(Boolean);
+    for (const root of roots) {
+      candidates.push(
+        join(root, "Google", "Chrome", "Application", "chrome.exe"),
+        join(root, "Microsoft", "Edge", "Application", "msedge.exe"),
+      );
+    }
+  } else if (process.platform === "darwin") {
+    candidates.push(join("/Applications", "Google Chrome.app", "Contents", "MacOS", "Google Chrome"));
+  }
+
   for (const p of candidates) {
     if (existsSync(p)) return p;
   }
-  throw new Error("Could not locate Chrome or Edge. Set CHROME_PATH and retry.");
+  throw new Error("Could not locate a Chromium-based browser. Set CHROME_PATH in .env.local and retry.");
 }
 
 function getFreePort() {

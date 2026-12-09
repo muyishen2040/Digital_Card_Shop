@@ -18,6 +18,8 @@ SHOPIFY_CLIENT_ID=your_client_id
 SHOPIFY_CLIENT_SECRET=your_client_secret
 # Optional: adds a live preview link inside each Shopify product description.
 SHOPIFY_PREVIEW_APP_URL=https://your-app.vercel.app
+# Optional: custom local Chrome/Edge binary path for thumbnail rendering if auto-detection fails.
+CHROME_PATH=
 ```
 
 ## 2. Render thumbnails and sync
