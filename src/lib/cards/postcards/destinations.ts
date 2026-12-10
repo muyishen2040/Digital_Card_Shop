@@ -119,6 +119,63 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "message": "Wish you were here.\nMarina Bay is shining tonight, and every street seems to hold a new color. I wish we could see it all together."
     }
   },
+  {
+    "slug": "city-postcard-tokyo",
+    "description": "Tokyo Tower glowing at twilight with Mount Fuji on the horizon, paired with a painted lantern-lit alley on the reverse.",
+    "postcard": {
+      "city": "Tokyo",
+      "countryOrRegion": "Japan",
+      "sceneCaption": "Tokyo Tower at twilight",
+      "frontImage": "/cards/city-postcards/tokyo/front.webp",
+      "backImage": "/cards/city-postcards/tokyo/back.webp",
+      "frontAlt": "Vintage Tokyo postcard showing Tokyo Tower glowing above the twilight skyline with Mount Fuji in the distance, cherry blossoms, and a painted lantern alley vignette below.",
+      "backAlt": "Warm watercolor stationery with a delicate cherry-blossom sprig at the top and a painted lantern-lit Tokyo alley at twilight along the bottom.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nTokyo Tower just lit up against the evening sky, and the side alleys are glowing with lanterns. Saving a quiet coffee spot for us next time."
+    }
+  },
+  {
+    "slug": "city-postcard-london",
+    "description": "Tower Bridge above the River Thames at dusk, paired with a painted cobblestone mews and red telephone box on the reverse.",
+    "postcard": {
+      "city": "London",
+      "countryOrRegion": "United Kingdom",
+      "sceneCaption": "Tower Bridge at dusk",
+      "frontImage": "/cards/city-postcards/london/front.webp",
+      "backImage": "/cards/city-postcards/london/back.webp",
+      "frontAlt": "Vintage London postcard showing Tower Bridge illuminated above the River Thames at golden-hour dusk, with a painted Tower Bridge and Big Ben vignette below.",
+      "backAlt": "Warm watercolor stationery with a Tudor-rose sprig at the top and a painted London cobblestone mews street with a red telephone box and glowing streetlamp below.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nThe sky over the Thames turned soft rose and gold as the bridge lights came on. Sending a warm hello from London."
+    }
+  },
+  {
+    "slug": "city-postcard-venice",
+    "description": "The Grand Canal at golden hour, paired with a painted Venetian footbridge and moored gondola on the reverse.",
+    "postcard": {
+      "city": "Venice",
+      "countryOrRegion": "Italy",
+      "sceneCaption": "Grand Canal at golden hour",
+      "frontImage": "/cards/city-postcards/venice/front.webp",
+      "backImage": "/cards/city-postcards/venice/back.webp",
+      "frontAlt": "Vintage Venice postcard showing the Grand Canal and Basilica di Santa Maria della Salute glowing at golden hour, with a painted arched footbridge and gondola vignette below.",
+      "backAlt": "Warm watercolor stationery with an olive-branch sprig at the top and a painted Venetian side canal, stone footbridge, and resting gondola along the bottom.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nGolden light is dancing across the Grand Canal and every bridge feels like a quiet painting. Thought of you as the gondolas drifted past."
+    }
+  },
 ];
 
 export const cityPostcardTemplates: readonly CardTemplate[] = cityPostcardManifests.map(

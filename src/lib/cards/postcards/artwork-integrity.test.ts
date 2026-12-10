@@ -33,6 +33,18 @@ const approvedArtwork = {
   "city-postcard-singapore": {
     "front": "d378e99d55b09692f8f5f9c92f10a6d59abaab41a0076acc340810849a5cf08a",
     "back": "859486df2932c5036022a5d6ad46c633f98c30e8714f7b4f9b0f9f5b7bf0efdf"
+  },
+  "city-postcard-tokyo": {
+    "front": "5f4767c6d516ac7d1583ced0d6fe34cd672d517a13049da04b0a432fbc9862ab",
+    "back": "8b4c22e8e44ff3e4d7dc1f0de1911bdbdd1ebf7f0a43fec8779d46420509be68"
+  },
+  "city-postcard-london": {
+    "front": "91d65399d8d4a4b614285c47ae532cdadd4a174ea28e91e86a4bd7de2e16ddd1",
+    "back": "150ff9e2021d48a2995aec92edfa2ed337f50984dce9b3d64cd8e2eb7392a1bc"
+  },
+  "city-postcard-venice": {
+    "front": "466f37fad7c230d0dfd733e70aa99940533bb8e9528e166ffd61e0fe35887253",
+    "back": "7956e99c0106b2765505a5f200543412d14027439fc4beaf05191909dfc01fd7"
   }
 } as const;
 
