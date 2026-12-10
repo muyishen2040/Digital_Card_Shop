@@ -151,14 +151,16 @@ async function upsertFiles(domain, token, themeId, files, label) {
 
 function injectFontsAndStylesheet(themeLiquid) {
   const fontBlock = [
+    '    <link rel="icon" type="image/svg+xml" href="{{ \'lm-favicon.svg\' | asset_url }}">',
     '    <link rel="preconnect" href="https://fonts.googleapis.com">',
     '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,100,400;0,9..144,100,500;1,9..144,100,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">',
     "    {{ 'atelier-paperie.css' | asset_url | stylesheet_tag }}",
   ].join("\n");
 
-  // Strip any previously injected Google Fonts / atelier-paperie.css lines for idempotency.
+  // Strip any previously injected favicon / Google Fonts / atelier-paperie.css lines for idempotency.
   const cleaned = themeLiquid
+    .replace(/\s*<link rel="icon" type="image\/svg\+xml" href="\{\{\s*'lm-favicon\.svg'\s*\|\s*asset_url\s*\}\}">\s*/g, "\n")
     .replace(/\s*<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*/g, "\n")
     .replace(/\s*<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\s*/g, "\n")
     .replace(/\s*<link href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+" rel="stylesheet">\s*/g, "\n")
@@ -465,6 +467,10 @@ ${assetMapEntries}
       {
         filename: "snippets/lm-card-asset-map.liquid",
         body: { type: "TEXT", value: assetMapLiquid },
+      },
+      {
+        filename: "assets/lm-favicon.svg",
+        body: { type: "TEXT", value: readFileSync(join(THEME_SRC, "assets", "lm-favicon.svg"), "utf8") },
       },
       {
         filename: "assets/atelier-paperie.css",

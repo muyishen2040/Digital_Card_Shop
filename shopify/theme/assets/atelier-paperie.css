@@ -219,6 +219,174 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
   color: inherit;
 }
 
+.lm-card-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.lm-card__art-wrap {
+  position: relative;
+}
+
+.lm-quick-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  appearance: none;
+  border: 1px solid rgba(41, 33, 29, 0.12);
+  background: rgba(251, 248, 244, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--lm-ink);
+  font-family: var(--lm-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(41, 33, 29, 0.14);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.lm-card-wrap:hover .lm-quick-btn,
+.lm-card-wrap:focus-within .lm-quick-btn,
+.lm-quick-btn:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lm-quick-btn:hover {
+  background: var(--lm-accent);
+  color: var(--lm-accent-ink);
+  border-color: var(--lm-accent);
+}
+
+@media (hover: none) {
+  .lm-quick-btn {
+    opacity: 0.94;
+    transform: none;
+  }
+}
+
+/* Catalog Interactive Quick Preview Modal */
+.lm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(34, 26, 22, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.lm-modal-backdrop.is-open {
+  display: flex;
+}
+
+.lm-modal-dialog {
+  width: min(100%, 520px);
+  background: var(--lm-bg);
+  color: var(--lm-ink);
+  border-radius: 24px;
+  padding: 1.25rem;
+  box-shadow: 0 30px 80px rgba(24, 18, 15, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.lm-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.25rem;
+}
+
+.lm-modal-title {
+  font-family: var(--lm-serif);
+  font-size: 1.4rem;
+  font-weight: 400;
+  margin: 0;
+  color: var(--lm-ink);
+}
+
+.lm-modal-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lm-modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--lm-divider);
+  background: var(--lm-surface);
+  color: var(--lm-ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.lm-modal-close:hover {
+  background: var(--lm-pill-hover);
+}
+
+.lm-modal-stage {
+  width: 100%;
+  height: min(600px, 68svh);
+  min-height: 440px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--lm-bg-subtle);
+  box-shadow: var(--lm-shadow);
+}
+
+.lm-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.15rem 0.25rem 0;
+}
+
+.lm-modal-hint {
+  font-size: 0.9rem;
+  color: var(--lm-ink-soft);
+  margin: 0;
+}
+
+.lm-modal-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 1.35rem;
+  border-radius: 999px;
+  background: var(--lm-accent);
+  color: var(--lm-accent-ink);
+  font-family: var(--lm-sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.lm-modal-cta:hover {
+  background: var(--lm-accent-hover);
+  transform: translateY(-1px);
+}
+
 .lm-card__art {
   width: 100%;
   aspect-ratio: 4 / 5;

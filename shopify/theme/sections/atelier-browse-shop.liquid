@@ -3,6 +3,11 @@
 {% assign postcards_col = collections['city-postcards'] %}
 {% assign total_count = general_col.products_count | plus: birthday_col.products_count | plus: postcards_col.products_count %}
 
+{% render 'lm-card-asset-map' %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500&family=Italiana&family=Lora:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+{{ 'little-moments-cards.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'little-moments-cards.js' | asset_url }}" defer></script>
+
 <section class="lm-shop" data-lm-shop>
   <div class="lm-shop__inner">
     <div class="lm-welcome">
@@ -38,20 +43,37 @@
         </div>
         <div class="lm-grid">
           {% for product in general_col.products %}
-            <a href="{{ product.url }}" class="lm-card">
-              <div class="lm-card__art">
-                {% if product.featured_image %}
-                  <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+            {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
+            <div class="lm-card-wrap">
+              <div class="lm-card__art-wrap">
+                <a href="{{ product.url }}" class="lm-card">
+                  <div class="lm-card__art">
+                    {% if product.featured_image %}
+                      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                    {% endif %}
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  class="lm-quick-btn"
+                  data-lm-quick-preview
+                  data-lm-slug="{{ card_slug | escape }}"
+                  data-lm-title="{{ product.title | escape }}"
+                  data-lm-url="{{ product.url }}"
+                >
+                  Preview
+                </button>
+              </div>
+              <a href="{{ product.url }}" class="lm-card">
+                <div class="lm-card__row">
+                  <h3 class="lm-card__title">{{ product.title }}</h3>
+                  <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+                </div>
+                {% if product.description != blank %}
+                  <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
                 {% endif %}
-              </div>
-              <div class="lm-card__row">
-                <h3 class="lm-card__title">{{ product.title }}</h3>
-                <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
-              </div>
-              {% if product.description != blank %}
-                <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
-              {% endif %}
-            </a>
+              </a>
+            </div>
           {% endfor %}
         </div>
       </div>
@@ -65,20 +87,37 @@
         </div>
         <div class="lm-grid">
           {% for product in birthday_col.products %}
-            <a href="{{ product.url }}" class="lm-card">
-              <div class="lm-card__art">
-                {% if product.featured_image %}
-                  <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+            {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
+            <div class="lm-card-wrap">
+              <div class="lm-card__art-wrap">
+                <a href="{{ product.url }}" class="lm-card">
+                  <div class="lm-card__art">
+                    {% if product.featured_image %}
+                      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                    {% endif %}
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  class="lm-quick-btn"
+                  data-lm-quick-preview
+                  data-lm-slug="{{ card_slug | escape }}"
+                  data-lm-title="{{ product.title | escape }}"
+                  data-lm-url="{{ product.url }}"
+                >
+                  Preview
+                </button>
+              </div>
+              <a href="{{ product.url }}" class="lm-card">
+                <div class="lm-card__row">
+                  <h3 class="lm-card__title">{{ product.title }}</h3>
+                  <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+                </div>
+                {% if product.description != blank %}
+                  <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
                 {% endif %}
-              </div>
-              <div class="lm-card__row">
-                <h3 class="lm-card__title">{{ product.title }}</h3>
-                <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
-              </div>
-              {% if product.description != blank %}
-                <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
-              {% endif %}
-            </a>
+              </a>
+            </div>
           {% endfor %}
         </div>
       </div>
@@ -92,20 +131,37 @@
         </div>
         <div class="lm-grid">
           {% for product in postcards_col.products %}
-            <a href="{{ product.url }}" class="lm-card">
-              <div class="lm-card__art lm-card__art--postcard">
-                {% if product.featured_image %}
-                  <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+            {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
+            <div class="lm-card-wrap">
+              <div class="lm-card__art-wrap">
+                <a href="{{ product.url }}" class="lm-card">
+                  <div class="lm-card__art lm-card__art--postcard">
+                    {% if product.featured_image %}
+                      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                    {% endif %}
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  class="lm-quick-btn"
+                  data-lm-quick-preview
+                  data-lm-slug="{{ card_slug | escape }}"
+                  data-lm-title="{{ product.title | escape }}"
+                  data-lm-url="{{ product.url }}"
+                >
+                  Preview
+                </button>
+              </div>
+              <a href="{{ product.url }}" class="lm-card">
+                <div class="lm-card__row">
+                  <h3 class="lm-card__title">{{ product.title }}</h3>
+                  <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+                </div>
+                {% if product.description != blank %}
+                  <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
                 {% endif %}
-              </div>
-              <div class="lm-card__row">
-                <h3 class="lm-card__title">{{ product.title }}</h3>
-                <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
-              </div>
-              {% if product.description != blank %}
-                <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
-              {% endif %}
-            </a>
+              </a>
+            </div>
           {% endfor %}
         </div>
       </div>
@@ -113,10 +169,30 @@
   </div>
 </section>
 
+<!-- INTERACTIVE CATALOG QUICK PREVIEW LIGHTBOX -->
+<div class="lm-modal-backdrop" id="lm-quick-modal" role="dialog" aria-modal="true" aria-labelledby="lm-modal-title">
+  <div class="lm-modal-dialog">
+    <div class="lm-modal-head">
+      <h2 class="lm-modal-title" id="lm-modal-title">Card Preview</h2>
+      <div class="lm-modal-head-actions">
+        <button type="button" class="lm-pill-btn" id="lm-modal-replay">Replay</button>
+        <button type="button" class="lm-modal-close" id="lm-modal-close" aria-label="Close preview">×</button>
+      </div>
+    </div>
+    <div class="lm-modal-stage" id="lm-modal-stage"></div>
+    <div class="lm-modal-foot">
+      <p class="lm-modal-hint">Tap the card to try the interaction.</p>
+      <a href="/collections/all" class="lm-modal-cta" id="lm-modal-cta">Personalize this card →</a>
+    </div>
+  </div>
+</div>
+
 <script>
   (function () {
     const shop = document.querySelector('[data-lm-shop]');
     if (!shop) return;
+
+    // 1. Live occasion filter tabs
     const tabs = shop.querySelectorAll('[data-lm-filter]');
     const groups = shop.querySelectorAll('[data-lm-group]');
     tabs.forEach(function (tab) {
@@ -128,6 +204,87 @@
           g.classList.toggle('is-hidden', !match);
         });
       });
+    });
+
+    // 2. On-demand Interactive Quick Preview Modal
+    const modal = document.getElementById('lm-quick-modal');
+    const stage = document.getElementById('lm-modal-stage');
+    const titleEl = document.getElementById('lm-modal-title');
+    const ctaEl = document.getElementById('lm-modal-cta');
+    const closeBtn = document.getElementById('lm-modal-close');
+    const replayBtn = document.getElementById('lm-modal-replay');
+
+    let activeHandle = null;
+    let pendingSlug = null;
+
+    function mountActive(slug) {
+      if (!stage || !window.LittleMomentsCards) {
+        pendingSlug = slug;
+        return;
+      }
+      if (activeHandle) {
+        activeHandle.unmount();
+        activeHandle = null;
+      }
+      activeHandle = window.LittleMomentsCards.mount(stage, {
+        slug: slug,
+        embedded: true,
+      });
+      pendingSlug = null;
+    }
+
+    window.addEventListener('little-moments:cards-ready', function () {
+      if (pendingSlug && modal && modal.classList.contains('is-open')) {
+        mountActive(pendingSlug);
+      }
+    });
+
+    function openPreview(slug, title, url) {
+      if (!modal) return;
+      if (titleEl) titleEl.textContent = title || 'Card Preview';
+      if (ctaEl) ctaEl.setAttribute('href', url || '/collections/all');
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      mountActive(slug);
+    }
+
+    function closePreview() {
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      document.body.style.overflow = '';
+      pendingSlug = null;
+      if (activeHandle) {
+        activeHandle.unmount();
+        activeHandle = null;
+      }
+      if (stage) stage.innerHTML = '';
+    }
+
+    shop.querySelectorAll('[data-lm-quick-preview]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openPreview(
+          btn.getAttribute('data-lm-slug') || '',
+          btn.getAttribute('data-lm-title') || '',
+          btn.getAttribute('data-lm-url') || '',
+        );
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closePreview);
+    if (replayBtn) replayBtn.addEventListener('click', function () {
+      if (activeHandle) activeHandle.reset();
+    });
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closePreview();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+        closePreview();
+      }
     });
   })();
 </script>
