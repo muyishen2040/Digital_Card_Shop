@@ -2,6 +2,7 @@
 .lm-card-widget {
   position: relative;
   width: 100%;
+  min-height: 100svh;
   height: 100%;
   isolation: isolate;
   --font-sunshine-display: 'Cormorant Garamond', Georgia, serif;
@@ -12,26 +13,11 @@
   --font-postcard-script: 'Pinyon Script', cursive;
 }
 
-/* When embedded in the 50/50 Product Studio stage, fit cleanly inside the stage frame
-   instead of expanding to 100svh. */
-.lm-card-widget--embedded {
+.lm-card-iframe {
   width: 100%;
   height: 100%;
-  min-height: 540px;
-  border-radius: 18px;
-  overflow: hidden;
-}
-
-.lm-card-widget--embedded > main {
-  min-height: 100% !important;
-  height: 100% !important;
-  width: 100% !important;
-}
-
-/* Fullscreen recipient keepsake mode (/pages/card) fills the viewport cleanly. */
-.lm-card-widget--fullscreen {
-  width: 100%;
-  min-height: 100svh;
+  border: 0;
+  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {

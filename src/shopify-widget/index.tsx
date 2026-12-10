@@ -1,5 +1,6 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import type { CardPersonalization, CardTextSize } from "@/types/card";
 import { getCardTemplate } from "@/lib/cards/catalog";
 import { birthdayArtDemo, isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
@@ -68,14 +69,13 @@ function mergePersonalization(
 interface HostProps {
   slug: string;
   initialDraft?: Partial<CardPersonalization>;
-  embedded: boolean;
   registerApi: (api: {
     setDraft: (next: Partial<CardPersonalization>) => void;
     resetKey: () => void;
   }) => void;
 }
 
-function CardWidgetHost({ slug, initialDraft, embedded, registerApi }: HostProps) {
+function CardWidgetHost({ slug, initialDraft, registerApi }: HostProps) {
   const sample = getSampleContent(slug);
   const [draft, setDraft] = useState<Partial<CardPersonalization>>(initialDraft ?? {});
   const [instanceKey, setInstanceKey] = useState(0);
@@ -93,13 +93,89 @@ function CardWidgetHost({ slug, initialDraft, embedded, registerApi }: HostProps
   if (!card) return null;
 
   return (
-    <div
-      key={instanceKey}
-      className={`lm-card-widget ${embedded ? "lm-card-widget--embedded" : "lm-card-widget--fullscreen"}`}
-    >
+    <div key={instanceKey} className="lm-card-widget">
       {card}
     </div>
   );
+}
+
+/**
+ * Collects card widget stylesheet and Google Fonts links from the parent document
+ * so an embedded same-origin iframe renders with identical card styles and typography.
+ */
+function buildIframeHeadMarkup(): string {
+  const tags: string[] = [];
+  const links = document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]');
+  links.forEach((link) => {
+    const href = link.getAttribute("href") ?? "";
+    if (
+      href.includes("little-moments-cards") ||
+      href.includes("fonts.googleapis.com")
+    ) {
+      tags.push(`<link rel="stylesheet" href="${href.replace(/"/g, "&quot;")}">`);
+    }
+  });
+  return tags.join("\n");
+}
+
+function createEmbeddedFrameMount(container: HTMLElement): {
+  mountTarget: HTMLElement;
+  cleanup: () => void;
+} {
+  const iframe = document.createElement("iframe");
+  iframe.title = "Interactive greeting card preview";
+  iframe.className = "lm-card-iframe";
+  iframe.style.width = "100%";
+  iframe.style.height = "100%";
+  iframe.style.border = "0";
+  iframe.style.display = "block";
+  iframe.style.background = "transparent";
+
+  container.innerHTML = "";
+  container.appendChild(iframe);
+
+  const doc = iframe.contentDocument;
+  if (!doc) {
+    return { mountTarget: container, cleanup: () => {} };
+  }
+
+  // Inherit Shopify CDN asset map inside the iframe window as well.
+  if (iframe.contentWindow && window.__LM_CARD_ASSETS__) {
+    iframe.contentWindow.__LM_CARD_ASSETS__ = window.__LM_CARD_ASSETS__;
+  }
+
+  const headLinks = buildIframeHeadMarkup();
+  doc.open();
+  doc.write(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  ${headLinks}
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body, #lm-frame-root {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body><div id="lm-frame-root"></div></body>
+</html>`);
+  doc.close();
+
+  const frameRoot = doc.getElementById("lm-frame-root") ?? doc.body;
+  return {
+    mountTarget: frameRoot,
+    cleanup: () => {
+      iframe.remove();
+    },
+  };
 }
 
 /** Mounts any of the 18 interactive React card templates into a Shopify DOM node. */
@@ -121,14 +197,26 @@ export function mountCard(
     }
   };
 
-  container.innerHTML = "";
-  const root = createRoot(container);
+  const embedded = options.embedded ?? true;
+  let root: Root;
+  let cleanupFrame = () => {};
+
+  if (embedded) {
+    // Embedded previews mount inside a same-origin iframe so each card's viewport units
+    // (100vw, 100svh, mobile breakpoints) measure the preview frame instead of the browser window.
+    const frame = createEmbeddedFrameMount(container);
+    cleanupFrame = frame.cleanup;
+    root = createRoot(frame.mountTarget);
+  } else {
+    container.innerHTML = "";
+    root = createRoot(container);
+  }
+
   root.render(
     <StrictMode>
       <CardWidgetHost
         slug={options.slug}
         initialDraft={options.content}
-        embedded={options.embedded ?? true}
         registerApi={registerApi}
       />
     </StrictMode>,
@@ -147,6 +235,7 @@ export function mountCard(
     },
     unmount() {
       root.unmount();
+      cleanupFrame();
     },
   };
 }
