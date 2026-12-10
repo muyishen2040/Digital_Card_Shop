@@ -1,0 +1,274 @@
+{% assign template_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
+{% assign primary_collection = product.collections.first %}
+{% assign default_variant = product.selected_or_first_available_variant %}
+
+{% render 'lm-card-asset-map' %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500&family=Italiana&family=Lora:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+{{ 'little-moments-cards.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'little-moments-cards.js' | asset_url }}" defer></script>
+
+<section class="lm-studio" data-lm-studio data-lm-slug="{{ template_slug | escape }}">
+  <div class="lm-studio__inner">
+    <nav class="lm-studio__crumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      {% if primary_collection %}
+        <a href="{{ primary_collection.url }}">{{ primary_collection.title }}</a>
+        <span>/</span>
+      {% endif %}
+      <span>{{ product.title }}</span>
+    </nav>
+
+    <div class="lm-studio__grid">
+      <!-- LEFT 50%: REAL 18-CARD INTERACTIVE REACT ENGINE -->
+      <div class="lm-stage">
+        <div class="lm-stage__live-frame" id="lm-card-mount" data-lm-card-mount>
+          {% if product.featured_image %}
+            <img
+              class="lm-stage__fallback"
+              src="{{ product.featured_image | image_url: width: 1080 }}"
+              alt="{{ product.title | escape }}"
+            >
+          {% endif %}
+        </div>
+
+        <div class="lm-stage__bar">
+          <p class="lm-stage__hint">Tap the card to open &amp; interact — your note updates live.</p>
+          <button type="button" class="lm-pill-btn" data-lm-replay>Replay card</button>
+        </div>
+      </div>
+
+      <!-- RIGHT 50%: PERSONALIZATION STUDIO & NATIVE SHOPIFY CART FORM -->
+      <div class="lm-form-panel">
+        <div>
+          {% if primary_collection %}
+            <div class="lm-form-panel__collection">{{ primary_collection.title }}</div>
+          {% endif %}
+          <h1 class="lm-form-panel__title">{{ product.title }}</h1>
+          <div class="lm-form-panel__price">
+            <span>{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+            <span class="lm-form-panel__badge">Interactive Digital Card</span>
+          </div>
+        </div>
+
+        {% if product.description != blank %}
+          <div class="lm-form-panel__desc">{{ product.description }}</div>
+        {% endif %}
+
+        <form class="lm-personalize-box" method="post" action="/cart/add" data-lm-cart-form>
+          <input type="hidden" name="id" value="{{ default_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <input type="hidden" name="properties[_Template]" value="{{ template_slug | escape }}">
+          <input type="hidden" name="properties[Text Size]" value="medium" data-lm-size-input>
+
+          <div class="lm-personalize-box__head">
+            <span>Personalize your card</span>
+            <small>Live interactive preview</small>
+          </div>
+
+          <div class="lm-field">
+            <label for="lm-input-to">To</label>
+            <input
+              id="lm-input-to"
+              type="text"
+              name="properties[To]"
+              maxlength="60"
+              placeholder="Dear Maya,"
+              data-lm-input="recipientName"
+            >
+          </div>
+
+          <div class="lm-field">
+            <div class="lm-field__row">
+              <label for="lm-input-message">Message</label>
+              <span style="font-size:0.88rem;color:#8f7e74;" data-lm-char-count>0 / 600</span>
+            </div>
+            <textarea
+              id="lm-input-message"
+              name="properties[Message]"
+              rows="4"
+              maxlength="600"
+              placeholder="Write your note here..."
+              data-lm-input="message"
+            ></textarea>
+          </div>
+
+          <div class="lm-field">
+            <label for="lm-input-from">From</label>
+            <input
+              id="lm-input-from"
+              type="text"
+              name="properties[From]"
+              maxlength="60"
+              placeholder="With love, Alex"
+              data-lm-input="senderName"
+            >
+          </div>
+
+          <div class="lm-field">
+            <label>Text size</label>
+            <div class="lm-size-pills" role="group" aria-label="Text size">
+              <button type="button" class="lm-size-pill" data-lm-set-size="small">Small</button>
+              <button type="button" class="lm-size-pill is-active" data-lm-set-size="medium">Medium</button>
+              <button type="button" class="lm-size-pill" data-lm-set-size="large">Large</button>
+            </div>
+          </div>
+
+          <button type="submit" class="lm-add-btn" data-lm-submit>
+            Add Personalized Card to Bag
+          </button>
+          <div class="lm-add-status" data-lm-status aria-live="polite"></div>
+        </form>
+
+        <div class="lm-details-accordion">
+          <details open>
+            <summary>How delivery works</summary>
+            <p>No shipping required. After checkout, your personalized card becomes a private keepsake link you can share by text or email right away.</p>
+          </details>
+          <details>
+            <summary>Personalization details</summary>
+            <p>Your recipient name, note, signature, and text size are saved with your order and rendered cleanly on both mobile and desktop screens.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const studio = document.querySelector('[data-lm-studio]');
+    if (!studio) return;
+
+    const mountEl = studio.querySelector('[data-lm-card-mount]');
+    const slug = studio.getAttribute('data-lm-slug') || '';
+    const replayBtn = studio.querySelector('[data-lm-replay]');
+    const sizeBtns = studio.querySelectorAll('[data-lm-set-size]');
+    const sizeInput = studio.querySelector('[data-lm-size-input]');
+    const charCount = studio.querySelector('[data-lm-char-count]');
+
+    const draft = {
+      recipientName: '',
+      senderName: '',
+      message: '',
+      textSize: 'medium',
+    };
+
+    let cardHandle = null;
+
+    function mountInteractiveCard() {
+      if (cardHandle || !mountEl || !window.LittleMomentsCards) return;
+      cardHandle = window.LittleMomentsCards.mount(mountEl, {
+        slug: slug,
+        content: draft,
+        embedded: true,
+      });
+    }
+
+    if (window.LittleMomentsCards) {
+      mountInteractiveCard();
+    } else {
+      window.addEventListener('little-moments:cards-ready', mountInteractiveCard, { once: true });
+      window.addEventListener('load', mountInteractiveCard, { once: true });
+    }
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () {
+        if (cardHandle) cardHandle.reset();
+      });
+    }
+
+    sizeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const size = btn.getAttribute('data-lm-set-size') || 'medium';
+        draft.textSize = size;
+        if (sizeInput) sizeInput.value = size;
+        sizeBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        if (cardHandle) cardHandle.update({ textSize: size });
+      });
+    });
+
+    studio.querySelectorAll('[data-lm-input]').forEach(function (el) {
+      el.addEventListener('input', function () {
+        const field = el.getAttribute('data-lm-input');
+        if (!field) return;
+        draft[field] = el.value;
+        if (field === 'message' && charCount) {
+          charCount.textContent = el.value.length + ' / 600';
+        }
+        if (cardHandle) {
+          const patch = {};
+          patch[field] = el.value;
+          cardHandle.update(patch);
+        }
+      });
+    });
+
+    // Native Shopify AJAX Add to Cart + refresh Horizon Cart Drawer
+    const form = studio.querySelector('[data-lm-cart-form]');
+    const submitBtn = studio.querySelector('[data-lm-submit]');
+    const statusEl = studio.querySelector('[data-lm-status]');
+
+    if (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Adding to Bag…';
+        }
+        if (statusEl) statusEl.textContent = '';
+
+        try {
+          const fd = new FormData(form);
+          const res = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: fd,
+          });
+          if (!res.ok) throw new Error('Could not add to bag');
+
+          const pageRes = await fetch(window.location.href, { headers: { Accept: 'text/html' } });
+          if (pageRes.ok) {
+            const html = await pageRes.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const freshDrawer = doc.querySelector('#shopify-section-cart-drawer-section');
+            const liveDrawer = document.querySelector('#shopify-section-cart-drawer-section');
+            if (freshDrawer && liveDrawer) {
+              liveDrawer.innerHTML = freshDrawer.innerHTML;
+            }
+            const freshBubble = doc.querySelector('.cart-bubble');
+            const liveBubble = document.querySelector('.cart-bubble');
+            if (freshBubble && liveBubble) {
+              liveBubble.outerHTML = freshBubble.outerHTML;
+            }
+          }
+
+          if (statusEl) statusEl.textContent = 'Added to your bag with your personal note.';
+          const drawer = document.getElementById('cart-drawer');
+          if (drawer && typeof drawer.open === 'function') {
+            drawer.open();
+          } else {
+            window.location.href = '/cart';
+          }
+        } catch (err) {
+          if (statusEl) statusEl.textContent = 'Something went wrong — please try again.';
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Add Personalized Card to Bag';
+          }
+        }
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Atelier Product Studio",
+  "settings": [],
+  "presets": [
+    { "name": "Atelier Product Studio" }
+  ]
+}
+{% endschema %}

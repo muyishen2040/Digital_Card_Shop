@@ -47,9 +47,9 @@ A sender browses designs by collection and occasion on a custom Shopify storefro
 
 ## Platform and planned integrations
 
-- **Current beta host (Vercel / Next.js):** Serves the prototype card visualizer, free beta creation flow, and recipient routes while the storefront is being designed.
-- **Target storefront & host (Shopify Hydrogen on Oxygen):** Custom React storefront, Cart/Checkout, orders, catalog, interactive card routes (`/c/$token`), and HMAC-verified `orders/paid` webhooks running on Shopify's included Oxygen edge hosting—allowing Vercel to be retired once Oxygen launches.
-- **Supabase:** Private card instances, hashed bearer tokens, RLS-protected storage, and scheduled expiration cleanup (`pg_cron` after moving off Vercel Cron).
+- **Current beta host (Vercel / Next.js):** Serves the prototype card visualizer, free beta creation flow, and recipient routes while Shopify storefront fulfillment is completed.
+- **Target storefront & host (Shopify Online Store + Bundled React Card Engine):** Customized Horizon Liquid theme hosting the cozy 4-up card gallery, 50/50 interactive product personalization studio (mounting all 18 React card components), native Shopify Cart/Checkout, and distraction-free recipient keepsake page (`/pages/card`)—allowing Vercel to be retired once launched.
+- **Supabase:** Private card instances, hashed bearer tokens, RLS-protected storage, Edge Functions for HMAC-verified Shopify `orders/paid` webhooks & card reads, and scheduled expiration cleanup (`pg_cron`).
 - **Resend (or equivalent):** Transactional email delivery of purchased private links and future scheduled sending.
 - **Klaviyo (optional later):** Consented customer lifecycle and recommendation experiments via Shopify integration.
 

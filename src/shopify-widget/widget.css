@@ -1,0 +1,31 @@
+/* Scoped mount wrapper for the 18-card React engine inside Shopify pages. */
+.lm-card-widget {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  height: 100%;
+  isolation: isolate;
+  --font-sunshine-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sunshine-reading: 'Lora', Georgia, serif;
+  --font-sky-display: 'Italiana', Georgia, serif;
+  --font-sky-body: 'DM Sans', system-ui, sans-serif;
+  --font-wish-display: 'Fraunces', Georgia, serif;
+  --font-postcard-script: 'Pinyon Script', cursive;
+}
+
+.lm-card-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-card-widget *,
+  .lm-card-widget *::before,
+  .lm-card-widget *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

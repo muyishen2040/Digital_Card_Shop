@@ -63,15 +63,15 @@ Collection browsing can ship alongside the first postcard when useful. Do not ad
 - [ ] Separate sender confirmation and recipient message
 - [ ] Evaluate optional image uploads with validation and limits
 
-## Phase 5 — Storefront (Shopify Hydrogen on Oxygen)
+## Phase 5 — Storefront (Shopify Online Store + React Card Bundle + Supabase)
 
 - [x] Provision Shopify store and add reusable thumbnail renderer + GraphQL Admin API catalog sync (`scripts/shopify/`, `docs/SHOPIFY.md`)
-- [ ] Design the custom storefront UI (distinct from the minimal Vercel beta launcher)
-- [ ] Scaffold Shopify Hydrogen in `storefront/` and deploy private preview builds to Shopify Oxygen during trial
-- [ ] Port interactive card components (swapping `next/image` to `<img>`), pre-checkout live personalization on product pages, and `/c/$token` edge loader (`crypto.subtle`)
-- [ ] Implement HMAC-verified, idempotent Shopify `orders/paid` webhook fulfillment and decide commercial pricing tiers & paid link retention duration
+- [x] Design and version-control the cozy Horizon storefront theme (`shopify/theme/`, Warm Apricot palette, `Fraunces` Soft + `Nunito`, centered welcome + occasion tabs, 4-up borderless gallery, 50/50 split product studio)
+- [x] Build standalone 18-card interactive React widget bundle (`src/shopify-widget/`, `npm run shopify:build-cards`) and theme/CDN asset sync (`npm run shopify:sync-theme`) mounting live interactive cards on Shopify product pages
+- [ ] Add distraction-free Shopify recipient keepsake page (`/pages/card`) loading personalized notes from Supabase
+- [ ] Implement HMAC-verified, idempotent Shopify `orders/paid` webhook fulfillment via Supabase Edge Functions and decide commercial pricing tiers & paid link retention duration
 - [ ] Move scheduled expiration cleanup from Vercel Cron to Supabase `pg_cron`
-- [ ] Activate Shopify Basic, promote Hydrogen to repository root (tagging `v0-nextjs-beta`), connect custom domain to Oxygen, and retire Vercel
+- [ ] Publish preview theme as live Shopify theme, connect custom domain, and retire the temporary Vercel preview
 
 ## Phase 6 — Klaviyo
 
@@ -79,4 +79,4 @@ Collection browsing can ship alongside the first postcard when useful. Do not ad
 - [ ] Buyer/customer events and optional marketing consent
 - [ ] Recommendation and retention experiments
 
-Phases 4–6 are planned (with Phase 5 catalog sync completed locally), not commercially launched features.
+Phases 4–6 are in progress (with Phase 5 catalog sync, preview theme, and interactive PDP widget built), not commercially launched features.
