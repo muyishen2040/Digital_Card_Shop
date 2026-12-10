@@ -15,7 +15,7 @@ This project deliberately uses https://github.com/obra/superpowers as its develo
 
 ## Project boundaries
 
-The app currently runs a live, free Next.js beta on Vercel (sender → private link → recipient) with abuse controls and 18 cards across City Postcards, Birthday Cards, and General Cards, while the planned commercial storefront targets **Shopify Hydrogen on Oxygen + Supabase** (see `docs/ARCHITECTURE.md` and `docs/ROADMAP.md`). Keep the current Next.js homepage a lightweight collection gallery, not a storefront. Preserve existing storage, security and expiration behavior. Do not introduce accounts, paid Shopify checkout, new credential requirements, email delivery, Klaviyo or hard-coded inventory limits into the live app without an approved design.
+The app currently runs a live, free Next.js beta on Vercel (sender → private link → recipient) with abuse controls and 18 cards across City Postcards, Birthday Cards, and General Cards, while the planned commercial storefront targets **Shopify Online Store (customized Horizon theme + bundled React Card Engine) + Supabase** (see `docs/ARCHITECTURE.md` and `docs/ROADMAP.md`). Keep the current Next.js homepage a lightweight collection gallery, not a storefront. Preserve existing storage, security and expiration behavior. Do not introduce accounts, paid Shopify checkout, new credential requirements, email delivery, Klaviyo or hard-coded inventory limits into the live app without an approved design.
 
 Concepts that should remain separate:
 1. **Card template:** Reusable interactive UI and customizable fields.

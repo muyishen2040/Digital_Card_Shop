@@ -9,10 +9,12 @@ src/app/                    Next.js routes (current beta & card visualizer)
 src/app/page.tsx            Minimal card-experience launcher
 src/app/cards/[slug]/       Recipient-facing card routes
 src/components/cards/       Independently styled card interactions
+src/shopify-widget/         Standalone 18-card React mount & Next-image shim for Shopify
 src/lib/cards/              Template catalog and pure personalization helpers
 src/lib/shopify/            Typed Shopify catalog export helpers
 src/types/                  Shared card data contracts
-scripts/shopify/            Thumbnail renderer & Shopify GraphQL catalog sync
+shopify/theme/              Version-controlled Horizon Liquid sections & cozy theme CSS
+scripts/shopify/            Thumbnail renderer, card widget bundler, catalog & theme sync
 public/cards/               Reviewed artwork grouped by collection
 supabase/migrations/        Versioned Postgres schema migrations
 docs/designs/               Current card design specifications
@@ -60,11 +62,11 @@ Email delivery, scheduling and paid Shopify fulfillment are separate later integ
 
 Collection expansion should reuse this boundary. No new persistence or authorization surface is needed solely because a card belongs to a different collection.
 
-## Target production hosting (Shopify Oxygen + Supabase)
+## Target production hosting (Shopify Online Store + React Card Bundle + Supabase)
 
-The current Next.js deployment on Vercel serves as the free beta and card-design visualizer. For commercial launch, the planned target architecture consolidates the custom storefront, interactive card routes (`/c/$token`), and Shopify webhook fulfillment onto **Shopify Hydrogen hosted on Shopify Oxygen** (included with Shopify Basic) backed by **Supabase**:
+The current Next.js deployment on Vercel serves as the free beta and card-design visualizer. For commercial launch, the target production architecture runs the storefront and interactive cards directly on **Shopify Online Store (customized Horizon Liquid theme + bundled React Card Engine)** backed by **Supabase**—eliminating the need to maintain a separate custom storefront server or keep Vercel running after launch:
 
-- **Single-repository transition:** Build the Hydrogen storefront side-by-side in `storefront/` (deployed to Oxygen via GitHub Actions with `working-directory: ./storefront`) while the Next.js beta remains intact. Once Oxygen launches publicly, tag the beta (`v0-nextjs-beta`), promote Hydrogen to the repository root, and retire Vercel.
-- **Pre-checkout personalization:** Buyers preview and personalize their card (`To`, `From`, `Message`, `textSize`) directly on the Hydrogen product page before entering native Shopify Checkout. Verified `orders/paid` webhooks persist or activate the private card instance in Supabase.
-- **Edge-runtime compatibility:** Because Oxygen runs Cloudflare's `workerd` runtime rather than Node.js, server-side token hashing and webhook HMAC verification should use standard Web Crypto (`crypto.subtle`), card components replace `next/image` with standard `<img>`, and scheduled expiration cleanup moves from Vercel Cron to **Supabase `pg_cron`**.
-- **Catalog synchronization:** Until the Hydrogen storefront launches, `src/lib/cards/catalog.ts` remains the source of truth synced into Shopify via `scripts/shopify/` (see [the Shopify sync runbook](SHOPIFY.md)).
+- **Shopify theme-as-code (`shopify/theme/`):** Custom Liquid sections (`atelier-browse-shop.liquid`, `atelier-product-studio.liquid`) and cozy stylesheet (`atelier-paperie.css`) extend Shopify's Horizon theme with centered welcome, live occasion tabs, a 4-up borderless card gallery, and a 50/50 split product studio while leveraging native Shopify Search, Cart Drawer, Checkout, accounts, and SEO.
+- **Bundled 18-card React engine (`src/shopify-widget/`):** A Vite library build (`npm run shopify:build-cards`) compiles all 18 React card components (`renderRecipientCard`) into a single self-contained JS + CSS asset uploaded to Shopify's theme CDN alongside all `public/cards/` WebP assets (`snippets/lm-card-asset-map.liquid`). Product pages mount the real interactive card in the left stage, updating live as the buyer edits `To`, `From`, `Message`, and `Text Size`, and submit those values as native Shopify Line Item Properties before checkout.
+- **Recipient keepsake viewer & order fulfillment (Supabase Edge Functions):** A distraction-free Shopify keepsake page (`/pages/card`) mounts the same React card bundle and loads the saved note by token from Supabase. Verified Shopify `orders/paid` webhooks (HMAC verified using Web Crypto `crypto.subtle`) persist private `card_instances` rows in Supabase, and scheduled expiration cleanup moves from Vercel Cron to **Supabase `pg_cron`**.
+- **Catalog and theme synchronization:** `src/lib/cards/catalog.ts` remains the single source of truth synced into Shopify via `scripts/shopify/` (see [the Shopify runbook](SHOPIFY.md)).

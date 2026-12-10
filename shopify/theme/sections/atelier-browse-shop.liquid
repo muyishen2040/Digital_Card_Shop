@@ -1,0 +1,146 @@
+{% assign general_col = collections['general'] %}
+{% assign birthday_col = collections['birthday'] %}
+{% assign postcards_col = collections['city-postcards'] %}
+{% assign total_count = general_col.products_count | plus: birthday_col.products_count | plus: postcards_col.products_count %}
+
+<section class="lm-shop" data-lm-shop>
+  <div class="lm-shop__inner">
+    <div class="lm-welcome">
+      <h1>{{ section.settings.heading }}</h1>
+      <p>{{ section.settings.subheading }}</p>
+      <div class="lm-tabs" role="tablist" aria-label="Filter by occasion">
+        <button type="button" class="lm-tab is-active" data-lm-filter="all">
+          All Cards <span>{{ total_count }}</span>
+        </button>
+        {% if general_col and general_col.products_count > 0 %}
+          <button type="button" class="lm-tab" data-lm-filter="general">
+            General Cards <span>{{ general_col.products_count }}</span>
+          </button>
+        {% endif %}
+        {% if birthday_col and birthday_col.products_count > 0 %}
+          <button type="button" class="lm-tab" data-lm-filter="birthday">
+            Birthday Cards <span>{{ birthday_col.products_count }}</span>
+          </button>
+        {% endif %}
+        {% if postcards_col and postcards_col.products_count > 0 %}
+          <button type="button" class="lm-tab" data-lm-filter="city-postcards">
+            City Postcards <span>{{ postcards_col.products_count }}</span>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if general_col and general_col.products_count > 0 %}
+      <div class="lm-group" data-lm-group="general">
+        <div class="lm-group__head">
+          <h2>General Cards</h2>
+          <p>No special occasion needed.</p>
+        </div>
+        <div class="lm-grid">
+          {% for product in general_col.products %}
+            <a href="{{ product.url }}" class="lm-card">
+              <div class="lm-card__art">
+                {% if product.featured_image %}
+                  <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                {% endif %}
+              </div>
+              <div class="lm-card__row">
+                <h3 class="lm-card__title">{{ product.title }}</h3>
+                <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+              </div>
+              {% if product.description != blank %}
+                <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if birthday_col and birthday_col.products_count > 0 %}
+      <div class="lm-group" data-lm-group="birthday">
+        <div class="lm-group__head">
+          <h2>Birthday Cards</h2>
+          <p>Make their day a little brighter.</p>
+        </div>
+        <div class="lm-grid">
+          {% for product in birthday_col.products %}
+            <a href="{{ product.url }}" class="lm-card">
+              <div class="lm-card__art">
+                {% if product.featured_image %}
+                  <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                {% endif %}
+              </div>
+              <div class="lm-card__row">
+                <h3 class="lm-card__title">{{ product.title }}</h3>
+                <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+              </div>
+              {% if product.description != blank %}
+                <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if postcards_col and postcards_col.products_count > 0 %}
+      <div class="lm-group" data-lm-group="city-postcards">
+        <div class="lm-group__head">
+          <h2>City Postcards</h2>
+          <p>Send a little piece of somewhere.</p>
+        </div>
+        <div class="lm-grid">
+          {% for product in postcards_col.products %}
+            <a href="{{ product.url }}" class="lm-card">
+              <div class="lm-card__art lm-card__art--postcard">
+                {% if product.featured_image %}
+                  <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                {% endif %}
+              </div>
+              <div class="lm-card__row">
+                <h3 class="lm-card__title">{{ product.title }}</h3>
+                <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+              </div>
+              {% if product.description != blank %}
+                <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  (function () {
+    const shop = document.querySelector('[data-lm-shop]');
+    if (!shop) return;
+    const tabs = shop.querySelectorAll('[data-lm-filter]');
+    const groups = shop.querySelectorAll('[data-lm-group]');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        const chosen = tab.getAttribute('data-lm-filter');
+        tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+        groups.forEach(function (g) {
+          const match = chosen === 'all' || g.getAttribute('data-lm-group') === chosen;
+          g.classList.toggle('is-hidden', !match);
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Atelier Browse Shop",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Welcome heading", "default": "Hand-painted cards, sent in a moment." },
+    { "type": "textarea", "id": "subheading", "label": "Welcome subheading", "default": "Pick a card, write your note live, and share a private interactive link." }
+  ],
+  "presets": [
+    { "name": "Atelier Browse Shop" }
+  ]
+}
+{% endschema %}

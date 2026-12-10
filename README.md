@@ -35,7 +35,9 @@ npm run build
 - `src/lib/cards/` — Typed catalog, destination registry, validation and presentation helpers.
 - `src/server/cards/` — Server-only persistence, public-creation security, quotas and retention.
 - `public/cards/` — Reviewed card artwork and provenance records grouped by collection (`general/`, `birthday/`, and `city-postcards/`).
-- `scripts/shopify/` — Retina thumbnail renderer and idempotent Shopify GraphQL catalog sync (see [docs/SHOPIFY.md](docs/SHOPIFY.md)).
+- `src/shopify-widget/` — Standalone 18-card interactive React bundle entry and `next/image` asset-map shim for Shopify theme pages.
+- `shopify/theme/` — Version-controlled Horizon Liquid sections and cozy theme stylesheet synced to Shopify.
+- `scripts/shopify/` — Retina thumbnail renderer, Vite card widget bundler, and idempotent Shopify GraphQL catalog & theme sync (see [docs/SHOPIFY.md](docs/SHOPIFY.md)).
 - `supabase/migrations/` — Versioned database changes; a merged file is **not** proof that a migration is applied.
 - `docs/` — [Architecture](docs/ARCHITECTURE.md), [product brief](docs/PRODUCT_BRIEF.md), [card design specifications](docs/designs/README.md), [Shopify runbook](docs/SHOPIFY.md), [roadmap](docs/ROADMAP.md), [implementation plans](docs/plans/README.md), and [archived plans](docs/archive/README.md).
 
