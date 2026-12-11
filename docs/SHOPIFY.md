@@ -1,6 +1,6 @@
 # Shopify catalog & theme runbook
 
-This repository keeps `src/lib/cards/catalog.ts` as the single source of truth for card metadata and collections, and provides operator scripts under `scripts/shopify/` to sync both the **digital product catalog** and the **customized Horizon theme + 18-card interactive React bundle** into Shopify.
+This repository keeps `src/lib/cards/catalog.ts` as the single source of truth for card metadata and collections, and provides operator scripts under `scripts/shopify/` to sync both the **digital product catalog** and the **customized Horizon theme + interactive React card bundle** into Shopify.
 
 ## 1. One-time Shopify Dev Dashboard setup
 
@@ -38,15 +38,15 @@ npm run shopify:sync -- --status ACTIVE --price 0.00 --publish
 
 ### Catalog sync flags
 
-- `--dry-run` — Verify all 18 products, collections, and local images without mutating Shopify.
+- `--dry-run` — Verify all catalog products, collections, and local images without mutating Shopify.
 - `--status DRAFT|ACTIVE` — Set product status (`DRAFT` by default).
 - `--price 2.99` — Update the default variant price across all synced cards.
 - `--publish` — Publish synced collections and products to the Online Store channel.
 - `--refresh-media` — Replace existing product media with newly rendered local assets.
 
-## 3. Build interactive 18-card React bundle and sync theme
+## 3. Build interactive React card bundle and sync theme
 
-The product personalization studio mounts all 18 interactive React card components (`src/components/cards/RecipientCard.tsx`) inside a standalone Vite asset bundle (`little-moments-cards.js` and `little-moments-cards.css`), backed by all `public/cards/` WebP artwork uploaded to Shopify's theme CDN and mapped via `snippets/lm-card-asset-map.liquid`.
+The product personalization studio and keepsake viewer mount all interactive React card components (`src/components/cards/RecipientCard.tsx`) inside a standalone Vite asset bundle (`little-moments-cards.js` and `little-moments-cards.css`), backed by all `public/cards/` WebP artwork uploaded to Shopify's theme CDN and mapped via `snippets/lm-card-asset-map.liquid`.
 
 ```bash
 npm run shopify:build-cards
@@ -60,3 +60,18 @@ npm run shopify:sync-theme -- --theme "Little Moments — Atelier Preview"
 - `--dry-run` — Print the planned theme file upserts without mutating Shopify.
 
 Re-running both `shopify:sync` and `shopify:sync-theme` is idempotent.
+
+## 4. Distraction-free keepsake viewer & order fulfillment
+
+Paid orders are fulfilled directly into Supabase without requiring a separate Vercel runtime:
+
+- **Shopify keepsake route (`/pages/card`):** Uses `layout/keepsake.liquid` and `templates/page.keepsake.liquid` to render a full-viewport card with zero storefront chrome, `noindex/nofollow`, and `Referrer-Policy: no-referrer`. Recipients open `/pages/card#<43-char-token>` (tokens stay in the URL fragment and are sent via HTTPS `POST` to Supabase `get-card`). Demo verification is available at `/pages/card#demo=<template-slug>`.
+- **Supabase Edge Functions (`supabase/functions/`):**
+  - `get-card`: Accepts `POST { "token": "..." }`, validates format, hashes with SHA-256, checks `available_at <= now() < expires_at`, and returns safe personalization JSON (uniform `404` for invalid/expired tokens).
+  - `shopify-order-paid`: Verifies `X-Shopify-Hmac-Sha256` against `SHOPIFY_WEBHOOK_SECRET`, enforces idempotency per `(shopify_order_id, line_item_id, item_index)` via `public.shopify_order_cards`, inserts private `card_instances` rows (365-day retention, hash-only token storage), and optionally emails the buyer via Resend when `RESEND_API_KEY` and `KEEPSAKE_FROM_EMAIL` are set.
+- **One-time Shopify Admin webhook setup:**
+  1. In Shopify Admin, open **Settings → Notifications → Webhooks → Create webhook**.
+  2. Event: **Order payment (`orders/paid`)**, Format: **JSON**, URL: `https://<project-ref>.supabase.co/functions/v1/shopify-order-paid`.
+  3. Copy the signing secret displayed by Shopify and store it as the `SHOPIFY_WEBHOOK_SECRET` Supabase Edge Function secret.
+  4. *(Optional)* Set `RESEND_API_KEY`, `KEEPSAKE_FROM_EMAIL`, `STOREFRONT_BASE_URL`, and `ALLOWED_ORIGINS` as Supabase Edge Function secrets for automated buyer delivery emails and custom storefront domains.
+- **Scheduled expiry cleanup:** Apply `supabase/migrations/20261211153100_schedule_expired_card_cleanup.sql` to run daily expired-card cleanup in Postgres via `pg_cron`.
