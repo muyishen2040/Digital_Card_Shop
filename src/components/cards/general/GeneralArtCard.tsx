@@ -7,6 +7,12 @@ import type { CardPersonalization } from "@/types/card";
 import type { GeneralArtSlug } from "@/lib/cards/general/designs";
 import { toPreviewContent } from "@/lib/cards/personalization";
 import { cardTextStyle } from "@/lib/cards/text-size";
+import {
+  GENERAL_SCENE_ARTWORK_SRCS,
+  GENERAL_SCENE_SPRITE_SRCS,
+  GeneralSceneCards,
+  type GeneralSceneSlug,
+} from "./GeneralSceneCards";
 import styles from "./GeneralArtCard.module.css";
 
 /** Primary backdrop artwork per General Atelier card slug. */
@@ -14,17 +20,25 @@ export const GENERAL_ARTWORK_SRCS: Readonly<Record<GeneralArtSlug, string>> = {
   "paper-lantern": "/cards/general/paper-lantern.webp",
   "heres-to-you": "/cards/general/heres-to-you.webp",
   "raise-a-glass": "/cards/general/raise-a-glass.webp",
+  ...GENERAL_SCENE_ARTWORK_SRCS,
 };
 
-/** Hand-painted transparent foreground sprites for animated card objects. */
+/** Hand-painted transparent foreground sprites and layered backdrops for animated card objects. */
 export const GENERAL_SPRITE_SRCS = {
   paperLanternProp: "/cards/general/paper-lantern-prop.webp",
   heresToYouBottle: "/cards/general/heres-to-you-bottle.webp",
   heresToYouCork: "/cards/general/heres-to-you-cork.webp",
   raiseAGlassCoupe: "/cards/general/raise-a-glass-coupe.webp",
+  ...GENERAL_SCENE_SPRITE_SRCS,
 } as const;
 
-const labels: Readonly<Record<GeneralArtSlug, { card: string; open: string; close: string }>> = {
+type ClassicGeneralArtSlug = "paper-lantern" | "heres-to-you" | "raise-a-glass";
+
+function isGeneralSceneSlug(slug: GeneralArtSlug): slug is GeneralSceneSlug {
+  return slug in GENERAL_SCENE_ARTWORK_SRCS;
+}
+
+const labels: Readonly<Record<ClassicGeneralArtSlug, { card: string; open: string; close: string }>> = {
   "paper-lantern": {
     card: "Paper Lantern greeting card",
     open: "Kindle and release the paper lantern",
@@ -42,12 +56,25 @@ const labels: Readonly<Record<GeneralArtSlug, { card: string; open: string; clos
   },
 };
 
-/** Native React Atelier Gouache renderer for the three General Art cards. */
+/** Native React Atelier Gouache renderer for all General Art cards. */
 export function GeneralArtCard({
   design,
   content,
 }: {
   design: GeneralArtSlug;
+  content: CardPersonalization;
+}) {
+  if (isGeneralSceneSlug(design)) {
+    return <GeneralSceneCards design={design} content={content} />;
+  }
+  return <ClassicGeneralArtCard design={design} content={content} />;
+}
+
+function ClassicGeneralArtCard({
+  design,
+  content,
+}: {
+  design: ClassicGeneralArtSlug;
   content: CardPersonalization;
 }) {
   const [opened, setOpened] = useState(false);
