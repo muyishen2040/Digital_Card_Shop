@@ -45,6 +45,34 @@ const approvedArtwork = {
   "city-postcard-venice": {
     "front": "466f37fad7c230d0dfd733e70aa99940533bb8e9528e166ffd61e0fe35887253",
     "back": "7956e99c0106b2765505a5f200543412d14027439fc4beaf05191909dfc01fd7"
+  },
+  "city-postcard-new-york": {
+    "front": "17f5cf929be0f5961ebd9b79c14b0e43e0772b1729d307b109ea9619b4c5a21a",
+    "back": "401e61738a91fc65c51e7da886d3d49742ece3433f9f668a901ea82c3db2d4d9"
+  },
+  "city-postcard-vancouver": {
+    "front": "e5daab1b964ff11a94c85ef2431572f52070b1f04d4ac5c5e83853ec547be373",
+    "back": "bd26242460672886cbcf57c0ab658704c34fae9e0d84efd523e85a11ac1de435"
+  },
+  "city-postcard-santorini": {
+    "front": "2b1d41990140e6d6e9f9ad10af516f745eebbc793f2b54e30e6448cabf26453e",
+    "back": "b1ac03ce9122ae037531386a49f59e6da57e1d8a2b22903552acaa7bfb2a0e01"
+  },
+  "city-postcard-amalfi": {
+    "front": "bf49dd51b6fa2370404c3b9bb821fdd7b49a4ad300be1eb2b1a9cf9eb73e6ae9",
+    "back": "efedce693802b03afc73011e3e1f9a031a2a0fc7b52bd42e27e83c1bc6869249"
+  },
+  "city-postcard-sydney": {
+    "front": "cafce1879fee9382f70320b715e458367a6d601c908202b42c2280f6609fc113",
+    "back": "0160420e9fdd713d57f602732149c3956ef1f04648dc69d78839789340505dac"
+  },
+  "city-postcard-prague": {
+    "front": "00dfc89483fb9a8a6d2a078e19a640ec15d949d152d390700bccc1716dc09f2d",
+    "back": "f8e700bdad82ca8a62298b6b0314be8fc79f58e7062edd51ae7165738b5216fb"
+  },
+  "city-postcard-barcelona": {
+    "front": "1beba5988bde68c474013bb6c1ce8564e8e9989a26d659059b2cb0f40955beb5",
+    "back": "09357c81b4f5d2aba1738791d55ac081e2e8f55e3c66ad032f99f83d5abf9220"
   }
 } as const;
 
