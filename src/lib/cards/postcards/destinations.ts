@@ -176,6 +176,139 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "message": "Wish you were here.\nGolden light is dancing across the Grand Canal and every bridge feels like a quiet painting. Thought of you as the gondolas drifted past."
     }
   },
+  {
+    "slug": "city-postcard-new-york",
+    "description": "The Statue of Liberty glowing above New York Harbor at sunset, paired with an autumn brownstone street and yellow cab on the reverse.",
+    "postcard": {
+      "city": "New York",
+      "countryOrRegion": "United States",
+      "sceneCaption": "Statue of Liberty at sunset",
+      "frontImage": "/cards/city-postcards/new-york/front.webp",
+      "backImage": "/cards/city-postcards/new-york/back.webp",
+      "frontAlt": "Vintage New York postcard showing the Statue of Liberty and Lower Manhattan skyline at golden sunset, with a painted Brooklyn Bridge and harbor vignette below.",
+      "backAlt": "Warm watercolor stationery with an autumn maple-and-ginkgo sprig at the top and a painted Manhattan brownstone street with glowing lamps and a yellow cab below.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nThe skyline is glowing gold across the harbor and the streets feel alive with autumn light. Saving a warm coffee walk for the next time we meet."
+    }
+  },
+  {
+    "slug": "city-postcard-vancouver",
+    "description": "Downtown Vancouver's illuminated skyline against snow-dusted North Shore mountains, paired with a painted seawall and seaplane on the reverse.",
+    "postcard": {
+      "city": "Vancouver",
+      "countryOrRegion": "Canada",
+      "sceneCaption": "Downtown skyline at twilight",
+      "frontImage": "/cards/city-postcards/vancouver/front.webp",
+      "backImage": "/cards/city-postcards/vancouver/back.webp",
+      "frontAlt": "Vintage Vancouver postcard showing the illuminated downtown skyline, Canada Place sails, and snow-dusted North Shore mountains at pink-gold twilight, with a painted skyline vignette below.",
+      "backAlt": "Warm watercolor stationery with a maple-leaf sprig at the top and a painted Vancouver waterfront seawall, evergreen pines, and coastal seaplane at dusk below.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nThe mountains turned soft rose behind the city lights as evening settled over the harbour. Thinking of you from the coast."
+    }
+  },
+  {
+    "slug": "city-postcard-santorini",
+    "description": "Oia's whitewashed cliffs and cobalt blue domes at sunset, paired with a painted blue courtyard door and bougainvillea on the reverse.",
+    "postcard": {
+      "city": "Santorini",
+      "countryOrRegion": "Greece",
+      "sceneCaption": "Oia cliffs at sunset",
+      "frontImage": "/cards/city-postcards/santorini/front.webp",
+      "backImage": "/cards/city-postcards/santorini/back.webp",
+      "frontAlt": "Vintage Santorini postcard showing Oia's whitewashed houses, blue domes, and bougainvillea overlooking the Aegean sunset, with a painted caldera vignette below.",
+      "backAlt": "Warm watercolor stationery with a magenta bougainvillea sprig at the top and a painted whitewashed Santorini arch, cobalt blue door, and sea view below.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nThe cliffs are glowing soft coral above the Aegean and every quiet alleyway smells of warm salt air. Sending a little sunshine your way."
+    }
+  },
+  {
+    "slug": "city-postcard-amalfi",
+    "description": "Positano's pastel cliffside villas and coastal lemon trees at golden hour, paired with a sunlit lemon terrace overlooking the sea on the reverse.",
+    "postcard": {
+      "city": "Amalfi",
+      "countryOrRegion": "Italy",
+      "sceneCaption": "Positano coast at golden hour",
+      "frontImage": "/cards/city-postcards/amalfi/front.webp",
+      "backImage": "/cards/city-postcards/amalfi/back.webp",
+      "frontAlt": "Vintage Amalfi postcard showing Positano's pastel cliffside villas and lemon branches overlooking the sparkling cobalt sea, with a painted coastal bay vignette below.",
+      "backAlt": "Warm watercolor stationery with a golden lemon sprig at the top and a painted Amalfi stone terrace with potted lemon trees overlooking Positano and the sea below.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nAfternoon sun is pouring across the cliffs and the air is bright with coastal lemons. Wishing you an unhurried week ahead."
+    }
+  },
+  {
+    "slug": "city-postcard-sydney",
+    "description": "Sydney Opera House sails and Harbour Bridge at coral twilight, paired with a painted green-and-gold harbour ferry on the reverse.",
+    "postcard": {
+      "city": "Sydney",
+      "countryOrRegion": "Australia",
+      "sceneCaption": "Sydney Harbour at twilight",
+      "frontImage": "/cards/city-postcards/sydney/front.webp",
+      "backImage": "/cards/city-postcards/sydney/back.webp",
+      "frontAlt": "Vintage Sydney postcard showing the Opera House sails and Harbour Bridge glowing at twilight with a ferry crossing, and a painted harbour vignette below.",
+      "backAlt": "Warm watercolor stationery with a eucalyptus sprig at the top and a painted green-and-gold Sydney Harbour ferry gliding past pier pilings with the Opera House in the distance.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nThe harbour sails caught the last pink light of dusk while the ferries traced golden ripples across the water. Sending warm greetings from Sydney."
+    }
+  },
+  {
+    "slug": "city-postcard-prague",
+    "description": "Charles Bridge and Prague Castle spires at golden dawn, paired with a painted cobbled Old Town lane on the reverse.",
+    "postcard": {
+      "city": "Prague",
+      "countryOrRegion": "Czechia",
+      "sceneCaption": "Charles Bridge at dawn",
+      "frontImage": "/cards/city-postcards/prague/front.webp",
+      "backImage": "/cards/city-postcards/prague/back.webp",
+      "frontAlt": "Vintage Prague postcard showing Charles Bridge, stone gothic towers, and Prague Castle above misty golden Vltava reflections, with a painted Old Town vignette below.",
+      "backAlt": "Warm watercolor stationery with a linden-leaf sprig at the top and a painted cobbled Prague Old Town lane with baroque facades and gothic spires below.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nMorning mist is lifting gently off the river and the Old Town spires look gilded in the early sun. Thought of you as the city woke up."
+    }
+  },
+  {
+    "slug": "city-postcard-barcelona",
+    "description": "Sagrada Família glowing honey-amber at sunset, paired with painted sandstone Eixample balconies and palms on the reverse.",
+    "postcard": {
+      "city": "Barcelona",
+      "countryOrRegion": "Spain",
+      "sceneCaption": "Sagrada Família at sunset",
+      "frontImage": "/cards/city-postcards/barcelona/front.webp",
+      "backImage": "/cards/city-postcards/barcelona/back.webp",
+      "frontAlt": "Vintage Barcelona postcard showing Sagrada Família glowing in warm sunset light above Mediterranean rooftops, with a painted sandstone balcony and palm vignette below.",
+      "backAlt": "Warm watercolor stationery with an olive-and-tile corner motif at the top and a painted sunlit Barcelona street corner with wrought-iron balconies and palms below.",
+      "frontTitleInArtwork": true
+    },
+    "postcardDemo": {
+      "recipientName": "Friend",
+      "senderName": "A friend",
+      "message": "Wish you were here.\nLate afternoon light is turning every sandstone balcony warm honey and the plazas are humming softly. Hope you are having a bright week."
+    }
+  },
 ];
 
 export const cityPostcardTemplates: readonly CardTemplate[] = cityPostcardManifests.map(
