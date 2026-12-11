@@ -61,3 +61,9 @@
   right: 13%;
   transform: translateY(-50%) scaleX(-1) rotate(-10deg);
 }
+
+.shutters { background: #e8c7a8; }
+.firefly { background: #142130; }
+.rainy { background: #231c18; }
+.boat { background: #182b42; }
+.compass { background: #efe4cc; }

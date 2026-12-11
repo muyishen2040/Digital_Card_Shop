@@ -1,0 +1,683 @@
+.root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  display: grid;
+  place-items: center;
+}
+.root *, .root *::before, .root *::after { box-sizing: border-box; }
+
+/* Exact 3:4 portrait art stage matching 1086x1448 artwork so layered sprites align on every viewport */
+.sceneStage {
+  position: relative;
+  width: min(100vw, 75svh);
+  aspect-ratio: 3 / 4;
+  max-height: 100svh;
+  overflow: hidden;
+  perspective: 1200px;
+  isolation: isolate;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.55);
+}
+
+.stageImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.paperGrain {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.paperGrainDark {
+  mix-blend-mode: soft-light;
+  opacity: 0.13;
+}
+
+.openBtn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.openBtn:focus-visible { outline: 3px solid #fae3b0; outline-offset: -6px; }
+.open .openBtn { pointer-events: none; }
+
+.coverFor {
+  position: absolute;
+  left: 50%;
+  bottom: 5.5%;
+  z-index: 15;
+  transform: translateX(-50%);
+  max-width: 82%;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(19px, 3.8vw, 25px);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.55s ease;
+}
+.open .coverFor {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+}
+
+.scrollNote {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(164, 134, 102, 0.42) transparent;
+  user-select: text;
+}
+.scrollNote:focus { outline: none; }
+.scrollNote:focus-visible { outline: 2px solid #cfa257; outline-offset: -4px; }
+
+.noteHeading {
+  margin: 0 0 10px;
+  padding-right: 32px;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--card-text-scale, 1) * clamp(21px, 3.6vw, 27px));
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.bodyCopy {
+  margin: 0;
+  font-family: var(--font-sunshine-reading), Georgia, serif;
+  font-size: calc(var(--card-text-scale, 1) * clamp(14px, 1.8vw, 15.5px));
+  line-height: 1.72;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.signature {
+  margin: 18px 0 0;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--card-text-scale, 1) * clamp(19px, 2.6vw, 23px));
+  line-height: 1.2;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.closeDisc {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 25;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: transparent;
+  opacity: 0.65;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.closeDisc:hover { opacity: 1; transform: scale(1.06); }
+.closeDisc:disabled { visibility: hidden; cursor: default; }
+.closeDisc:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; opacity: 1; }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ================================================================
+   1. SUNLIT SHUTTERS — 3D Swinging Louvered Shutters + Sunbeams
+   ================================================================ */
+.shuttersBackdrop {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, rgba(238, 198, 158, 0.42), transparent 72%),
+    linear-gradient(180deg, #cda27e 0%, #bd8d69 55%, #a87857 100%);
+}
+.shuttersStage { background: #e8c7a8; }
+
+.shuttersInterior {
+  position: absolute;
+  left: 18.8%;
+  top: 18.8%;
+  width: 62.4%;
+  height: 65.8%;
+  z-index: 2;
+  background: radial-gradient(ellipse at 24% 12%, #fffdf6 0%, #fcedd5 44%, #eed2ab 100%);
+  box-shadow: inset 0 12px 26px rgba(102, 70, 38, 0.24);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.open .shuttersInterior {
+  z-index: 16;
+  pointer-events: auto;
+}
+
+.shuttersSunbeam {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    128deg,
+    transparent 15%,
+    rgba(255, 250, 224, 0.68) 32%,
+    rgba(255, 244, 196, 0.22) 48%,
+    rgba(255, 250, 224, 0.5) 60%,
+    transparent 74%
+  );
+  opacity: 0;
+  transform: translateX(-18%);
+  transition: opacity 0.9s ease 0.24s, transform 1.2s cubic-bezier(.22, 1, .36, 1) 0.18s;
+  pointer-events: none;
+}
+.open .shuttersSunbeam {
+  opacity: 1;
+  transform: translateX(6%);
+}
+
+.shuttersNoteInner {
+  position: relative;
+  z-index: 2;
+  padding: clamp(20px, 4vw, 30px) clamp(16px, 3.2vw, 24px);
+  color: #3a2d21;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.62s ease 0.36s, transform 0.7s cubic-bezier(.22, 1, .36, 1) 0.34s;
+}
+.open .shuttersNoteInner {
+  opacity: 1;
+  transform: translateY(0);
+}
+.shuttersClose { color: #5f4c3a; }
+
+.shuttersWall { z-index: 6; }
+
+.shutterPanel {
+  position: absolute;
+  top: 18.92%;
+  height: 65.36%;
+  width: 31.02%;
+  z-index: 12;
+  transform-style: preserve-3d;
+  transition: transform 0.98s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.shutterImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  backface-visibility: hidden;
+}
+.shutterPanel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #56736c, #69867e 45%, #4d6760);
+  border: 2px solid #3f554f;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.25);
+}
+.shutterLeft { left: 18.98%; transform-origin: left center; }
+.shutterRight { left: 50%; transform-origin: right center; }
+
+@media (hover: hover) and (pointer: fine) {
+  .shuttersStage:not(.open):has(.openBtn:hover) .shutterLeft { transform: rotateY(-12deg); }
+  .shuttersStage:not(.open):has(.openBtn:hover) .shutterRight { transform: rotateY(12deg); }
+}
+.open .shutterLeft { transform: rotateY(-132deg); }
+.open .shutterRight { transform: rotateY(132deg); }
+
+.shuttersFor {
+  color: #3d2c1e;
+  background: rgba(255, 249, 240, 0.82);
+  box-shadow: 0 4px 16px rgba(96, 62, 34, 0.18);
+}
+
+/* ================================================================
+   2. FIREFLY JAR — Lid Tilts Open + Live Golden Fireflies Rise
+   ================================================================ */
+.fireflyBackdrop {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 60%, rgba(72, 92, 108, 0.28), transparent 72%),
+    linear-gradient(180deg, #0d1624 0%, #142031 55%, #0c141d 100%);
+}
+.fireflyStage { background: #142130; }
+
+.jarLidWrap {
+  position: absolute;
+  left: 36.46%;
+  top: 44.62%;
+  width: 28.36%;
+  height: 6.28%;
+  z-index: 12;
+  transform-origin: 12% 72%;
+  transition: transform 0.82s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.jarLidImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fireflyStage:not(.open):has(.openBtn:hover) .jarLidWrap {
+    transform: rotate(-10deg) translateY(-2px);
+  }
+}
+.open .jarLidWrap {
+  transform: rotate(-64deg) translate(-8%, -22%);
+}
+
+.fireflyCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 14;
+  pointer-events: none;
+}
+
+.fireflyInterior {
+  position: absolute;
+  top: 4.5%;
+  left: 7%;
+  right: 7%;
+  max-height: 44%;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.72s ease 0.38s, transform 0.82s cubic-bezier(.22, 1, .36, 1) 0.34s;
+}
+.open .fireflyInterior {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.fireflySkyCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 60%, rgba(24, 34, 46, 0.82), rgba(14, 21, 32, 0.72));
+  border: 1px solid rgba(255, 218, 134, 0.36);
+  box-shadow: 0 0 42px rgba(255, 206, 102, 0.24), 0 18px 34px rgba(6, 10, 18, 0.45);
+  backdrop-filter: blur(4px);
+}
+.fireflyNoteInner {
+  padding: clamp(18px, 3.6vw, 26px) clamp(18px, 3.6vw, 26px);
+  color: #fff6e2;
+  text-shadow: 0 1px 8px rgba(10, 14, 22, 0.75);
+}
+.fireflyClose { color: #f6dc9f; }
+
+.fireflyFor {
+  color: #fff2cf;
+  background: rgba(14, 22, 34, 0.58);
+  text-shadow: 0 1px 10px rgba(8, 12, 20, 0.8);
+}
+
+/* ================================================================
+   3. RAINY CAFE WINDOW — Interactive Wipe-Off Condensation Glass
+   ================================================================ */
+.rainyBackdrop {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 62%, rgba(120, 86, 54, 0.26), transparent 72%),
+    linear-gradient(180deg, #1b1716 0%, #241d19 55%, #16110e 100%);
+}
+.rainyStage { background: #231c18; }
+
+.rainyPaneZone {
+  position: absolute;
+  left: 24.07%;
+  top: 22.05%;
+  width: 51.74%;
+  height: 59.38%;
+  z-index: 14;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.rainyInterior {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 86%, rgba(255, 198, 114, 0.34), rgba(26, 20, 17, 0.74) 78%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.open .rainyInterior {
+  opacity: 1;
+  pointer-events: auto;
+}
+.rainyNoteInner {
+  padding: clamp(18px, 3.4vw, 26px) clamp(14px, 2.8vw, 20px);
+  color: #fdf5e7;
+  text-shadow: 0 1px 6px rgba(16, 11, 8, 0.82);
+}
+.rainyClose { color: #f7dfc0; }
+
+.rainyFogCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.55s ease;
+}
+.rainyFogCanvas:active { cursor: grabbing; }
+.open .rainyFogCanvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rainyCandleGlow {
+  position: absolute;
+  left: 55%;
+  bottom: 0;
+  width: 36%;
+  height: 22%;
+  z-index: 16;
+  background: radial-gradient(circle at 50% 78%, rgba(255, 208, 118, 0.58), transparent 68%);
+  opacity: 0.25;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+.open .rainyCandleGlow { opacity: 0.96; }
+
+.rainyFor {
+  bottom: 2.5%;
+  left: 34%;
+  color: #f9eedc;
+  background: rgba(24, 18, 14, 0.64);
+  text-shadow: 0 1px 8px rgba(10, 8, 6, 0.8);
+}
+
+/* ================================================================
+   4. PAPER BOAT — Lantern Boat Sails Away + 3D Origami Unfold
+   ================================================================ */
+.boatBackdrop {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(62, 86, 118, 0.34), transparent 72%),
+    linear-gradient(180deg, #16263c 0%, #1d334c 55%, #112233 100%);
+}
+.boatStage { background: #182b42; }
+
+.boatSpriteWrap {
+  position: absolute;
+  left: 20.07%;
+  top: 60.22%;
+  width: 57.83%;
+  height: 21.62%;
+  z-index: 12;
+  pointer-events: none;
+  transition: transform 1.55s cubic-bezier(.32, .02, .24, 1), opacity 0.9s ease 0.85s;
+  animation: boatBob 3.6s ease-in-out infinite;
+}
+.boatSpriteImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+@keyframes boatBob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .boatStage:not(.open):has(.openBtn:hover) .boatSpriteWrap {
+    transform: translate(6px, -3px) rotate(-1.5deg);
+  }
+}
+.open .boatSpriteWrap {
+  animation: none;
+  transform: translate(38%, -36%) scale(0.38) rotate(-3deg);
+  opacity: 0.92;
+}
+
+.boatRipple {
+  position: absolute;
+  left: 48%;
+  top: 76%;
+  width: 18px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 224, 152, 0.72);
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+.open .boatRipple1 { animation: boatRippleOut 1.8s ease-out 0.12s forwards; }
+.open .boatRipple2 { animation: boatRippleOut 2.1s ease-out 0.45s forwards; }
+@keyframes boatRippleOut {
+  0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(13); opacity: 0; }
+}
+
+.boatInterior {
+  position: absolute;
+  top: 5%;
+  left: 8%;
+  right: 8%;
+  max-height: 50%;
+  z-index: 18;
+  perspective: 900px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.open .boatInterior { pointer-events: auto; }
+
+.origamiSheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  background: linear-gradient(180deg, #fcf9f2 0%, #f3ece0 49.4%, #e7ded0 50.6%, #f8f3e9 100%);
+  color: #1f3042;
+  border-radius: 4px;
+  border: 1px solid rgba(178, 194, 206, 0.58);
+  box-shadow: 0 20px 38px rgba(8, 18, 32, 0.46);
+  transform-origin: center center;
+  transform: scaleY(0.08) rotateX(82deg);
+  opacity: 0;
+  transition:
+    transform 0.86s cubic-bezier(.22, 1, .36, 1) 0.52s,
+    opacity 0.42s ease 0.48s;
+}
+.open .origamiSheet {
+  transform: scaleY(1) rotateX(0deg);
+  opacity: 1;
+}
+.boatNoteInner {
+  padding: clamp(20px, 3.8vw, 28px) clamp(18px, 3.6vw, 26px);
+  color: #1f3042;
+}
+.boatClose { color: #3c546b; }
+
+.boatFor {
+  color: #fdf6e6;
+  background: rgba(15, 29, 48, 0.52);
+  text-shadow: 0 1px 10px rgba(8, 14, 26, 0.82);
+}
+
+/* ================================================================
+   5. BRASS COMPASS — Magnetic Spinning Needle + Parchment Scroll
+   ================================================================ */
+.compassBackdrop {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(238, 224, 194, 0.45), transparent 72%),
+    linear-gradient(180deg, #d7c7a8 0%, #cbb793 55%, #b8a37f 100%);
+}
+.compassStage { background: #efe4cc; }
+
+.compassNeedlePivot {
+  position: absolute;
+  left: 50.27%;
+  top: 54.38%;
+  width: 0;
+  height: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+.compassNeedle {
+  position: absolute;
+  left: -12px;
+  top: -78px;
+  width: 24px;
+  height: 156px;
+  transform-origin: 12px 78px;
+  transform: rotate(24deg);
+  transition: transform 1.28s cubic-bezier(.22, 1.32, .36, 1);
+  filter: drop-shadow(0 3px 5px rgba(48, 30, 10, 0.46));
+}
+@media (hover: hover) and (pointer: fine) {
+  .compassStage:not(.open):has(.openBtn:hover) .compassNeedle {
+    transform: rotate(8deg);
+  }
+}
+.open .compassNeedle {
+  transform: rotate(360deg);
+}
+
+.compassNorthGlint {
+  position: absolute;
+  left: 50.27%;
+  top: 41.2%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d4 0%, rgba(235, 192, 92, 0.72) 45%, transparent 72%);
+  z-index: 13;
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.38s ease 0.86s, transform 0.5s ease 0.86s;
+  pointer-events: none;
+}
+.open .compassNorthGlint {
+  opacity: 1;
+  transform: scale(2.4);
+}
+
+.compassInterior {
+  position: absolute;
+  top: 4.5%;
+  left: 7%;
+  right: 7%;
+  max-height: 49%;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: none;
+}
+.open .compassInterior { pointer-events: auto; }
+
+.compassScroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  background: linear-gradient(180deg, #faf2df 0%, #f3e6ca 100%);
+  color: #2b2419;
+  border-radius: 5px;
+  border-top: 3px solid #a9813d;
+  border-bottom: 3px solid #a9813d;
+  box-shadow: 0 18px 34px rgba(48, 34, 16, 0.3);
+  transform-origin: top center;
+  transform: scaleY(0.06);
+  opacity: 0;
+  transition: transform 0.84s cubic-bezier(.22, 1, .36, 1) 0.58s, opacity 0.36s ease 0.54s;
+}
+.open .compassScroll {
+  transform: scaleY(1);
+  opacity: 1;
+}
+.compassNoteInner {
+  padding: clamp(20px, 3.6vw, 28px) clamp(18px, 3.6vw, 26px);
+  color: #2b2419;
+}
+.compassClose { color: #6e5225; }
+
+.compassFor {
+  color: #362814;
+  background: rgba(251, 244, 228, 0.84);
+  box-shadow: 0 4px 16px rgba(74, 54, 24, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shutterPanel,
+  .shuttersSunbeam,
+  .shuttersNoteInner,
+  .jarLidWrap,
+  .fireflyInterior,
+  .rainyInterior,
+  .rainyFogCanvas,
+  .rainyCandleGlow,
+  .boatSpriteWrap,
+  .origamiSheet,
+  .compassNeedle,
+  .compassNorthGlint,
+  .compassScroll,
+  .coverFor,
+  .closeDisc {
+    transition: none;
+    animation: none;
+  }
+  .open .boatRipple1,
+  .open .boatRipple2 {
+    animation: none;
+    opacity: 0;
+  }
+}

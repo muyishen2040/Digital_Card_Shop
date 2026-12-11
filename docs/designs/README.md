@@ -9,6 +9,11 @@ This folder holds maintained design specifications for shipped card experiences.
 - [Paper Lantern](general/paper-lantern.md): kindle and release a hand-painted sky lantern at twilight to reveal a dusk letter.
 - [Here's to You](general/heres-to-you.md): pop a hand-painted champagne cork for a celebratory milestone note.
 - [Raise a Glass](general/raise-a-glass.md): clink two hand-painted crystal coupes to unveil a warm toast.
+- [Sunlit Shutters](general/sunlit-shutters.md): swing open weathered sage shutters to let morning sunlight illuminate a warm note.
+- [Firefly Jar](general/firefly-jar.md): unlatch a glowing twilight jar to release fireflies and light up a heartfelt note.
+- [Rainy Café Window](general/rainy-window.md): wipe misty condensation off a candlelit café windowpane to uncover a comforting note.
+- [Paper Boat](general/paper-boat.md): launch a lantern-lit origami boat across moonlit water to unfold a good-luck note.
+- [Brass Compass](general/brass-compass.md): spin an heirloom brass compass needle to True North and unfurl a coastal map note.
 
 ## Birthday Cards
 

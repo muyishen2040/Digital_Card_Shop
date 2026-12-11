@@ -42,6 +42,36 @@ const approvedCardArtwork = [
     sha256: "438ffd49ad92eb10a76a812aa722ff1c3e7f52bd6e6dc75fa434592132b2e226",
   },
   {
+    collection: "general",
+    slug: "sunlit-shutters",
+    url: GENERAL_ARTWORK_SRCS["sunlit-shutters"],
+    sha256: "5d89e16192ca4da3e8fab667696b4cf7dcd28bffe6c83cda944b04ee3067342b",
+  },
+  {
+    collection: "general",
+    slug: "firefly-jar",
+    url: GENERAL_ARTWORK_SRCS["firefly-jar"],
+    sha256: "1ba788271273eb1cf3e0f92f71505390e023f19b4fe35c8ac1e7998935e106eb",
+  },
+  {
+    collection: "general",
+    slug: "rainy-window",
+    url: GENERAL_ARTWORK_SRCS["rainy-window"],
+    sha256: "1b9ca7582f7787d0144a2973a265f4ef3a0e1a27d6931d41c6217dfbe817261a",
+  },
+  {
+    collection: "general",
+    slug: "paper-boat",
+    url: GENERAL_ARTWORK_SRCS["paper-boat"],
+    sha256: "623e677c8ec85d8b20b1de781c3fba0ab34cec568c3df3161ce8e9667f08ab6d",
+  },
+  {
+    collection: "general",
+    slug: "brass-compass",
+    url: GENERAL_ARTWORK_SRCS["brass-compass"],
+    sha256: "711d5f836cbac5508839bd036c8590a3247734fb53d2a81acfbcf1340724ab68",
+  },
+  {
     collection: "birthday",
     slug: "make-a-wish",
     url: WISH_ARTWORK_SRC,
@@ -100,6 +130,46 @@ const approvedForegroundSprites = [
     name: "raise-a-glass-coupe",
     url: GENERAL_SPRITE_SRCS.raiseAGlassCoupe,
     sha256: "1ff3be769eee69f8cbf09918067e70dff48a07779154bb7297db7973095b2cb6",
+  },
+  {
+    name: "sunlit-shutters-frame",
+    url: GENERAL_SPRITE_SRCS.sunlitShuttersFrame,
+    sha256: "7110e666b9bcacd683761d333e0b04154388dadfc79def65c34ede243ec32cdd",
+  },
+  {
+    name: "sunlit-shutters-left",
+    url: GENERAL_SPRITE_SRCS.sunlitShuttersLeft,
+    sha256: "1b3b581e0a9a15216b2b1d1218eb52fd1a82a7b7cef4e56b8ad0aafe4ca93f1f",
+  },
+  {
+    name: "sunlit-shutters-right",
+    url: GENERAL_SPRITE_SRCS.sunlitShuttersRight,
+    sha256: "7102c8a29095a71246abba5473169e70c4cdeea89e034282763b61f2ff1f73a6",
+  },
+  {
+    name: "firefly-jar-open",
+    url: GENERAL_SPRITE_SRCS.fireflyJarOpen,
+    sha256: "dfdcd4304a3e25715b9f545aca118137159534476e82591d795205b969cca28e",
+  },
+  {
+    name: "firefly-jar-lid",
+    url: GENERAL_SPRITE_SRCS.fireflyJarLid,
+    sha256: "f2206d0f91e37cf57b6de6749617fe9670acc0bdb2311a213fcff8d47399aaba",
+  },
+  {
+    name: "paper-boat-water",
+    url: GENERAL_SPRITE_SRCS.paperBoatWater,
+    sha256: "44b8d9cf5951e465cb108ddf60667358a763ac2c867e6fb5a3b4843ca560f304",
+  },
+  {
+    name: "paper-boat-prop",
+    url: GENERAL_SPRITE_SRCS.paperBoatProp,
+    sha256: "cb151dfd2c671b6e0ee4e9ab24033406e588f44af78680773dd8ae6eb0b8bc32",
+  },
+  {
+    name: "brass-compass-dial",
+    url: GENERAL_SPRITE_SRCS.brassCompassDial,
+    sha256: "b306355a71cc7cf16c9e367132a0df042be9ec62531dfbccf0fc1c070eb85219",
   },
 ] as const;
 

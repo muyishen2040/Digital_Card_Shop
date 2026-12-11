@@ -52,30 +52,49 @@ export function GeneralTileArt({ slug }: { slug: GeneralArtSlug }) {
     );
   }
 
-  /* raise-a-glass */
+  if (slug === "raise-a-glass") {
+    return (
+      <div className={`${styles.tile} ${styles.toast}`} aria-hidden="true">
+        <Image src={src} alt="" fill sizes="(max-width: 560px) 90vw, 350px" className={styles.cover} unoptimized />
+        <span className={`${styles.coupeWrap} ${styles.coupeLeft}`}>
+          <Image
+            src={GENERAL_SPRITE_SRCS.raiseAGlassCoupe}
+            alt=""
+            width={520}
+            height={801}
+            className={styles.spriteImg}
+            unoptimized
+          />
+        </span>
+        <span className={`${styles.coupeWrap} ${styles.coupeRight}`}>
+          <Image
+            src={GENERAL_SPRITE_SRCS.raiseAGlassCoupe}
+            alt=""
+            width={520}
+            height={801}
+            className={styles.spriteImg}
+            unoptimized
+          />
+        </span>
+      </div>
+    );
+  }
+
+  /* Full-bleed Atelier Gouache covers: sunlit-shutters, firefly-jar, rainy-window, paper-boat, brass-compass */
+  const toneClass =
+    slug === "sunlit-shutters"
+      ? styles.shutters
+      : slug === "firefly-jar"
+        ? styles.firefly
+        : slug === "rainy-window"
+          ? styles.rainy
+          : slug === "paper-boat"
+            ? styles.boat
+            : styles.compass;
+
   return (
-    <div className={`${styles.tile} ${styles.toast}`} aria-hidden="true">
+    <div className={`${styles.tile} ${toneClass}`} aria-hidden="true">
       <Image src={src} alt="" fill sizes="(max-width: 560px) 90vw, 350px" className={styles.cover} unoptimized />
-      <span className={`${styles.coupeWrap} ${styles.coupeLeft}`}>
-        <Image
-          src={GENERAL_SPRITE_SRCS.raiseAGlassCoupe}
-          alt=""
-          width={520}
-          height={801}
-          className={styles.spriteImg}
-          unoptimized
-        />
-      </span>
-      <span className={`${styles.coupeWrap} ${styles.coupeRight}`}>
-        <Image
-          src={GENERAL_SPRITE_SRCS.raiseAGlassCoupe}
-          alt=""
-          width={520}
-          height={801}
-          className={styles.spriteImg}
-          unoptimized
-        />
-      </span>
     </div>
   );
 }
