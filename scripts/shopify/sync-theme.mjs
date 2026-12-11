@@ -499,6 +499,13 @@ ${assetMapEntries}
         body: { type: "TEXT", value: updatedThemeLiquid },
       },
       {
+        filename: "layout/keepsake.liquid",
+        body: {
+          type: "TEXT",
+          value: readFileSync(join(THEME_SRC, "layout", "keepsake.liquid"), "utf8"),
+        },
+      },
+      {
         filename: "sections/header-group.json",
         body: { type: "TEXT", value: JSON.stringify(cleanHeaderGroup, null, 2) },
       },
@@ -518,9 +525,73 @@ ${assetMapEntries}
       { filename: "templates/index.json", body: { type: "TEXT", value: JSON.stringify(indexTemplate, null, 2) } },
       { filename: "templates/collection.json", body: { type: "TEXT", value: JSON.stringify(colJson, null, 2) } },
       { filename: "templates/product.json", body: { type: "TEXT", value: JSON.stringify(productTemplate, null, 2) } },
+      {
+        filename: "templates/page.keepsake.liquid",
+        body: {
+          type: "TEXT",
+          value: readFileSync(join(THEME_SRC, "templates", "page.keepsake.liquid"), "utf8"),
+        },
+      },
     ],
     "theme templates",
   );
+
+  // 7. Ensure distraction-free `/pages/card` keepsake page exists on Online Store
+  const pagesData = await gql(
+    domain,
+    token,
+    `{ pages(first: 25) { nodes { id handle title templateSuffix isPublished } } }`,
+  );
+  const existingCardPage = pagesData.pages.nodes.find((p) => p.handle === "card");
+  if (!existingCardPage) {
+    const createdPage = await gql(
+      domain,
+      token,
+      `mutation($page: PageCreateInput!) {
+        pageCreate(page: $page) {
+          page { id handle templateSuffix isPublished }
+          userErrors { field message }
+        }
+      }`,
+      {
+        page: {
+          title: "Your Keepsake Card",
+          handle: "card",
+          body: "<p>Opening your Little Moments keepsake card...</p>",
+          isPublished: true,
+          templateSuffix: "keepsake",
+        },
+      },
+    );
+    if (createdPage.pageCreate.userErrors?.length) {
+      throw new Error(`pageCreate (/pages/card) failed: ${JSON.stringify(createdPage.pageCreate.userErrors)}`);
+    }
+    console.log("Created Online Store page: /pages/card (template=page.keepsake)");
+  } else if (existingCardPage.templateSuffix !== "keepsake" || !existingCardPage.isPublished) {
+    const updatedPage = await gql(
+      domain,
+      token,
+      `mutation($id: ID!, $page: PageUpdateInput!) {
+        pageUpdate(id: $id, page: $page) {
+          page { id handle templateSuffix isPublished }
+          userErrors { field message }
+        }
+      }`,
+      {
+        id: existingCardPage.id,
+        page: {
+          isPublished: true,
+          templateSuffix: "keepsake",
+        },
+      },
+    );
+    if (updatedPage.pageUpdate.userErrors?.length) {
+      throw new Error(`pageUpdate (/pages/card) failed: ${JSON.stringify(updatedPage.pageUpdate.userErrors)}`);
+    }
+    console.log("Updated Online Store page: /pages/card (template=page.keepsake)");
+  } else {
+    console.log("Verified Online Store page: /pages/card (template=page.keepsake)");
+  }
 
   const numericId = targetTheme.id.split("/").pop();
   console.log(`\nTheme sync complete!`);
