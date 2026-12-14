@@ -7,6 +7,12 @@ import type { CardPersonalization } from "@/types/card";
 import type { BirthdayArtSlug } from "@/lib/cards/birthday/designs";
 import { toPreviewContent } from "@/lib/cards/personalization";
 import { cardTextStyle } from "@/lib/cards/text-size";
+import {
+  BIRTHDAY_SCENE_ARTWORK_SRCS,
+  BIRTHDAY_SCENE_SPRITE_SRCS,
+  BirthdaySceneCards,
+  type BirthdaySceneSlug,
+} from "./BirthdaySceneCards";
 import styles from "./BirthdayArtCard.module.css";
 
 export const BIRTHDAY_ARTWORK_SRCS: Readonly<Record<BirthdayArtSlug, string>> = {
@@ -15,9 +21,25 @@ export const BIRTHDAY_ARTWORK_SRCS: Readonly<Record<BirthdayArtSlug, string>> = 
   "golden-parcel": "/cards/birthday/golden-parcel.webp",
   "another-orbit": "/cards/birthday/another-orbit.webp",
   "birthday-record": "/cards/birthday/birthday-record.webp",
+  ...BIRTHDAY_SCENE_ARTWORK_SRCS,
 };
 
-const LABELS: Readonly<Record<BirthdayArtSlug, { card: string; open: string; close: string }>> = {
+export const BIRTHDAY_SPRITE_SRCS = {
+  ...BIRTHDAY_SCENE_SPRITE_SRCS,
+} as const;
+
+type ClassicBirthdayArtSlug =
+  | "velvet-encore"
+  | "birthday-bloom"
+  | "golden-parcel"
+  | "another-orbit"
+  | "birthday-record";
+
+function isBirthdaySceneSlug(slug: BirthdayArtSlug): slug is BirthdaySceneSlug {
+  return slug in BIRTHDAY_SCENE_ARTWORK_SRCS;
+}
+
+const LABELS: Readonly<Record<ClassicBirthdayArtSlug, { card: string; open: string; close: string }>> = {
   "velvet-encore": {
     card: "Velvet Encore birthday greeting card",
     open: "Part the velvet theater curtains",
@@ -59,12 +81,25 @@ function VinylFace({ recipientName }: { recipientName: string }) {
   );
 }
 
-/** Shared native React renderer for the five Atelier Gouache birthday designs. */
+/** Shared native React renderer for all Atelier Gouache birthday designs. */
 export function BirthdayArtCard({
   design,
   content,
 }: {
   design: BirthdayArtSlug;
+  content: CardPersonalization;
+}) {
+  if (isBirthdaySceneSlug(design)) {
+    return <BirthdaySceneCards design={design} content={content} />;
+  }
+  return <ClassicBirthdayArtCard design={design} content={content} />;
+}
+
+function ClassicBirthdayArtCard({
+  design,
+  content,
+}: {
+  design: ClassicBirthdayArtSlug;
   content: CardPersonalization;
 }) {
   const [opened, setOpened] = useState(false);

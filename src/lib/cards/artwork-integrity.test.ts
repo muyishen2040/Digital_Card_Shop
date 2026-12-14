@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BIRTHDAY_ARTWORK_SRCS } from "@/components/cards/birthday/BirthdayArtCard";
+import { BIRTHDAY_ARTWORK_SRCS, BIRTHDAY_SPRITE_SRCS } from "@/components/cards/birthday/BirthdayArtCard";
 import { GENERAL_ARTWORK_SRCS, GENERAL_SPRITE_SRCS } from "@/components/cards/general/GeneralArtCard";
 import { SKY_ARTWORK_SRC } from "@/components/cards/sky/SkyCard";
 import { SUNSHINE_ARTWORK_SRC } from "@/components/cards/sunshine/SunshineCard";
@@ -107,6 +107,48 @@ const approvedCardArtwork = [
     url: BIRTHDAY_ARTWORK_SRCS["birthday-record"],
     sha256: "3e7265ffff0a196cf518c05e979c93cf3826bf74419afe61f98eb74d429afdb5",
   },
+  {
+    collection: "birthday",
+    slug: "patisserie-box",
+    url: BIRTHDAY_ARTWORK_SRCS["patisserie-box"],
+    sha256: "fccc193f248796f4cc6608e5df9846b6b5a2943214c53f4967800b3c21f3378d",
+  },
+  {
+    collection: "birthday",
+    slug: "birthday-sparkler",
+    url: BIRTHDAY_ARTWORK_SRCS["birthday-sparkler"],
+    sha256: "09a2ffafac4f9735f424d77f8e8c1996024e31916d61b4d030e62aba25f30234",
+  },
+  {
+    collection: "birthday",
+    slug: "instant-keepsake",
+    url: BIRTHDAY_ARTWORK_SRCS["instant-keepsake"],
+    sha256: "c431be62c0ef50d1b579d63f25ae92b9ae0a62205db29371a5c8d7d4dd5a853e",
+  },
+  {
+    collection: "birthday",
+    slug: "festive-cracker",
+    url: BIRTHDAY_ARTWORK_SRCS["festive-cracker"],
+    sha256: "eefc986fe805bc82aac9fcae56d96b8e081879f8d21f3afb5453e8dfbe1b9554",
+  },
+  {
+    collection: "birthday",
+    slug: "music-box",
+    url: BIRTHDAY_ARTWORK_SRCS["music-box"],
+    sha256: "32346c6b498982c3ec1c63bf912a2905ed2236091375ec99d623725281cb953c",
+  },
+  {
+    collection: "birthday",
+    slug: "wish-balloons",
+    url: BIRTHDAY_ARTWORK_SRCS["wish-balloons"],
+    sha256: "e45ea02b73c613e4f72b561f20182c7028dbdf4ef20ea995bccf4c0e159f9235",
+  },
+  {
+    collection: "birthday",
+    slug: "starlight-globe",
+    url: BIRTHDAY_ARTWORK_SRCS["starlight-globe"],
+    sha256: "91d8d87116b448cbc19d4dc634e7b7e4b18fb33a6f5231eadf6a6cd40d5141bf",
+  },
 ] as const;
 
 /** Pinned SHA-256 hashes for hand-painted transparent foreground sprites. */
@@ -170,6 +212,56 @@ const approvedForegroundSprites = [
     name: "brass-compass-dial",
     url: GENERAL_SPRITE_SRCS.brassCompassDial,
     sha256: "b306355a71cc7cf16c9e367132a0df042be9ec62531dfbccf0fc1c070eb85219",
+  },
+  {
+    name: "patisserie-box-lid",
+    url: BIRTHDAY_SPRITE_SRCS.patisserieBoxLid,
+    sha256: "0ca460e4896b4536b882f3a7c8422d4d84d4a7411d6727a51fb9eb6278835c79",
+  },
+  {
+    name: "patisserie-box-table",
+    url: BIRTHDAY_SPRITE_SRCS.patisserieBoxTable,
+    sha256: "41b41ac71520a90c043edf5e5cd442e3faa43a571dfdd6256f2908062b2de4c6",
+  },
+  {
+    name: "festive-cracker-left",
+    url: BIRTHDAY_SPRITE_SRCS.festiveCrackerLeft,
+    sha256: "11924729b56b5610a96f9b6982d1500886f6449469ab8661bd9952e0594e110a",
+  },
+  {
+    name: "festive-cracker-right",
+    url: BIRTHDAY_SPRITE_SRCS.festiveCrackerRight,
+    sha256: "00ea3f060b768362ca845587a65758d42e8ffabaa5ce3daef668b4c3f2513ac3",
+  },
+  {
+    name: "festive-cracker-bg",
+    url: BIRTHDAY_SPRITE_SRCS.festiveCrackerBg,
+    sha256: "ef2c6b1ec9a3fff43c777f69927d9ef6ad108bc2d0706690b7238ebea46b0703",
+  },
+  {
+    name: "music-box-lid",
+    url: BIRTHDAY_SPRITE_SRCS.musicBoxLid,
+    sha256: "d462fec1486286d7093be67e3bb79a1e3a35516e9ce3ac5addf0c9a974f14772",
+  },
+  {
+    name: "music-box-base",
+    url: BIRTHDAY_SPRITE_SRCS.musicBoxBase,
+    sha256: "fa3201180432d03a864739e791243a250e4ed0c692cdecb96412d7b418da9028",
+  },
+  {
+    name: "music-box-key",
+    url: BIRTHDAY_SPRITE_SRCS.musicBoxKey,
+    sha256: "7df758ed2a0696eebfa598f8c13ed60e61e194f7f0304288a2c5c25caaa10003",
+  },
+  {
+    name: "wish-balloons-prop",
+    url: BIRTHDAY_SPRITE_SRCS.wishBalloonsProp,
+    sha256: "2d5a1c4d405db8ef414b3f823f6c90090ef6fd459bed4138632f35d1b2867322",
+  },
+  {
+    name: "wish-balloons-sky",
+    url: BIRTHDAY_SPRITE_SRCS.wishBalloonsSky,
+    sha256: "e6d6c0225dd6f84a0d5b230df0e601ee6bedda46daac5b16bd96fdb91c324322",
   },
 ] as const;
 

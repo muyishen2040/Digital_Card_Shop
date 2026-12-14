@@ -2,7 +2,22 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { birthdayArtSlugs } from "@/lib/cards/birthday/designs";
-import { BIRTHDAY_ARTWORK_SRCS, BirthdayArtCard } from "./BirthdayArtCard";
+import { BIRTHDAY_ARTWORK_SRCS, BIRTHDAY_SPRITE_SRCS, BirthdayArtCard } from "./BirthdayArtCard";
+
+const expectedSceneAsset: Readonly<Record<(typeof birthdayArtSlugs)[number], string>> = {
+  "velvet-encore": BIRTHDAY_ARTWORK_SRCS["velvet-encore"],
+  "birthday-bloom": BIRTHDAY_ARTWORK_SRCS["birthday-bloom"],
+  "golden-parcel": BIRTHDAY_ARTWORK_SRCS["golden-parcel"],
+  "another-orbit": BIRTHDAY_ARTWORK_SRCS["another-orbit"],
+  "birthday-record": BIRTHDAY_ARTWORK_SRCS["birthday-record"],
+  "patisserie-box": BIRTHDAY_SPRITE_SRCS.patisserieBoxLid,
+  "birthday-sparkler": BIRTHDAY_ARTWORK_SRCS["birthday-sparkler"],
+  "instant-keepsake": BIRTHDAY_ARTWORK_SRCS["instant-keepsake"],
+  "festive-cracker": BIRTHDAY_SPRITE_SRCS.festiveCrackerLeft,
+  "music-box": BIRTHDAY_SPRITE_SRCS.musicBoxLid,
+  "wish-balloons": BIRTHDAY_SPRITE_SRCS.wishBalloonsProp,
+  "starlight-globe": BIRTHDAY_ARTWORK_SRCS["starlight-globe"],
+};
 
 const content = {
   recipientName: "Jamie",
@@ -15,7 +30,7 @@ describe("Atelier Gouache birthday recipient cards", () => {
     "%s renders its approved WebP artwork, native controls, and live personal text",
     (design) => {
       const html = renderToStaticMarkup(createElement(BirthdayArtCard, { design, content }));
-      expect(html).toContain(BIRTHDAY_ARTWORK_SRCS[design]);
+      expect(html).toContain(expectedSceneAsset[design]);
       expect(html).toContain("Jamie");
       expect(html).toContain("Taylor");
       expect(html).toContain("another trip around the sun");
