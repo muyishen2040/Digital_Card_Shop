@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  canSendRecipientGiftEmail,
   extractKeepsakeToken,
   extractShopifyOrderCards,
   normalizeFulfillmentTextSize,
+  normalizeRecipientEmail,
+  sanitizeFromDisplayName,
   verifyShopifyWebhookHmac,
 } from "./fulfillment";
 
@@ -36,7 +39,7 @@ describe("Shopify order fulfillment helpers", () => {
     expect(await verifyShopifyWebhookHmac(raw, "not-valid-base64!!!", secret)).toBe(false);
   });
 
-  it("extracts card line items with clamped 40-char names, 600-char messages, and skips non-card items", () => {
+  it("extracts card line items with clamped 40-char names, 600-char messages, optional recipient email, and skips non-card items", () => {
     const cards = extractShopifyOrderCards(
       [
         {
@@ -49,6 +52,7 @@ describe("Shopify order fulfillment helpers", () => {
             { name: "From", value: "Sam" },
             { name: "Message", value: "Hello\r\n" + "B".repeat(700) },
             { name: "Text Size", value: "Large" },
+            { name: "Recipient Email", value: "  Maya.Chen@Example.COM " },
           ],
         },
         {
@@ -61,7 +65,10 @@ describe("Shopify order fulfillment helpers", () => {
           id: 333,
           title: "Paper Boat",
           quantity: 99,
-          properties: [{ name: "_Template", value: "paper-boat" }],
+          properties: [
+            { name: "_Template", value: "paper-boat" },
+            { name: "Recipient Email", value: "not-an-email" },
+          ],
         },
       ],
       "Maya",
@@ -77,6 +84,7 @@ describe("Shopify order fulfillment helpers", () => {
       senderName: "Sam",
       message: ("Hello\n" + "B".repeat(700)).slice(0, 600),
       textSize: "large",
+      recipientEmail: "maya.chen@example.com",
     });
     expect(cards[1]).toEqual({
       lineItemId: 333,
@@ -87,7 +95,57 @@ describe("Shopify order fulfillment helpers", () => {
       senderName: "Maya",
       message: "Thinking of you.",
       textSize: "medium",
+      recipientEmail: null,
     });
+  });
+
+  it("validates single recipient email addresses and rejects header injection attempts", () => {
+    expect(normalizeRecipientEmail("Friend+card@sub.example.org")).toBe("friend+card@sub.example.org");
+    expect(normalizeRecipientEmail("bad@example.com\r\nBcc: victim@example.com")).toBeNull();
+    expect(normalizeRecipientEmail("a@b.com, c@d.com")).toBeNull();
+    expect(normalizeRecipientEmail("   ")).toBeNull();
+  });
+
+  it("sanitizes sender display names and enforces anti-spam guard on $0 third-party emails", () => {
+    expect(sanitizeFromDisplayName('Alex "The Great"\r\n<admin>')).toBe("Alex The Great admin");
+    expect(sanitizeFromDisplayName("   ")).toBe("Someone special");
+
+    // Paid order -> allowed for any valid recipient email
+    expect(
+      canSendRecipientGiftEmail({
+        recipientEmail: "friend@example.com",
+        buyerEmail: "buyer@example.com",
+        orderTotalPrice: "3.99",
+      }),
+    ).toBe(true);
+
+    // $0 order to third-party -> blocked by default to prevent spam relay
+    expect(
+      canSendRecipientGiftEmail({
+        recipientEmail: "stranger@example.com",
+        buyerEmail: "buyer@example.com",
+        orderTotalPrice: "0.00",
+      }),
+    ).toBe(false);
+
+    // $0 order to buyer's own email -> allowed for self-testing!
+    expect(
+      canSendRecipientGiftEmail({
+        recipientEmail: "buyer@example.com",
+        buyerEmail: "BUYER@example.com",
+        orderTotalPrice: "0.00",
+      }),
+    ).toBe(true);
+
+    // $0 order with explicit opt-in flag -> allowed
+    expect(
+      canSendRecipientGiftEmail({
+        recipientEmail: "friend@example.com",
+        buyerEmail: "buyer@example.com",
+        orderTotalPrice: "0.00",
+        allowFreeRecipientEmail: true,
+      }),
+    ).toBe(true);
   });
 
   it("extracts 43-character bearer tokens from URL fragment first, then ?t= fallback", () => {

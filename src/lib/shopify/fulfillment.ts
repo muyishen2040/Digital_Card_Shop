@@ -2,6 +2,7 @@ import type { CardTextSize } from "@/types/card";
 
 export const CARD_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SIMPLE_EMAIL_PATTERN = /^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]{2,}$/;
 export const MAX_LINE_ITEM_QUANTITY = 25;
 
 export interface ShopifyLineItemProperty {
@@ -25,6 +26,7 @@ export interface NormalizedFulfillmentCard {
   readonly senderName: string;
   readonly message: string;
   readonly textSize: CardTextSize;
+  readonly recipientEmail: string | null;
 }
 
 function cleanText(value: unknown, maxLen: number, fallback: string): string {
@@ -40,6 +42,46 @@ export function normalizeFulfillmentTextSize(value: unknown): CardTextSize {
   if (lower === "small" || lower === "s") return "small";
   if (lower === "large" || lower === "l") return "large";
   return "medium";
+}
+
+/** Validates a single recipient email address and rejects header-injection characters. */
+export function normalizeRecipientEmail(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  if (/[\r\n]/.test(value)) return null;
+  const normalized = value.trim().toLowerCase();
+  if (!normalized || normalized.length > 120) return null;
+  return SIMPLE_EMAIL_PATTERN.test(normalized) ? normalized : null;
+}
+
+/** Sanitizes sender display name for an RFC 5322 `From` header display label. */
+export function sanitizeFromDisplayName(senderName: string): string {
+  const cleaned = senderName
+    .replace(/[\r\n"<>\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+  return cleaned || "Someone special";
+}
+
+/**
+ * Prevents unauthenticated $0 public test orders from being abused as a third-party spam relay.
+ * Allows direct recipient email when the order has a positive paid total, when emailing the buyer's
+ * own address (for self-testing), or when explicitly opted in via `allowFreeRecipientEmail`.
+ */
+export function canSendRecipientGiftEmail(params: {
+  recipientEmail: string | null;
+  buyerEmail: string;
+  orderTotalPrice: string | number | undefined;
+  allowFreeRecipientEmail?: boolean;
+}): boolean {
+  if (!params.recipientEmail) return false;
+  if (params.allowFreeRecipientEmail) return true;
+  const buyerNorm = params.buyerEmail.trim().toLowerCase();
+  if (buyerNorm && params.recipientEmail === buyerNorm) return true;
+  const total = typeof params.orderTotalPrice === "number"
+    ? params.orderTotalPrice
+    : Number.parseFloat(String(params.orderTotalPrice ?? "0"));
+  return Number.isFinite(total) && total > 0;
 }
 
 export function extractKeepsakeToken(hash: string, search: string): string | null {
@@ -87,6 +129,7 @@ export function extractShopifyOrderCards(
       senderName: cleanText(props.get("From"), 40, buyerFirstName.trim() || "A friend"),
       message: cleanText(props.get("Message"), 600, "Thinking of you."),
       textSize: normalizeFulfillmentTextSize(props.get("Text Size")),
+      recipientEmail: normalizeRecipientEmail(props.get("Recipient Email")),
     });
   }
   return results;

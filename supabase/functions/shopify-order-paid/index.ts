@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SIMPLE_EMAIL_PATTERN = /^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]{2,}$/;
 const MAX_QUANTITY_PER_LINE = 25;
 const PAID_RETENTION_DAYS = 365;
 const DEFAULT_STOREFRONT_BASE_URL = "https://tpe8yv-se.myshopify.com";
@@ -29,6 +30,7 @@ interface ShopifyOrderPayload {
   name?: unknown;
   email?: unknown;
   contact_email?: unknown;
+  total_price?: unknown;
   customer?: {
     first_name?: unknown;
     email?: unknown;
@@ -39,6 +41,9 @@ interface ShopifyOrderPayload {
 interface CreatedKeepsakeLink {
   title: string;
   recipientName: string;
+  senderName: string;
+  recipientEmail: string | null;
+  deliveredToRecipient: boolean;
   keepsakeUrl: string;
 }
 
@@ -122,6 +127,39 @@ function normalizeTextSize(value: unknown): "small" | "medium" | "large" {
   return "medium";
 }
 
+function normalizeRecipientEmail(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  if (/[\r\n]/.test(value)) return null;
+  const normalized = value.trim().toLowerCase();
+  if (!normalized || normalized.length > 120) return null;
+  return SIMPLE_EMAIL_PATTERN.test(normalized) ? normalized : null;
+}
+
+function sanitizeFromDisplayName(senderName: string): string {
+  const cleaned = senderName
+    .replace(/[\r\n"<>\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+  return cleaned || "Someone special";
+}
+
+function canSendRecipientGiftEmail(
+  recipientEmail: string | null,
+  buyerEmail: string,
+  orderTotalPrice: unknown,
+  allowFreeRecipientEmail: boolean,
+): boolean {
+  if (!recipientEmail) return false;
+  if (allowFreeRecipientEmail) return true;
+  const buyerNorm = buyerEmail.trim().toLowerCase();
+  if (buyerNorm && recipientEmail === buyerNorm) return true;
+  const total = typeof orderTotalPrice === "number"
+    ? orderTotalPrice
+    : Number.parseFloat(String(orderTotalPrice ?? "0"));
+  return Number.isFinite(total) && total > 0;
+}
+
 function readPropertiesMap(raw: unknown): Map<string, string> {
   const map = new Map<string, string>();
   if (!Array.isArray(raw)) return map;
@@ -141,43 +179,16 @@ function escapeHtml(text: string): string {
     .replaceAll('"', "&quot;");
 }
 
-async function sendKeepsakeEmail(
-  recipientEmail: string,
-  orderName: string,
-  links: CreatedKeepsakeLink[],
+async function sendResendEmail(
+  apiKey: string,
+  payload: {
+    from: string;
+    to: string[];
+    reply_to?: string;
+    subject: string;
+    html: string;
+  },
 ): Promise<boolean> {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  const fromEmail = Deno.env.get("KEEPSAKE_FROM_EMAIL");
-  if (!apiKey || !fromEmail || !recipientEmail || links.length === 0) {
-    return false;
-  }
-
-  const listHtml = links
-    .map(
-      (link) =>
-        `<li style="margin:0 0 14px;">
-          <strong>${escapeHtml(link.title)}</strong> for ${escapeHtml(link.recipientName)}<br />
-          <a href="${escapeHtml(link.keepsakeUrl)}" style="color:#b86b53;word-break:break-all;">${escapeHtml(link.keepsakeUrl)}</a>
-        </li>`,
-    )
-    .join("");
-
-  const html = `
-    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#f6efe7;color:#29211d;border-radius:12px;">
-      <p style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#b86b53;margin:0 0 8px;">little moments</p>
-      <h1 style="font-size:26px;font-weight:500;margin:0 0 14px;">Your keepsake card is ready to share</h1>
-      <p style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#5a4d45;margin:0 0 20px;">
-        Thank you for your order (${escapeHtml(orderName)}). Forward the private link below to your recipient — it opens directly into their full-screen interactive card.
-      </p>
-      <ul style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;padding-left:20px;margin:0 0 24px;">
-        ${listHtml}
-      </ul>
-      <p style="font-family:system-ui,sans-serif;font-size:13px;color:#7b6c63;margin:0;">
-        Keep this link private; anyone with the link can view the card for the next 12 months.
-      </p>
-    </div>
-  `;
-
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -185,12 +196,7 @@ async function sendKeepsakeEmail(
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [recipientEmail],
-        subject: `Your Little Moments keepsake card (${orderName})`,
-        html,
-      }),
+      body: JSON.stringify(payload),
     });
     return res.ok;
   } catch {
@@ -199,10 +205,101 @@ async function sendKeepsakeEmail(
 }
 
 /**
+ * Option B Gift Email — sent directly to the recipient with no visible CC header
+ * and `Reply-To` pointed at the buyer so thank-you replies land in the buyer's inbox.
+ */
+async function sendRecipientGiftEmail(
+  apiKey: string,
+  fromAddress: string,
+  buyerEmail: string,
+  card: CreatedKeepsakeLink,
+): Promise<boolean> {
+  if (!card.recipientEmail) return false;
+  const displaySender = sanitizeFromDisplayName(card.senderName);
+  const fromHeader = `${displaySender} via little moments <${fromAddress}>`;
+
+  const html = `
+    <div style="font-family:Georgia,serif;max-width:540px;margin:0 auto;padding:36px 28px;background:#f6efe7;color:#29211d;border-radius:14px;text-align:center;">
+      <p style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#b86b53;margin:0 0 10px;">little moments</p>
+      <h1 style="font-size:28px;font-weight:500;line-height:1.2;margin:0 0 14px;">${escapeHtml(card.senderName)} sent you a card</h1>
+      <p style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.65;color:#5a4d45;margin:0 0 26px;">
+        Hi ${escapeHtml(card.recipientName)}, there&apos;s an interactive <strong>${escapeHtml(card.title)}</strong> card waiting for you.
+      </p>
+      <a href="${escapeHtml(card.keepsakeUrl)}" style="display:inline-block;padding:13px 28px;border-radius:999px;background:#29211d;color:#fdf9f4;font-family:system-ui,sans-serif;font-size:15px;font-weight:600;text-decoration:none;">
+        Open your card
+      </a>
+      <p style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.6;color:#7b6c63;margin:26px 0 0;">
+        ${buyerEmail ? `Hit reply anytime to send a thank-you note directly to ${escapeHtml(card.senderName)}.` : "Open on mobile or desktop for the full interactive experience."}
+      </p>
+    </div>
+  `;
+
+  return await sendResendEmail(apiKey, {
+    from: fromHeader,
+    to: [card.recipientEmail],
+    ...(buyerEmail ? { reply_to: buyerEmail } : {}),
+    subject: `${displaySender} sent you a little moment`,
+    html,
+  });
+}
+
+/**
+ * Option B Buyer Confirmation Email — always sent to the buyer with delivery status
+ * plus their own copy of every private link in case they also want to share via text/DM.
+ */
+async function sendBuyerConfirmationEmail(
+  apiKey: string,
+  fromAddress: string,
+  buyerEmail: string,
+  orderName: string,
+  links: CreatedKeepsakeLink[],
+): Promise<boolean> {
+  if (!buyerEmail || links.length === 0) return false;
+
+  const listHtml = links
+    .map((link) => {
+      const deliveryNote = link.deliveredToRecipient && link.recipientEmail
+        ? `<span style="color:#4b6b52;font-weight:600;">Sent directly to ${escapeHtml(link.recipientEmail)}</span> (with you as Reply-To). Here&apos;s your copy too:`
+        : `Ready to share with <strong>${escapeHtml(link.recipientName)}</strong>:`;
+
+      return `<li style="margin:0 0 18px;">
+        <strong>${escapeHtml(link.title)}</strong> for ${escapeHtml(link.recipientName)}<br />
+        <span style="font-size:13.5px;color:#63544c;">${deliveryNote}</span><br />
+        <a href="${escapeHtml(link.keepsakeUrl)}" style="color:#b86b53;word-break:break-all;">${escapeHtml(link.keepsakeUrl)}</a>
+      </li>`;
+    })
+    .join("");
+
+  const html = `
+    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#f6efe7;color:#29211d;border-radius:14px;">
+      <p style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#b86b53;margin:0 0 8px;">little moments</p>
+      <h1 style="font-size:26px;font-weight:500;margin:0 0 14px;">Your keepsake card is ready</h1>
+      <p style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#5a4d45;margin:0 0 20px;">
+        Thank you for your order (${escapeHtml(orderName)}). Each private link below opens directly into the full-screen interactive card with no store clutter.
+      </p>
+      <ul style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.55;padding-left:20px;margin:0 0 24px;">
+        ${listHtml}
+      </ul>
+      <p style="font-family:system-ui,sans-serif;font-size:13px;color:#7b6c63;margin:0;">
+        Keep these links private; anyone with a link can view the card for the next 12 months.
+      </p>
+    </div>
+  `;
+
+  return await sendResendEmail(apiKey, {
+    from: `little moments <${fromAddress}>`,
+    to: [buyerEmail],
+    subject: `Your Little Moments keepsake card (${orderName})`,
+    html,
+  });
+}
+
+/**
  * Authenticated Shopify `orders/paid` webhook handler.
  * Verifies X-Shopify-Hmac-Sha256, enforces idempotency per (order_id, line_item_id, item_index),
- * persists private card_instances rows (storing only SHA-256 token hashes), and optionally emails
- * the buyer their private `/pages/card#<token>` keepsake link(s).
+ * persists private card_instances rows (storing only SHA-256 token hashes), and delivers
+ * Option B emails: a direct gift invitation (`Reply-To: buyer`) when Recipient Email is provided,
+ * plus a buyer confirmation copy.
  */
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== "POST") {
@@ -251,6 +348,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const storefrontBase = (Deno.env.get("STOREFRONT_BASE_URL") ?? DEFAULT_STOREFRONT_BASE_URL)
     .trim()
     .replace(/\/+$/, "");
+  const allowFreeRecipientEmail =
+    (Deno.env.get("ALLOW_FREE_RECIPIENT_EMAIL") ?? "").trim().toLowerCase() === "true";
 
   const dbHeaders = {
     apikey: serviceRoleKey,
@@ -282,10 +381,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const senderName = cleanText(props.get("From"), 40, buyerFirstName || "A friend");
     const message = cleanText(props.get("Message"), 600, "Thinking of you.");
     const textSize = normalizeTextSize(props.get("Text Size"));
+    const recipientEmail = normalizeRecipientEmail(props.get("Recipient Email"));
     const title = cleanText(item.title, 80, "Little Moments Card");
 
     for (let itemIndex = 0; itemIndex < quantity; itemIndex += 1) {
-      // 1. Idempotency check so Shopify retries never create duplicate card rows
       const checkUrl = new URL("/rest/v1/shopify_order_cards", supabaseUrl);
       checkUrl.searchParams.set("select", "card_instance_id");
       checkUrl.searchParams.set("shopify_order_id", `eq.${orderId}`);
@@ -303,7 +402,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
         continue;
       }
 
-      // 2. Issue high-entropy bearer token & persist card instance (hash only in DB)
       const token = issueAccessToken();
       const tokenHash = await sha256Hex(token);
       const issuedAt = new Date();
@@ -336,7 +434,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
         return respond(500, { error: "Card creation did not return an ID." });
       }
 
-      // 3. Record idempotency ledger entry
       const ledgerUrl = new URL("/rest/v1/shopify_order_cards", supabaseUrl);
       const ledgerRes = await fetch(ledgerUrl, {
         method: "POST",
@@ -352,7 +449,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
       });
 
       if (!ledgerRes.ok) {
-        // Concurrent retry race on primary key: roll back duplicate card row and treat as skipped
         if (ledgerRes.status === 409) {
           const rollbackUrl = new URL("/rest/v1/card_instances", supabaseUrl);
           rollbackUrl.searchParams.set("id", `eq.${cardInstanceId}`);
@@ -367,21 +463,54 @@ Deno.serve(async (req: Request): Promise<Response> => {
       createdLinks.push({
         title,
         recipientName,
+        senderName,
+        recipientEmail,
+        deliveredToRecipient: false,
         keepsakeUrl: `${storefrontBase}/pages/card#${token}`,
       });
     }
   }
 
-  const emailSent = await sendKeepsakeEmail(buyerEmail, orderName, createdLinks);
+  const resendApiKey = (Deno.env.get("RESEND_API_KEY") ?? "").trim();
+  const fromAddress = (Deno.env.get("KEEPSAKE_FROM_EMAIL") ?? "").trim();
+  let recipientEmailsSent = 0;
+  let buyerEmailSent = false;
 
-  // Operational summary only — never log plaintext tokens, messages, or personal email addresses.
+  if (resendApiKey && fromAddress && createdLinks.length > 0) {
+    for (const card of createdLinks) {
+      if (
+        canSendRecipientGiftEmail(
+          card.recipientEmail,
+          buyerEmail,
+          order.total_price,
+          allowFreeRecipientEmail,
+        )
+      ) {
+        const sent = await sendRecipientGiftEmail(resendApiKey, fromAddress, buyerEmail, card);
+        if (sent) {
+          card.deliveredToRecipient = true;
+          recipientEmailsSent += 1;
+        }
+      }
+    }
+    buyerEmailSent = await sendBuyerConfirmationEmail(
+      resendApiKey,
+      fromAddress,
+      buyerEmail,
+      orderName,
+      createdLinks,
+    );
+  }
+
+  // Operational summary only — never log plaintext tokens, messages, or email addresses.
   console.info(
     JSON.stringify({
       event: "shopify_order_paid_fulfilled",
       orderId,
       created,
       skipped,
-      emailSent,
+      recipientEmailsSent,
+      buyerEmailSent,
     }),
   );
 
@@ -390,6 +519,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     orderId,
     created,
     skipped,
-    emailSent,
+    recipientEmailsSent,
+    buyerEmailSent,
   });
 });
