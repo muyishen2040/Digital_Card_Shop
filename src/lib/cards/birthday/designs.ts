@@ -6,6 +6,13 @@ export const birthdayArtSlugs = [
   "golden-parcel",
   "another-orbit",
   "birthday-record",
+  "patisserie-box",
+  "birthday-sparkler",
+  "instant-keepsake",
+  "festive-cracker",
+  "music-box",
+  "wish-balloons",
+  "starlight-globe",
 ] as const;
 
 export type BirthdayArtSlug = (typeof birthdayArtSlugs)[number];
@@ -41,6 +48,41 @@ const details: Readonly<Record<BirthdayArtSlug, {
     title: "Birthday Record",
     description: "Slip a vinyl record out of its sleeve to reveal birthday liner notes.",
     message: "If your year were a record, I'd play all the good moments twice. Here's to fresh discoveries, favorite people, and a soundtrack that's entirely yours. Happy birthday!",
+  },
+  "patisserie-box": {
+    title: "Patisserie Box",
+    description: "Lift the lid of a striped Parisian pastry box for a sweet birthday note.",
+    message: "Wishing you a day full of sweet little treats, warm coffee, and every good surprise this new year has saved for you. Happy birthday!",
+  },
+  "birthday-sparkler": {
+    title: "Birthday Sparkler",
+    description: "Ignite a twilight rooftop sparkler to light up a celebratory birthday note.",
+    message: "Here's to a year that sparkles as brightly as you do. So lucky to celebrate another lap around the sun with you tonight.",
+  },
+  "instant-keepsake": {
+    title: "Instant Keepsake",
+    description: "Press a vintage instant camera shutter to develop a keepsake birthday print.",
+    message: "Here's to another year of favorite snapshots, late-night laughs, and memories worth keeping forever. Happy birthday!",
+  },
+  "festive-cracker": {
+    title: "Festive Cracker",
+    description: "Pull apart a marbled emerald party cracker to reveal a gilded birthday fortune.",
+    message: "Consider this your official birthday fortune: big laughs, good food, and wonderful news are headed straight your way this year.",
+  },
+  "music-box": {
+    title: "Heirloom Music Box",
+    description: "Wind a brass key to hinge open an inlaid walnut music box and reveal a note.",
+    message: "Winding up a little birthday melody just for you. Wishing you a gentle, joyful year filled with your favorite songs.",
+  },
+  "wish-balloons": {
+    title: "Wish Balloons",
+    description: "Release a painted bouquet of golden-hour balloons to lift a birthday wish into view.",
+    message: "Sending up a whole sky full of good wishes today—may this next year lift you higher and bring everything you've been hoping for.",
+  },
+  "starlight-globe": {
+    title: "Starlight Globe",
+    description: "Shake an antique glass starlight dome to swirl golden dust and light up a birthday wish.",
+    message: "Wishing you a whole little world of quiet magic, bright candles, and wishes that come true all year long. Happy birthday!",
   },
 };
 

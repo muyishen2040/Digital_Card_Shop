@@ -23,6 +23,13 @@ This folder holds maintained design specifications for shipped card experiences.
 - [Golden Parcel](birthday/golden-parcel.md): untie a present and discover a note.
 - [Another Orbit](birthday/another-orbit.md): launch an illustrated rocket and reveal a birthday mission.
 - [Birthday Record](birthday/birthday-record.md): slide a vinyl record from its sleeve to discover liner notes.
+- [Patisserie Box](birthday/patisserie-box.md): lift the lid of a striped Parisian pastry box for a sweet birthday note.
+- [Birthday Sparkler](birthday/birthday-sparkler.md): ignite a rooftop sparkler to illuminate a starry birthday note.
+- [Instant Keepsake](birthday/instant-keepsake.md): press a vintage instant camera shutter to develop a keepsake birthday print.
+- [Festive Cracker](birthday/festive-cracker.md): pull apart an emerald party cracker for a gilded birthday fortune.
+- [Heirloom Music Box](birthday/music-box.md): wind a brass key to open an inlaid walnut music box and reveal a note.
+- [Wish Balloons](birthday/wish-balloons.md): release a golden-hour balloon bouquet to lift a birthday wish into view.
+- [Starlight Globe](birthday/starlight-globe.md): shake an antique glass starlight dome to swirl golden dust and reveal a wish.
 
 ## City Postcards
 

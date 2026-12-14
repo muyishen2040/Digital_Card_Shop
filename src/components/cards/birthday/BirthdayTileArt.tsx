@@ -235,17 +235,40 @@ export function BirthdayTileArt({ slug }: { slug: BirthdayArtSlug }) {
     );
   }
 
-  /* birthday-record */
-  return (
-    <div className={`${styles.tile} ${styles.record}`} aria-hidden="true">
-      <div className={styles.recordWrap}>
-        <span className={styles.recordLp}>
-          <span className={styles.recordLpLabel} />
-        </span>
-        <span className={styles.recordSleeve}>
-          <Image src={src} alt="" fill sizes="(max-width: 560px) 75vw, 260px" className={styles.cover} unoptimized />
-        </span>
+  if (slug === "birthday-record") {
+    return (
+      <div className={`${styles.tile} ${styles.record}`} aria-hidden="true">
+        <div className={styles.recordWrap}>
+          <span className={styles.recordLp}>
+            <span className={styles.recordLpLabel} />
+          </span>
+          <span className={styles.recordSleeve}>
+            <Image src={src} alt="" fill sizes="(max-width: 560px) 75vw, 260px" className={styles.cover} unoptimized />
+          </span>
+        </div>
       </div>
+    );
+  }
+
+  /* Full-bleed Atelier Gouache birthday scene covers */
+  const toneClass =
+    slug === "patisserie-box"
+      ? styles.patisserie
+      : slug === "birthday-sparkler"
+        ? styles.sparkler
+        : slug === "instant-keepsake"
+          ? styles.keepsake
+          : slug === "festive-cracker"
+            ? styles.cracker
+            : slug === "music-box"
+              ? styles.musicBox
+              : slug === "wish-balloons"
+                ? styles.balloons
+                : styles.globe;
+
+  return (
+    <div className={`${styles.tile} ${toneClass}`} aria-hidden="true">
+      <Image src={src} alt="" fill sizes="(max-width: 560px) 90vw, 350px" className={styles.cover} unoptimized />
     </div>
   );
 }
