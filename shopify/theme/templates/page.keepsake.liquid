@@ -1,0 +1,143 @@
+{% layout 'keepsake' %}
+
+<div class="lm-keepsake-root" id="lm-keepsake-root" data-lm-keepsake-endpoint="https://zrgnwwrfrchhgmznbblb.supabase.co/functions/v1/get-card">
+  <div class="lm-keepsake-state" id="lm-keepsake-loading">
+    <div class="lm-keepsake-panel">
+      <p class="lm-keepsake-mark">little moments</p>
+      <h1 class="lm-keepsake-title">Opening your keepsake…</h1>
+      <p class="lm-keepsake-copy">One quiet moment while we unfold your card.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const root = document.getElementById('lm-keepsake-root');
+    if (!root) return;
+
+    const endpoint = root.getAttribute('data-lm-keepsake-endpoint') || '';
+    const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+    const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+    function showUnavailable(title, message) {
+      root.innerHTML =
+        '<div class="lm-keepsake-state">' +
+          '<div class="lm-keepsake-panel">' +
+            '<p class="lm-keepsake-mark">little moments</p>' +
+            '<h1 class="lm-keepsake-title">' + title + '</h1>' +
+            '<p class="lm-keepsake-copy">' + message + '</p>' +
+            '<a class="lm-keepsake-link" href="/">Visit little moments</a>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function waitForCardEngine() {
+      if (window.LittleMomentsCards) return Promise.resolve(window.LittleMomentsCards);
+      return new Promise(function (resolve, reject) {
+        const timer = setTimeout(function () {
+          reject(new Error('Card engine timed out'));
+        }, 12000);
+        function ready() {
+          if (!window.LittleMomentsCards) return;
+          clearTimeout(timer);
+          resolve(window.LittleMomentsCards);
+        }
+        window.addEventListener('little-moments:cards-ready', ready, { once: true });
+        window.addEventListener('load', ready, { once: true });
+      });
+    }
+
+    function parseTarget() {
+      const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+      if (rawHash.indexOf('demo=') === 0) {
+        const slug = rawHash.slice(5).trim().toLowerCase();
+        if (SLUG_PATTERN.test(slug)) return { mode: 'demo', slug: slug };
+      }
+      if (TOKEN_PATTERN.test(rawHash)) {
+        return { mode: 'token', token: rawHash };
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = (params.get('t') || '').trim();
+      if (TOKEN_PATTERN.test(fromQuery)) {
+        // Move bearer token out of query string into fragment so it stays out of referrers/history previews.
+        try {
+          const cleanUrl = window.location.pathname + '#' + fromQuery;
+          window.history.replaceState(null, '', cleanUrl);
+        } catch (e) {
+          // Ignore restricted history APIs
+        }
+        return { mode: 'token', token: fromQuery };
+      }
+
+      return null;
+    }
+
+    async function boot() {
+      const target = parseTarget();
+      if (!target) {
+        showUnavailable(
+          'This keepsake could not be found',
+          'Check that you opened the complete private link shared with you, or ask the sender to resend it.'
+        );
+        return;
+      }
+
+      if (target.mode === 'demo') {
+        try {
+          const engine = await waitForCardEngine();
+          engine.mount(root, { slug: target.slug, embedded: false });
+        } catch (err) {
+          showUnavailable('Could not load this card', 'Please refresh the page to try again.');
+        }
+        return;
+      }
+
+      try {
+        const [engine, response] = await Promise.all([
+          waitForCardEngine(),
+          fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ token: target.token }),
+          }),
+        ]);
+
+        if (!response.ok) {
+          showUnavailable(
+            'This keepsake link has expired',
+            'Private cards stay available for their scheduled viewing window and cannot be reopened once expired.'
+          );
+          return;
+        }
+
+        const data = await response.json();
+        if (!data || typeof data.templateSlug !== 'string') {
+          showUnavailable(
+            'This keepsake could not be opened',
+            'Please verify your link or ask the sender to share it again.'
+          );
+          return;
+        }
+
+        engine.mount(root, {
+          slug: data.templateSlug,
+          content: {
+            recipientName: data.recipientName,
+            senderName: data.senderName,
+            message: data.message,
+            textSize: data.textSize,
+          },
+          embedded: false,
+        });
+      } catch (err) {
+        showUnavailable(
+          'Unable to open this card right now',
+          'Please check your connection and refresh the page.'
+        );
+      }
+    }
+
+    boot();
+  })();
+</script>
