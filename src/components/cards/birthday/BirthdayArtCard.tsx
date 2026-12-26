@@ -25,6 +25,12 @@ export const BIRTHDAY_ARTWORK_SRCS: Readonly<Record<BirthdayArtSlug, string>> = 
 };
 
 export const BIRTHDAY_SPRITE_SRCS = {
+  anotherOrbitRocket: "/cards/birthday/another-orbit-rocket.webp",
+  birthdayBloomOpen: "/cards/birthday/birthday-bloom-open.webp",
+  velvetEncoreStage: "/cards/birthday/velvet-encore-stage.webp",
+  velvetEncoreArch: "/cards/birthday/velvet-encore-arch.webp",
+  velvetEncoreCurtainLeft: "/cards/birthday/velvet-encore-curtain-left.webp",
+  velvetEncoreCurtainRight: "/cards/birthday/velvet-encore-curtain-right.webp",
   ...BIRTHDAY_SCENE_SPRITE_SRCS,
 } as const;
 
@@ -105,6 +111,7 @@ function ClassicBirthdayArtCard({
   const [opened, setOpened] = useState(false);
   const openBtnRef = useRef<HTMLButtonElement>(null);
   const noteRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const hasInteracted = useRef(false);
   const note = toPreviewContent(content);
   const label = LABELS[design];
@@ -122,6 +129,156 @@ function ClassicBirthdayArtCard({
     }, reduced ? 0 : 420);
     return () => window.clearTimeout(timer);
   }, [opened]);
+
+  useEffect(() => {
+    if (design !== "velvet-encore" && design !== "birthday-bloom" && design !== "another-orbit") {
+      return;
+    }
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const openStartedAt = performance.now();
+
+    const stars = Array.from({ length: 42 }, (_, i) => ({
+      x: ((i * 37 + 13) % 100) / 100,
+      y: ((i * 53 + 7) % 100) / 100,
+      r: 0.8 + (i % 4) * 0.4,
+      ph: i * 1.1,
+    }));
+    const trail = Array.from({ length: 48 }, (_, i) => ({
+      t: i / 48,
+      offX: (((i * 29) % 100) / 100 - 0.5) * 0.034,
+      offY: (((i * 43) % 100) / 100 - 0.5) * 0.034,
+      r: 1.2 + (i % 4) * 0.45,
+      ph: i * 0.65,
+    }));
+    const petals = Array.from({ length: 24 }, (_, i) => ({
+      x: ((i * 41 + 11) % 100) / 100,
+      y: ((i * 61 + 5) % 100) / 100,
+      w: 5 + (i % 5),
+      h: 3 + (i % 4) * 0.8,
+      vy: 0.00045 + (i % 5) * 0.00011,
+      vx: (((i * 19) % 10) / 10 - 0.5) * 0.0004,
+      rot: i * 0.7,
+      vr: ((i % 2 === 0 ? 1 : -1) * (0.012 + (i % 4) * 0.004)),
+      color: ["#f4a79b", "#f8d28c", "#fce4d8", "#e68c84"][i % 4],
+      ph: i * 0.8,
+    }));
+    const stageMotes = Array.from({ length: 34 }, (_, i) => ({
+      x: 0.18 + (((i * 31 + 7) % 100) / 100) * 0.64,
+      y: 0.25 + (((i * 47 + 17) % 100) / 100) * 0.6,
+      r: 1 + (i % 4) * 0.45,
+      vy: -0.00012 - (i % 4) * 0.00004,
+      vx: (((i * 23) % 10) / 10 - 0.5) * 0.00014,
+      ph: i * 0.9,
+    }));
+
+    let rafId = 0;
+    function draw(now: number) {
+      if (!canvas || !ctx) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (design === "another-orbit") {
+        for (const s of stars) {
+          const a = reduced ? 0.58 : 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.0024 + s.ph));
+          ctx.beginPath();
+          ctx.arc(s.x * W, s.y * H, s.r * dpr, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(252, 235, 186, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+        if (opened) {
+          const elapsed = reduced ? 1 : Math.min(1, (now - openStartedAt) / 1150);
+          ctx.save();
+          ctx.strokeStyle = "rgba(248, 212, 134, 0.34)";
+          ctx.lineWidth = 1.6 * dpr;
+          ctx.setLineDash([4 * dpr, 6 * dpr]);
+          ctx.beginPath();
+          for (let i = 0; i <= 36; i++) {
+            const t = (i / 36) * elapsed;
+            const mt = 1 - t;
+            const px = (mt * mt * 0.5 + 2 * mt * t * 0.56 + t * t * 0.74) * W;
+            const py = (mt * mt * 0.72 + 2 * mt * t * 0.38 + t * t * 0.28) * H;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          for (const p of trail) {
+            if (p.t > elapsed) continue;
+            const mt = 1 - p.t;
+            const px = (mt * mt * 0.5 + 2 * mt * p.t * 0.56 + p.t * p.t * 0.74 + p.offX) * W;
+            const py = (mt * mt * 0.72 + 2 * mt * p.t * 0.38 + p.t * p.t * 0.28 + p.offY) * H;
+            const pulse = reduced ? 0.7 : 0.3 + 0.6 * (0.5 + 0.5 * Math.sin(now * 0.004 + p.ph));
+            const a = pulse * (0.4 + 0.6 * p.t);
+            ctx.beginPath();
+            ctx.arc(px, py, p.r * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 224, 146, ${a.toFixed(3)})`;
+            ctx.fill();
+          }
+        }
+      } else if (design === "birthday-bloom" && opened) {
+        for (const p of petals) {
+          if (!reduced) {
+            p.y = (p.y + p.vy) % 1.08;
+            p.x = (p.x + p.vx + Math.sin(now * 0.0016 + p.ph) * 0.0003 + 1) % 1;
+            p.rot += p.vr;
+          }
+          ctx.save();
+          ctx.translate(p.x * W, (p.y - 0.04) * H);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.w * dpr, p.h * dpr, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (design === "velvet-encore" && opened) {
+        for (const m of stageMotes) {
+          if (!reduced) {
+            m.y += m.vy;
+            m.x += m.vx;
+            if (m.y < 0.24) {
+              m.y = 0.84;
+              m.x = 0.18 + ((m.x * 137) % 0.64);
+            }
+          }
+          const a = reduced ? 0.52 : 0.25 + 0.62 * (0.5 + 0.5 * Math.sin(now * 0.0022 + m.ph));
+          ctx.beginPath();
+          ctx.arc(m.x * W, m.y * H, m.r * dpr, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 228, 158, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      if (!reduced && (design === "another-orbit" || opened)) {
+        rafId = window.requestAnimationFrame(draw);
+      }
+    }
+
+    draw(performance.now());
+    return () => {
+      window.removeEventListener("resize", resize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [design, opened]);
 
   function toggle() {
     hasInteracted.current = true;
@@ -143,90 +300,87 @@ function ClassicBirthdayArtCard({
         aria-label={label.card}
         onKeyDown={onKeyDown}
       >
-        <div className={`${styles.paperGrain} ${styles.paperGrainDark}`} aria-hidden="true" />
-        <div className={styles.velvetStage}>
-          <div className={styles.velvetProscenium} aria-hidden="true">
-            <Image
-              src={artworkSrc}
-              alt=""
-              fill
-              sizes="(max-width: 600px) 100vw, 520px"
-              className={styles.coverStretch}
-              priority
-              unoptimized
-            />
-          </div>
+        <div className={styles.sceneStage}>
+          <Image
+            src={BIRTHDAY_SPRITE_SRCS.velvetEncoreStage}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 75vh"
+            className={`${styles.stageImg} ${styles.velvetStageBack}`}
+            priority
+            unoptimized
+          />
+          <Image
+            src={BIRTHDAY_SPRITE_SRCS.velvetEncoreCurtainLeft}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 75vh"
+            className={`${styles.stageImg} ${styles.velvetCurtainImgLeft}`}
+            priority
+            unoptimized
+          />
+          <Image
+            src={BIRTHDAY_SPRITE_SRCS.velvetEncoreCurtainRight}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 75vh"
+            className={`${styles.stageImg} ${styles.velvetCurtainImgRight}`}
+            priority
+            unoptimized
+          />
+          <Image
+            src={BIRTHDAY_SPRITE_SRCS.velvetEncoreArch}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 75vh"
+            className={`${styles.stageImg} ${styles.velvetArchImg}`}
+            priority
+            unoptimized
+          />
 
-          <section className={styles.velvetInterior} aria-hidden={!opened} inert={!opened}>
-            <article
-              ref={noteRef}
-              className={`${styles.scrollNote} ${styles.velvetNoteInner}`}
-              data-card-text-region
-              style={cardTextStyle(note.textSize)}
-              tabIndex={-1}
-              aria-label={`Birthday message for ${note.recipientName}`}
-            >
-              <h1>For {note.recipientName}</h1>
-              <div className={styles.playbillRule} aria-hidden="true" />
-              <p className={styles.bodyCopy}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
-            </article>
-          </section>
-
-          <div className={`${styles.curtainHalf} ${styles.curtainLeft}`} aria-hidden="true" />
-          <div className={`${styles.curtainHalf} ${styles.curtainRight}`} aria-hidden="true" />
+          <canvas ref={canvasRef} className={styles.fxCanvas} aria-hidden="true" />
 
           <button
             ref={openBtnRef}
             type="button"
-            className={styles.velvetCurtainBtn}
+            className={styles.sceneOpenBtn}
             onClick={toggle}
             aria-expanded={opened}
             aria-label={opened ? label.close : label.open}
           >
-            <span className={styles.curtainClasp}>
-              <span className={styles.curtainKicker}>An Encore</span>
-              <span className={styles.curtainTitle}>
-                Happy
-                <br />
-                Birthday
-              </span>
-              <span className={styles.curtainFor}>For {note.recipientName}</span>
-              <svg className={styles.operaFiligree} viewBox="0 0 72 42" fill="none" aria-hidden="true" focusable="false">
-                <defs>
-                  <linearGradient id="velvetOperaGold" x1="6" y1="6" x2="66" y2="36" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#faecc9" />
-                    <stop offset="0.5" stopColor="#cfa257" />
-                    <stop offset="1" stopColor="#966828" />
-                  </linearGradient>
-                </defs>
-                <path d="M6 21 C 18 11, 28 11, 36 21 C 44 11, 54 11, 66 21" stroke="url(#velvetOperaGold)" strokeWidth="1.35" />
-                <path d="M6 21 C 18 31, 28 31, 36 21 C 44 31, 54 31, 66 21" stroke="url(#velvetOperaGold)" strokeWidth="1.35" />
-                <path d="M36 9 L43 21 L36 33 L29 21 Z" fill="url(#velvetOperaGold)" />
-                <circle cx="36" cy="21" r="2.2" fill="#47141d" />
-              </svg>
+            <span className={`${styles.sceneCoverFor} ${styles.velvetCoverFor}`}>
+              For {note.recipientName}
             </span>
           </button>
 
-          <button
-            type="button"
-            className={styles.velvetCloseTassel}
-            onClick={toggle}
-            disabled={!opened}
-            aria-label={label.close}
-          >
-            <svg viewBox="0 0 32 54" fill="none" aria-hidden="true" focusable="false">
-              <defs>
-                <linearGradient id="velvetTasselGold" x1="8" y1="29" x2="24" y2="52" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#f7e5b8" />
-                  <stop offset="1" stopColor="#a87632" />
-                </linearGradient>
-              </defs>
-              <path d="M16 0v22" stroke="#e8c67d" strokeWidth="1.8" />
-              <circle cx="16" cy="25" r="4.5" fill="#e8c67d" />
-              <path d="M11 29h10l3 23H8l3-23Z" fill="url(#velvetTasselGold)" />
-            </svg>
-          </button>
+          <section className={styles.velvetPlaybillWrap} aria-hidden={!opened} inert={!opened}>
+            <div className={styles.velvetPlaybill}>
+              <button
+                type="button"
+                className={`${styles.closeDisc} ${styles.velvetPlaybillClose}`}
+                onClick={toggle}
+                disabled={!opened}
+                aria-label={label.close}
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
+              <article
+                ref={noteRef}
+                className={`${styles.scrollNote} ${styles.velvetPlaybillInner}`}
+                data-card-text-region
+                style={cardTextStyle(note.textSize)}
+                tabIndex={-1}
+                aria-label={`Birthday message for ${note.recipientName}`}
+              >
+                <h1>For {note.recipientName}</h1>
+                <div className={styles.playbillRule} aria-hidden="true" />
+                <p className={styles.bodyCopy}>{note.message}</p>
+                <p className={styles.signature}>— {note.senderName}</p>
+              </article>
+            </div>
+          </section>
+
+          <div className={`${styles.paperGrain} ${styles.paperGrainDark}`} aria-hidden="true" />
         </div>
         <span className={styles.srOnly} role="status">
           {opened ? "Curtains parted. Birthday message revealed." : ""}
@@ -242,72 +396,81 @@ function ClassicBirthdayArtCard({
         aria-label={label.card}
         onKeyDown={onKeyDown}
       >
-        <div className={styles.fullBleedArt} aria-hidden="true">
+        <div className={styles.sceneStage}>
+          <Image
+            src={BIRTHDAY_SPRITE_SRCS.birthdayBloomOpen}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 75vh"
+            className={`${styles.stageImg} ${styles.bloomOpenImg}`}
+            priority
+            unoptimized
+          />
           <Image
             src={artworkSrc}
             alt=""
             fill
-            sizes="100vw"
-            className={styles.coverImage}
+            sizes="(max-width: 640px) 100vw, 75vh"
+            className={`${styles.stageImg} ${styles.bloomWrapHalf} ${styles.bloomWrapLeft}`}
             priority
             unoptimized
           />
-        </div>
-        <div className={styles.paperGrain} aria-hidden="true" />
+          <Image
+            src={artworkSrc}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 75vh"
+            className={`${styles.stageImg} ${styles.bloomWrapHalf} ${styles.bloomWrapRight}`}
+            priority
+            unoptimized
+          />
 
-        <section className={styles.bloomInterior} aria-hidden={!opened} inert={!opened}>
-          <article
-            ref={noteRef}
-            className={`${styles.scrollNote} ${styles.bloomNoteInner}`}
-            data-card-text-region
-            style={cardTextStyle(note.textSize)}
-            tabIndex={-1}
-            aria-label={`Birthday message for ${note.recipientName}`}
-          >
-            <h1>For {note.recipientName},</h1>
-            <p className={styles.bodyCopy}>{note.message}</p>
-            <p className={styles.signature}>— {note.senderName}</p>
-          </article>
+          <canvas ref={canvasRef} className={styles.fxCanvas} aria-hidden="true" />
+
           <button
+            ref={openBtnRef}
             type="button"
-            className={`${styles.closeDisc} ${styles.bloomClose}`}
+            className={styles.sceneOpenBtn}
             onClick={toggle}
-            disabled={!opened}
-            aria-label={label.close}
+            aria-expanded={opened}
+            aria-label={opened ? label.close : label.open}
           >
-            <span aria-hidden="true">✕</span>
+            <span className={`${styles.sceneCoverFor} ${styles.bloomCoverFor}`}>
+              For {note.recipientName}
+            </span>
           </button>
-        </section>
 
-        <button
-          ref={openBtnRef}
-          type="button"
-          className={styles.bloomGateBtn}
-          onClick={toggle}
-          aria-expanded={opened}
-          aria-label={opened ? label.close : label.open}
-        >
-          <span className={`${styles.gateDoor} ${styles.gateLeft}`} aria-hidden="true" />
-          <span className={`${styles.gateDoor} ${styles.gateRight}`} aria-hidden="true" />
-          <span className={styles.bloomCenterpiece}>
-            <span className={styles.bloomWax} aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 28 28" fill="none" focusable="false">
-                <path d="M14 5 C16.5 9 16.5 12 14 14 C11.5 12 11.5 9 14 5Z" stroke="rgba(255,238,230,0.88)" strokeWidth="1.2" />
-                <path d="M14 23 C16.5 19 16.5 16 14 14 C11.5 16 11.5 19 14 23Z" stroke="rgba(255,238,230,0.88)" strokeWidth="1.2" />
-                <path d="M5 14 C9 11.5 12 11.5 14 14 C12 16.5 9 16.5 5 14Z" stroke="rgba(255,238,230,0.88)" strokeWidth="1.2" />
-                <path d="M23 14 C19 11.5 16 11.5 14 14 C16 16.5 19 16.5 23 14Z" stroke="rgba(255,238,230,0.88)" strokeWidth="1.2" />
-                <circle cx="14" cy="14" r="2.2" fill="rgba(255,238,230,0.9)" />
-              </svg>
-            </span>
-            <span className={styles.bloomVeilLabel}>
-              <span className={styles.bloomVeilKicker}>Birthday Bloom</span>
-              <span className={styles.bloomVeilFor}>For {note.recipientName}</span>
-            </span>
-          </span>
-        </button>
+          <section className={styles.bloomNoteWrap} aria-hidden={!opened} inert={!opened}>
+            <div className={styles.bloomVellum}>
+              <button
+                type="button"
+                className={`${styles.closeDisc} ${styles.bloomVellumClose}`}
+                onClick={toggle}
+                disabled={!opened}
+                aria-label={label.close}
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
+              <article
+                ref={noteRef}
+                className={`${styles.scrollNote} ${styles.bloomVellumInner}`}
+                data-card-text-region
+                style={cardTextStyle(note.textSize)}
+                tabIndex={-1}
+                aria-label={`Birthday message for ${note.recipientName}`}
+              >
+                <h1>For {note.recipientName},</h1>
+                <p className={styles.bodyCopy}>{note.message}</p>
+                <p className={styles.signature}>— {note.senderName}</p>
+              </article>
+            </div>
+          </section>
+
+          <div className={styles.paperGrain} aria-hidden="true" />
+        </div>
 
         <span className={styles.srOnly} role="status">
-          {opened ? "Botanical card unfurled. Birthday message revealed." : ""}
+          {opened ? "Botanical bouquet unwrapped. Birthday message revealed." : ""}
         </span>
       </main>
     );
@@ -402,73 +565,71 @@ function ClassicBirthdayArtCard({
         aria-label={label.card}
         onKeyDown={onKeyDown}
       >
-        <div className={styles.fullBleedArt} aria-hidden="true">
+        <div className={styles.sceneStage}>
           <Image
             src={artworkSrc}
             alt=""
             fill
-            sizes="100vw"
-            className={styles.orbitImage}
+            sizes="(max-width: 640px) 100vw, 75vh"
+            className={styles.stageImg}
             priority
             unoptimized
           />
-        </div>
-        <div className={`${styles.paperGrain} ${styles.paperGrainDark}`} aria-hidden="true" />
-        <svg className={styles.orbitTrail} viewBox="0 0 390 660" fill="none" aria-hidden="true" focusable="false">
-          <path
-            d="M195 480 Q 250 320 300 130"
-            stroke="#e4c587"
-            strokeWidth="1.1"
-            strokeDasharray="3 7"
-            opacity={opened ? 0.58 : 0.25}
-          />
-        </svg>
 
-        <button
-          ref={openBtnRef}
-          type="button"
-          className={styles.orbitRocketBtn}
-          onClick={toggle}
-          aria-expanded={opened}
-          aria-label={opened ? label.close : label.open}
-        >
-          <svg className={styles.rocketSvg} viewBox="0 0 92 148" fill="none" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="orbitHull" x1="24" y1="16" x2="68" y2="106" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#fbf4e6" />
-                <stop offset="65%" stopColor="#e4d4be" />
-                <stop offset="100%" stopColor="#bfa88c" />
-              </linearGradient>
-              <linearGradient id="orbitNose" x1="30" y1="8" x2="62" y2="46" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#d87b5e" />
-                <stop offset="100%" stopColor="#9c4832" />
-              </linearGradient>
-            </defs>
-            <path className={styles.rocketFlame} d="M46 142 C 36 126 39 112 46 108 C 53 112 56 126 46 142 Z" fill="#f7c86a" />
-            <path d="M27 84 L12 108 L29 102 Z" fill="#b45940" />
-            <path d="M65 84 L80 108 L63 102 Z" fill="#b45940" />
-            <path d="M46 10 C 62 28 66 56 64 98 L28 98 C 26 56 30 28 46 10 Z" fill="url(#orbitHull)" stroke="#f6ebd6" strokeWidth="0.8" />
-            <path d="M46 10 C 55 20 60 32 62 42 L30 42 C 32 32 37 20 46 10 Z" fill="url(#orbitNose)" />
-            <rect x="33" y="98" width="26" height="9" rx="2" fill="#c99f58" />
-            <circle cx="46" cy="63" r="11" fill="#182a4e" stroke="#d8b068" strokeWidth="2.4" />
-            <circle cx="43" cy="60" r="3" fill="rgba(255,244,218,0.55)" />
-          </svg>
-        </button>
+          <canvas ref={canvasRef} className={styles.fxCanvas} aria-hidden="true" />
 
-        <section className={styles.orbitInterior} aria-hidden={!opened} inert={!opened}>
-          <article
-            ref={noteRef}
-            className={`${styles.scrollNote} ${styles.orbitNoteInner}`}
-            data-card-text-region
-            style={cardTextStyle(note.textSize)}
-            tabIndex={-1}
-            aria-label={`Birthday message for ${note.recipientName}`}
+          <div className={styles.orbitRocketSpriteWrap} aria-hidden="true">
+            <span className={styles.orbitRocketGlow} />
+            <Image
+              src={BIRTHDAY_SPRITE_SRCS.anotherOrbitRocket}
+              alt=""
+              width={333}
+              height={900}
+              className={styles.orbitRocketSprite}
+              priority
+              unoptimized
+            />
+          </div>
+
+          <button
+            ref={openBtnRef}
+            type="button"
+            className={styles.sceneOpenBtn}
+            onClick={toggle}
+            aria-expanded={opened}
+            aria-label={opened ? label.close : label.open}
           >
-            <h1>For {note.recipientName}</h1>
-            <p className={styles.bodyCopy}>{note.message}</p>
-            <p className={styles.signature}>— {note.senderName}</p>
-          </article>
-        </section>
+            <span className={`${styles.sceneCoverFor} ${styles.orbitCoverFor}`}>
+              For {note.recipientName}
+            </span>
+          </button>
+
+          <section className={styles.orbitChartCard} aria-hidden={!opened} inert={!opened}>
+            <button
+              type="button"
+              className={`${styles.closeDisc} ${styles.orbitChartClose}`}
+              onClick={toggle}
+              disabled={!opened}
+              aria-label={label.close}
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
+            <article
+              ref={noteRef}
+              className={`${styles.scrollNote} ${styles.orbitChartInner}`}
+              data-card-text-region
+              style={cardTextStyle(note.textSize)}
+              tabIndex={-1}
+              aria-label={`Birthday message for ${note.recipientName}`}
+            >
+              <h1>Another Orbit, {note.recipientName}</h1>
+              <p className={styles.bodyCopy}>{note.message}</p>
+              <p className={styles.signature}>— {note.senderName}</p>
+            </article>
+          </section>
+
+          <div className={`${styles.paperGrain} ${styles.paperGrainDark}`} aria-hidden="true" />
+        </div>
 
         <span className={styles.srOnly} role="status">
           {opened ? "Rocket launched. Birthday message revealed." : ""}

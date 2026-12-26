@@ -72,7 +72,7 @@ describe("private recipient card rendering", () => {
     ...cityPostcardManifests.map((destination) => destination.slug)])(
     "applies each text size to the reading region of %s",
     (slug) => {
-      for (const [textSize, scale] of [["small", 0.6], ["medium", 0.8], ["large", 1]] as const) {
+      for (const [textSize, scale] of [["small", 0.8], ["medium", 1], ["large", 1.2]] as const) {
         const html = renderToStaticMarkup(renderRecipientCard(slug, { ...content, textSize })!);
         expect(html).toContain('style="--card-text-scale:' + scale + '"');
       }

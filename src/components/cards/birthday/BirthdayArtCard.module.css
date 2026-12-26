@@ -99,8 +99,73 @@
   white-space: nowrap;
 }
 
+/* Shared exact 3:4 portrait scene stage for upgraded Atelier Gouache cards */
+.sceneStage {
+  position: relative;
+  width: min(100vw, 75svh);
+  aspect-ratio: 3 / 4;
+  max-height: 100svh;
+  overflow: hidden;
+  perspective: 1200px;
+  isolation: isolate;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.55);
+}
+.stageImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+.fxCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 16;
+  pointer-events: none;
+}
+.sceneOpenBtn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 18;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sceneOpenBtn:focus-visible { outline: 3px solid #fae3b0; outline-offset: -6px; }
+.open .sceneOpenBtn { pointer-events: none; }
+
+.sceneCoverFor {
+  position: absolute;
+  left: 50%;
+  bottom: 5.5%;
+  transform: translateX(-50%);
+  max-width: 82%;
+  padding: 5px 16px;
+  border-radius: 999px;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(19px, 3.8vw, 24px);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.55s ease;
+}
+.open .sceneCoverFor {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+}
+
 /* ================================================================
-   1. VELVET ENCORE (Opera Proscenium + Parting Velvet + Playbill)
+   1. VELVET ENCORE (4-Layer Painted Opera Arch + Parting Plush Velvet + Playbill)
    ================================================================ */
 .velvetCard {
   display: grid;
@@ -109,349 +174,235 @@
     radial-gradient(ellipse 70% 55% at 50% 45%, rgba(92, 22, 32, 0.36), transparent 72%),
     linear-gradient(180deg, #16070a 0%, #240c12 55%, #120508 100%);
 }
-.velvetStage {
-  position: relative;
-  width: 100%;
-  height: 100svh;
-  max-width: 540px;
-  overflow: hidden;
-  background: #230d12;
-  box-shadow: 0 0 80px rgba(0, 0, 0, 0.7);
-}
-.velvetProscenium {
-  position: absolute;
-  inset: 0;
+.velvetStageBack {
   z-index: 1;
-  pointer-events: none;
+  transform: scale(1.06) translateY(1.8%);
+}
+.velvetCurtainImgLeft,
+.velvetCurtainImgRight {
+  z-index: 5;
+  transition: transform 1.05s cubic-bezier(.22, 1, .36, 1), opacity 0.45s ease 0.55s;
+}
+.velvetCurtainImgLeft { transform-origin: 15% 50%; }
+.velvetCurtainImgRight { transform-origin: 85% 50%; }
+@media (hover: hover) and (pointer: fine) {
+  .velvetCard:not(.open) .sceneStage:hover .velvetCurtainImgLeft { transform: translateX(-2.2%) scaleX(0.96); }
+  .velvetCard:not(.open) .sceneStage:hover .velvetCurtainImgRight { transform: translateX(2.2%) scaleX(0.96); }
+}
+.open .velvetCurtainImgLeft { transform: translateX(-34%) scaleX(0.22); opacity: 0; }
+.open .velvetCurtainImgRight { transform: translateX(34%) scaleX(0.22); opacity: 0; }
+.velvetArchImg { z-index: 10; }
+
+.velvetCoverFor {
+  bottom: 15.5%;
+  background: rgba(42, 10, 16, 0.84);
+  color: #faecc9;
+  border: 1px solid rgba(226, 188, 114, 0.55);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
 }
 
-.velvetInterior {
+.velvetPlaybillWrap {
   position: absolute;
-  inset: 17.5% 12.5% 10.5% 12.5%;
-  z-index: 5;
+  inset: 25% 16% 14.5%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.velvetPlaybill {
+  position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  padding: 18px 16px 20px;
-  background:
-    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 226, 166, 0.48), transparent 68%),
-    radial-gradient(ellipse 85% 32% at 50% 100%, rgba(255, 208, 128, 0.36), transparent 65%);
-  border-top: 1px solid rgba(168, 123, 60, 0.44);
-  border-bottom: 1px solid rgba(168, 123, 60, 0.44);
+  width: 100%;
+  max-height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(172deg, rgba(46, 10, 17, 0.82) 0%, rgba(26, 6, 10, 0.89) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(224, 186, 112, 0.58);
+  box-shadow:
+    0 20px 44px rgba(8, 2, 4, 0.62),
+    inset 0 0 0 5px rgba(46, 10, 17, 0.48),
+    inset 0 0 0 6px rgba(224, 186, 112, 0.28);
+  color: #f4e8d5;
+  text-align: center;
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
-  transform: translateY(14px) scale(0.96);
-  transition: opacity 0.6s ease 0.25s, transform 0.8s cubic-bezier(.22, 1, .36, 1) 0.2s, visibility 0s linear 0.6s;
+  transform: translateY(20px) scale(0.92);
+  transition: transform 0.82s cubic-bezier(.22, 1, .36, 1) 0.34s, opacity 0.55s ease 0.34s, visibility 0s linear 0.6s;
 }
-.open .velvetInterior {
+.open .velvetPlaybill {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
-  transition: opacity 0.65s ease 0.3s, transform 0.85s cubic-bezier(.22, 1, .36, 1) 0.25s, visibility 0s;
+  transition: transform 0.82s cubic-bezier(.22, 1, .36, 1) 0.34s, opacity 0.55s ease 0.34s, visibility 0s;
 }
-.velvetNoteInner {
-  text-align: center;
-  color: #442328;
-  padding: 6px 4px 12px;
+.velvetPlaybillInner {
+  padding: 18px 18px 16px;
+  scrollbar-color: rgba(224, 186, 112, 0.45) transparent;
 }
-.velvetNoteInner h1 {
-  margin: 0;
-  font-family: var(--font-sky-display), Georgia, serif;
+.velvetPlaybillInner h1 {
+  margin: 0 0 6px;
+  padding: 0 22px;
+  font-family: var(--font-fraunces), var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
   font-weight: 400;
-  font-size: calc(var(--card-text-scale, 1) * clamp(30px, 6.8vw, 40px));
-  line-height: 1.06;
-  color: #46131c;
+  font-variation-settings: "SOFT" 100;
+  font-size: calc(var(--card-text-scale, 1) * clamp(19px, 3.5vw, 24px));
+  line-height: 1.15;
+  color: #faecc9;
   overflow-wrap: anywhere;
 }
 .playbillRule {
-  width: 58%;
+  width: 56%;
   height: 1px;
-  margin: 12px auto 16px;
-  background: linear-gradient(90deg, transparent, #b98c48, transparent);
+  margin: 6px auto 10px;
+  background: linear-gradient(90deg, transparent, #dfb469, transparent);
 }
-.velvetNoteInner .signature {
-  color: #8c4a3c;
+.velvetPlaybillInner .bodyCopy {
+  font-size: calc(var(--card-text-scale, 1) * clamp(13px, 1.7vw, 14.5px));
+  line-height: 1.64;
+}
+.velvetPlaybillInner .signature {
+  margin-top: 12px;
+  font-family: var(--font-fraunces), var(--font-sunshine-display), Georgia, serif;
+  font-variation-settings: "SOFT" 100;
+  font-size: calc(var(--card-text-scale, 1) * clamp(16px, 2.4vw, 19px));
+  color: #dfb469;
   text-align: center;
 }
-
-.curtainHalf {
-  position: absolute;
-  top: 13.5%;
-  bottom: 7.5%;
-  width: 41.5%;
-  z-index: 10;
-  background:
-    repeating-linear-gradient(90deg,
-      rgba(14, 2, 5, 0.52) 0px,
-      rgba(104, 18, 32, 0.16) 9px,
-      rgba(164, 42, 60, 0.28) 17px,
-      rgba(78, 12, 24, 0.24) 24px,
-      rgba(18, 3, 7, 0.56) 33px),
-    radial-gradient(ellipse 90% 48% at 50% 42%, rgba(168, 44, 62, 0.28), transparent 72%),
-    linear-gradient(180deg, #3c0a14 0%, #6b1424 38%, #58101e 78%, #340810 100%);
-  box-shadow: inset 0 22px 32px rgba(14, 2, 5, 0.65), 0 8px 26px rgba(0, 0, 0, 0.5);
-  transition: transform 0.96s cubic-bezier(.22, 1, .36, 1), border-radius 0.96s cubic-bezier(.22, 1, .36, 1);
-  pointer-events: none;
-}
-.curtainHalf::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 9px;
-  background: repeating-linear-gradient(90deg, #e7c57c 0 2px, #8c6022 2px 4px);
-  border-top: 1.5px solid #f7e4b2;
-  opacity: 0.9;
-}
-.curtainLeft { left: 9%; border-right: 1px solid rgba(235, 198, 126, 0.35); transform-origin: left top; }
-.curtainRight { right: 9%; border-left: 1px solid rgba(235, 198, 126, 0.35); transform-origin: right top; }
-.open .curtainLeft { transform: translateX(-86%) scaleX(0.24); border-bottom-right-radius: 90px; }
-.open .curtainRight { transform: translateX(86%) scaleX(0.24); border-bottom-left-radius: 90px; }
-
-.velvetCurtainBtn {
-  position: absolute;
-  inset: 0;
-  z-index: 12;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.velvetCurtainBtn:focus-visible { outline: 3px solid #f7e4b2; outline-offset: -8px; }
-.open .velvetCurtainBtn { pointer-events: none; }
-
-.curtainClasp {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: 72%;
-  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(.22, 1, .36, 1);
-}
-.open .curtainClasp { opacity: 0; transform: translate(-50%, -50%) scale(0.86); }
-.curtainKicker {
-  font-size: 10px;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: rgba(242, 214, 158, 0.78);
-}
-.curtainTitle {
-  font-family: var(--font-sky-display), Georgia, serif;
-  font-size: clamp(32px, 7.6vw, 44px);
-  line-height: 1.04;
+.velvetPlaybillClose {
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
   color: #faecc9;
-  text-align: center;
-  text-shadow: 0 4px 20px rgba(10, 1, 3, 0.85);
+  border-color: rgba(224, 186, 112, 0.5);
+  background: rgba(32, 7, 12, 0.55);
 }
-.curtainFor {
-  font-family: var(--font-sunshine-display), Georgia, serif;
-  font-style: italic;
-  font-size: clamp(20px, 4.5vw, 24px);
-  color: rgba(247, 229, 190, 0.88);
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-.operaFiligree {
-  width: 72px;
-  height: 42px;
-  margin-top: 6px;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
-  transition: transform 0.32s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .velvetCurtainBtn:hover .operaFiligree { transform: scale(1.08); }
-}
-
-.velvetCloseTassel {
-  position: absolute;
-  top: 14.5%;
-  right: 6%;
-  z-index: 16;
-  width: 34px;
-  height: 54px;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease 0.4s, transform 0.25s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.open .velvetCloseTassel { opacity: 1; pointer-events: auto; }
-.velvetCloseTassel:hover { transform: translateY(3px); }
-.velvetCloseTassel:focus-visible { outline: 2px solid #f7e4b2; outline-offset: 2px; }
 
 /* ================================================================
-   2. BIRTHDAY BLOOM (Full-Bleed Watercolor + Vellum Gatefold + Borderless Halo)
+   2. BIRTHDAY BLOOM (Wrapped Parisian Bouquet -> Full Botanical Wreath + Blush Vellum)
    ================================================================ */
 .bloomCard {
   display: grid;
   place-items: center;
-  background: #fbf6ee;
-  perspective: 1600px;
+  background:
+    radial-gradient(ellipse 72% 58% at 50% 45%, rgba(238, 224, 206, 0.65), transparent 72%),
+    linear-gradient(170deg, #dfd2c0 0%, #d1c0ab 55%, #bfa990 100%);
 }
-.bloomInterior {
+.bloomOpenImg {
+  z-index: 2;
+  opacity: 0;
+  transform: scale(0.94);
+  transition: transform 0.95s cubic-bezier(.22, 1, .36, 1), opacity 0.6s ease 0.08s;
+}
+.open .bloomOpenImg {
+  opacity: 1;
+  transform: scale(1);
+}
+.bloomWrapHalf {
+  z-index: 6;
+  transition: transform 0.95s cubic-bezier(.22, 1, .36, 1), opacity 0.5s ease 0.36s;
+}
+.bloomWrapLeft {
+  clip-path: inset(0 50% 0 0);
+  transform-origin: left center;
+}
+.bloomWrapRight {
+  clip-path: inset(0 0 0 50%);
+  transform-origin: right center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bloomCard:not(.open) .sceneStage:hover .bloomWrapLeft { transform: rotateY(-8deg) translateX(-1%); }
+  .bloomCard:not(.open) .sceneStage:hover .bloomWrapRight { transform: rotateY(8deg) translateX(1%); }
+}
+.open .bloomWrapLeft { transform: rotateY(-76deg) translateX(-24%); opacity: 0; }
+.open .bloomWrapRight { transform: rotateY(76deg) translateX(24%); opacity: 0; }
+
+.bloomCoverFor {
+  background: rgba(255, 249, 245, 0.9);
+  color: #6b2f38;
+  border: 1px solid rgba(196, 128, 124, 0.45);
+  box-shadow: 0 6px 16px rgba(96, 48, 44, 0.14);
+}
+
+.bloomNoteWrap {
+  position: absolute;
+  inset: 19% 11.5% 19%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.bloomVellum {
   position: relative;
-  z-index: 5;
-  width: 100%;
-  height: 100svh;
-  max-width: 640px;
   display: flex;
   flex-direction: column;
-  padding: clamp(92px, 18svh, 170px) clamp(28px, 10vw, 88px) clamp(110px, 20svh, 185px);
-  background: radial-gradient(ellipse 62% 46% at 50% 48%, rgba(251, 246, 238, 0.94) 44%, rgba(251, 246, 238, 0.72) 72%, transparent 94%);
+  width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(170deg, rgba(255, 249, 244, 0.85) 0%, rgba(252, 237, 230, 0.82) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(188, 120, 114, 0.44);
+  box-shadow:
+    0 18px 40px rgba(92, 46, 42, 0.15),
+    inset 0 0 0 5px rgba(255, 250, 247, 0.6),
+    inset 0 0 0 6px rgba(194, 134, 126, 0.25);
+  color: #462d2f;
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
-  transform: scale(0.94);
-  transition: opacity 0.55s ease 0.2s, transform 0.8s cubic-bezier(.22, 1, .36, 1) 0.18s, visibility 0s linear 0.55s;
+  transform: scale(0.88);
+  transition: transform 0.82s cubic-bezier(.22, 1, .36, 1) 0.28s, opacity 0.55s ease 0.28s, visibility 0s linear 0.6s;
 }
-.open .bloomInterior {
+.open .bloomVellum {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: scale(1);
-  transition: opacity 0.6s ease 0.26s, transform 0.85s cubic-bezier(.22, 1, .36, 1) 0.22s, visibility 0s;
+  transition: transform 0.82s cubic-bezier(.22, 1, .36, 1) 0.28s, opacity 0.55s ease 0.28s, visibility 0s;
 }
-.bloomNoteInner {
+.bloomVellumInner {
+  padding: 22px 22px 18px;
   text-align: center;
-  color: #47352e;
-  padding: 6px 4px;
+  scrollbar-color: rgba(188, 120, 114, 0.45) transparent;
 }
-.bloomNoteInner h1 {
-  margin: 0 0 14px;
-  font-family: var(--font-sunshine-display), Georgia, serif;
+.bloomVellumInner h1 {
+  margin: 0 0 10px;
+  padding: 0 22px;
+  font-family: var(--font-fraunces), var(--font-sunshine-display), Georgia, serif;
   font-style: italic;
-  font-weight: 500;
-  font-size: calc(var(--card-text-scale, 1) * clamp(34px, 7.6vw, 46px));
-  line-height: 1.04;
-  color: #4c2724;
+  font-weight: 400;
+  font-variation-settings: "SOFT" 100;
+  font-size: calc(var(--card-text-scale, 1) * clamp(20px, 3.6vw, 25px));
+  line-height: 1.18;
+  color: #6c2832;
   overflow-wrap: anywhere;
 }
-.bloomNoteInner .signature {
-  color: #9c534b;
+.bloomVellumInner .bodyCopy {
+  font-size: calc(var(--card-text-scale, 1) * clamp(13.5px, 1.8vw, 15px));
+  line-height: 1.7;
+}
+.bloomVellumInner .signature {
+  margin-top: 14px;
+  font-family: var(--font-fraunces), var(--font-sunshine-display), Georgia, serif;
+  font-variation-settings: "SOFT" 100;
+  font-size: calc(var(--card-text-scale, 1) * clamp(17px, 2.5vw, 20px));
+  color: #a35054;
   text-align: center;
 }
-.bloomClose {
-  top: clamp(18px, 4svh, 30px);
-  right: clamp(18px, 4vw, 30px);
-  color: #7d5448;
-  background: rgba(251, 246, 238, 0.78);
-}
-
-.bloomGateBtn {
-  position: absolute;
-  inset: 0;
-  z-index: 12;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  perspective: 1500px;
-  transform-style: preserve-3d;
-  -webkit-tap-highlight-color: transparent;
-}
-.bloomGateBtn:focus-visible { outline: 3px solid #984d45; outline-offset: -8px; }
-.open .bloomGateBtn { pointer-events: none; }
-
-.gateDoor {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  background: rgba(251, 246, 238, 0.72);
-  backdrop-filter: blur(2.5px);
-  -webkit-backdrop-filter: blur(2.5px);
-  transition: transform 0.95s cubic-bezier(.22, 1, .36, 1), opacity 0.45s ease 0.42s;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.gateLeft {
-  left: 0;
-  transform-origin: left center;
-  border-right: 1px solid rgba(182, 148, 126, 0.42);
-  box-shadow: inset -12px 0 24px rgba(120, 88, 68, 0.06);
-}
-.gateRight {
-  right: 0;
-  transform-origin: right center;
-  border-left: 1px solid rgba(255, 252, 248, 0.85);
-  box-shadow: inset 12px 0 24px rgba(120, 88, 68, 0.05);
-}
-.open .gateLeft { transform: rotateY(-150deg); opacity: 0; }
-.open .gateRight { transform: rotateY(150deg); opacity: 0; }
-
-.bloomCenterpiece {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 14;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  transition: transform 0.35s ease, opacity 0.32s ease;
-}
-.open .bloomCenterpiece { opacity: 0; transform: translate(-50%, -50%) scale(0.84); }
-.bloomWax {
-  position: relative;
-  width: 66px;
-  height: 66px;
-  border-radius: 49% 51% 50% 50% / 51% 49% 51% 49%;
-  background: radial-gradient(circle at 32% 28%, #e4a196 0%, #c4746a 48%, #984d45 92%);
-  box-shadow:
-    0 10px 24px rgba(96, 48, 40, 0.28),
-    inset 0 2px 3px rgba(255, 232, 224, 0.55),
-    inset 0 -3px 5px rgba(84, 32, 28, 0.42);
-  display: grid;
-  place-items: center;
-  transition: transform 0.32s cubic-bezier(.22, 1, .36, 1);
-}
-.bloomWax::before {
-  content: "";
-  position: absolute;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 1.2px solid rgba(255, 232, 224, 0.36);
-}
-@media (hover: hover) and (pointer: fine) {
-  .bloomGateBtn:hover .bloomWax { transform: scale(1.07) rotate(6deg); }
-}
-.bloomVeilLabel {
-  padding: 9px 24px;
-  border-radius: 999px;
-  background: rgba(252, 248, 241, 0.9);
-  border: 1px solid rgba(190, 152, 134, 0.4);
-  box-shadow: 0 6px 18px rgba(88, 60, 44, 0.08);
-  text-align: center;
-  max-width: min(82vw, 320px);
-}
-.bloomVeilKicker {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #9c685a;
-  margin-bottom: 2px;
-}
-.bloomVeilFor {
-  font-family: var(--font-sunshine-display), Georgia, serif;
-  font-style: italic;
-  font-size: 25px;
-  color: #472a25;
-  line-height: 1.08;
-  overflow-wrap: anywhere;
+.bloomVellumClose {
+  top: 9px;
+  right: 9px;
+  width: 30px;
+  height: 30px;
+  color: #6c2832;
+  border-color: rgba(154, 88, 88, 0.42);
+  background: rgba(255, 249, 244, 0.72);
 }
 
 /* ================================================================
@@ -621,118 +572,144 @@
 .open .giftTag { opacity: 0; transform: translateX(-50%) translateY(16px); }
 
 /* ================================================================
-   4. ANOTHER ORBIT (Painted Atlas + Launching Rocket + Dark Indigo Log)
+   4. ANOTHER ORBIT (Painted Celestial Atlas + Gouache Rocket + Star-Chart Note)
    ================================================================ */
 .orbitCard {
   display: grid;
   place-items: center;
-  background: #0d1730;
+  background:
+    radial-gradient(ellipse 68% 55% at 50% 35%, rgba(44, 72, 132, 0.36), transparent 72%),
+    linear-gradient(175deg, #070e1f 0%, #0d1730 55%, #091226 100%);
 }
-.orbitTrail {
+.orbitRocketSpriteWrap {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 3;
+  left: 50%;
+  bottom: 13%;
+  z-index: 12;
+  width: 30%;
+  transform: translateX(-50%) rotate(0deg) scale(1);
+  transform-origin: center center;
+  filter: drop-shadow(0 16px 26px rgba(4, 8, 22, 0.65));
+  transition:
+    left 1.15s cubic-bezier(.22, 1, .36, 1),
+    bottom 1.15s cubic-bezier(.22, 1, .36, 1),
+    transform 1.15s cubic-bezier(.22, 1, .36, 1);
   pointer-events: none;
 }
-
-.orbitRocketBtn {
-  position: absolute;
-  left: 50%;
-  bottom: 20%;
-  z-index: 12;
-  transform: translateX(-50%);
-  width: 96px;
-  height: 154px;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  transition:
-    transform 1.05s cubic-bezier(.22, 1, .36, 1),
-    bottom 1.05s cubic-bezier(.22, 1, .36, 1),
-    left 1.05s cubic-bezier(.22, 1, .36, 1);
-  -webkit-tap-highlight-color: transparent;
-}
-.orbitRocketBtn:focus-visible { outline: 3px solid #faecc9; outline-offset: 6px; border-radius: 16px; }
-@media (hover: hover) and (pointer: fine) {
-  .orbitRocketBtn:hover .rocketSvg { transform: translateY(-6px); }
-}
-.open .orbitRocketBtn {
-  left: 78%;
-  bottom: 72%;
-  transform: translateX(-50%) scale(0.64) rotate(28deg);
-}
-.rocketSvg {
-  width: 100%;
-  height: 100%;
+.orbitRocketSprite {
   display: block;
-  transition: transform 0.3s ease;
-  filter: drop-shadow(0 12px 22px rgba(4, 8, 22, 0.6));
+  width: 100%;
+  height: auto;
+  animation: orbitRocketFloat 3.4s ease-in-out infinite;
 }
-.rocketFlame {
-  transform-origin: 46px 112px;
-  animation: thruster 1.6s ease-in-out infinite;
+@media (hover: hover) and (pointer: fine) {
+  .orbitCard:not(.open) .sceneStage:hover .orbitRocketSpriteWrap {
+    bottom: 15.5%;
+  }
 }
-@keyframes thruster {
-  0%, 100% { transform: scaleY(0.92); opacity: 0.85; }
-  50% { transform: scaleY(1.14); opacity: 1; }
+.open .orbitRocketSpriteWrap {
+  left: 74%;
+  bottom: 60%;
+  transform: translateX(-50%) rotate(28deg) scale(0.41);
+}
+.orbitRocketGlow {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 72%;
+  height: 22%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 198, 92, 0.52) 0%, rgba(240, 140, 56, 0.16) 55%, transparent 75%);
+  filter: blur(8px);
+  animation: orbitGlowPulse 2.2s ease-in-out infinite;
+}
+@keyframes orbitRocketFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes orbitGlowPulse {
+  0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(0.94); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
 }
 
-.orbitInterior {
+.orbitCoverFor {
+  background: rgba(12, 23, 52, 0.8);
+  color: #f9e8be;
+  border: 1px solid rgba(226, 192, 126, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.orbitChartCard {
   position: absolute;
-  z-index: 9;
-  bottom: 5.5%;
-  left: 50%;
-  width: min(calc(100% - 28px), 470px);
-  max-height: 60%;
-  border-radius: 4px;
-  background: linear-gradient(170deg, rgba(13, 24, 52, 0.88) 0%, rgba(10, 18, 40, 0.95) 100%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow:
-    0 24px 60px rgba(2, 6, 18, 0.72),
-    inset 0 0 0 1px rgba(224, 192, 130, 0.45);
+  left: 7%;
+  right: 7%;
+  bottom: 7%;
+  z-index: 20;
+  max-height: 57%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(170deg, rgba(11, 21, 48, 0.86) 0%, rgba(7, 14, 34, 0.93) 100%);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  border: 1px solid rgba(226, 192, 126, 0.5);
+  box-shadow:
+    0 22px 48px rgba(2, 6, 18, 0.72),
+    inset 0 0 0 6px rgba(11, 21, 48, 0.45),
+    inset 0 0 0 7px rgba(226, 192, 126, 0.24);
+  color: #ede9de;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate(-50%, 34px) scale(0.93);
-  transition: transform 0.85s cubic-bezier(.22, 1, .36, 1), opacity 0.5s ease, visibility 0s linear 0.85s;
+  transform: translateY(34px) scale(0.93);
+  transition: transform 0.85s cubic-bezier(.22, 1, .36, 1) 0.26s, opacity 0.55s ease 0.26s, visibility 0s linear 0.6s;
 }
-.orbitInterior::before {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border: 0.5px dashed rgba(224, 192, 130, 0.28);
-  pointer-events: none;
-}
-.open .orbitInterior {
+.open .orbitChartCard {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translate(-50%, 0) scale(1);
-  transition: transform 0.9s cubic-bezier(.22, 1, .36, 1) 0.2s, opacity 0.55s ease 0.22s, visibility 0s;
+  transform: translateY(0) scale(1);
+  transition: transform 0.85s cubic-bezier(.22, 1, .36, 1) 0.26s, opacity 0.55s ease 0.26s, visibility 0s;
 }
-.orbitNoteInner {
-  padding: 28px 26px 24px;
-  color: rgba(235, 234, 244, 0.92);
+.orbitChartInner {
+  padding: 24px 22px 20px;
+  scrollbar-color: rgba(226, 192, 126, 0.45) transparent;
 }
-.orbitNoteInner h1 {
-  margin: 0 0 12px;
-  font-family: var(--font-sky-display), Georgia, serif;
+.orbitChartInner h1 {
+  margin: 0 0 10px;
+  padding-right: 30px;
+  font-family: var(--font-fraunces), var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
   font-weight: 400;
-  font-size: calc(var(--card-text-scale, 1) * clamp(30px, 6.8vw, 38px));
-  line-height: 1.06;
+  font-variation-settings: "SOFT" 100;
+  font-size: calc(var(--card-text-scale, 1) * clamp(19px, 3.6vw, 24px));
+  line-height: 1.18;
   color: #faecc9;
   overflow-wrap: anywhere;
 }
-.orbitNoteInner .signature {
-  color: #e2c184;
+.orbitChartInner .bodyCopy {
+  font-size: calc(var(--card-text-scale, 1) * clamp(13.5px, 1.8vw, 15px));
+  line-height: 1.7;
+}
+.orbitChartInner .signature {
+  margin-top: 14px;
+  font-family: var(--font-fraunces), var(--font-sunshine-display), Georgia, serif;
+  font-variation-settings: "SOFT" 100;
+  font-size: calc(var(--card-text-scale, 1) * clamp(17px, 2.5vw, 20px));
+  color: #e2be78;
   text-align: right;
+}
+.orbitChartClose {
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  color: #faecc9;
+  border-color: rgba(226, 192, 126, 0.48);
+  background: rgba(11, 21, 48, 0.65);
 }
 
 /* ================================================================
@@ -988,16 +965,16 @@
 @media (max-width: 370px) {
   .parcelInterior { width: calc(100% - 22px); }
   .parcelNoteInner { padding: 34px 20px 24px; }
-  .orbitNoteInner { padding: 22px 18px 20px; }
+  .orbitChartInner { padding: 20px 16px 16px; }
   .blueNoteBand { padding: 16px 20px 14px; }
   .blueNoteBody { padding: 18px 20px 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .velvetInterior, .curtainHalf, .curtainClasp, .velvetCloseTassel,
-  .bloomInterior, .gateDoor, .bloomCenterpiece, .bloomWax,
+  .sceneCoverFor, .velvetCurtainImgLeft, .velvetCurtainImgRight, .velvetPlaybill,
+  .bloomOpenImg, .bloomWrapHalf, .bloomVellum,
   .parcelInterior, .wrapPanel, .ribbonV, .ribbonH, .satinBow, .giftTag,
-  .orbitRocketBtn, .rocketSvg, .rocketFlame, .orbitInterior,
+  .orbitRocketSpriteWrap, .orbitRocketSprite, .orbitRocketGlow, .orbitChartCard,
   .recordAssembly, .vinylDisc, .openVinylCrown, .recordInterior {
     transition: none !important;
     animation: none !important;

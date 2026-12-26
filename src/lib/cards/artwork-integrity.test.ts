@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { BIRTHDAY_ARTWORK_SRCS, BIRTHDAY_SPRITE_SRCS } from "@/components/cards/birthday/BirthdayArtCard";
 import { GENERAL_ARTWORK_SRCS, GENERAL_SPRITE_SRCS } from "@/components/cards/general/GeneralArtCard";
 import { SKY_ARTWORK_SRC } from "@/components/cards/sky/SkyCard";
-import { SUNSHINE_ARTWORK_SRC } from "@/components/cards/sunshine/SunshineCard";
+import { SUNSHINE_ARTWORK_SRC, SUNSHINE_SPRITE_SRCS } from "@/components/cards/sunshine/SunshineCard";
 import { WISH_ARTWORK_SRC } from "@/components/cards/wish/WishCard";
 import { cardTemplates } from "./catalog";
 
@@ -15,7 +15,7 @@ const approvedCardArtwork = [
     collection: "general",
     slug: "little-sunshine",
     url: SUNSHINE_ARTWORK_SRC,
-    sha256: "d1bd58bcae0322d1244dc4b837aacb664fab9e6d8281acaa77ca17763b96ca6b",
+    sha256: "eadf19da6e650bfbbbc5af5d8a732ffaf9c48d391473c9f86de74a1cf7aeb538",
   },
   {
     collection: "general",
@@ -81,13 +81,13 @@ const approvedCardArtwork = [
     collection: "birthday",
     slug: "velvet-encore",
     url: BIRTHDAY_ARTWORK_SRCS["velvet-encore"],
-    sha256: "0eb66280736e89e7c7e41bc0ab2729d9de8d6d934d8e70327980736c53527bfa",
+    sha256: "ef7431a93c8d21a121a7e50d4c210ad488e6279a3c45f3fbd5c9f834769e87f8",
   },
   {
     collection: "birthday",
     slug: "birthday-bloom",
     url: BIRTHDAY_ARTWORK_SRCS["birthday-bloom"],
-    sha256: "dc142ab03907ec8f219caf2c3f8a7ea1d2a06e29f24fa750168a1ac3404aa5d8",
+    sha256: "c8b5932a970c16f3f23ac6902a90b70a5351c8af94a4a35b081677b494340eb8",
   },
   {
     collection: "birthday",
@@ -99,7 +99,7 @@ const approvedCardArtwork = [
     collection: "birthday",
     slug: "another-orbit",
     url: BIRTHDAY_ARTWORK_SRCS["another-orbit"],
-    sha256: "c2eaaac4f5ed400da9dbf6529ea8d17dd9fad25838ee3db51ea8e72dd4582a7b",
+    sha256: "bd44ceacc52065cd0355f4fb901466e935a441cddfcbca9ecd99a490a5baae90",
   },
   {
     collection: "birthday",
@@ -153,6 +153,46 @@ const approvedCardArtwork = [
 
 /** Pinned SHA-256 hashes for hand-painted transparent foreground sprites. */
 const approvedForegroundSprites = [
+  {
+    name: "little-sunshine-open",
+    url: SUNSHINE_SPRITE_SRCS.open,
+    sha256: "df44b0cb0f9e5cdbf8901457d949bea2f05f557d07fa51948a61d6ec53f01a23",
+  },
+  {
+    name: "little-sunshine-flap",
+    url: SUNSHINE_SPRITE_SRCS.flap,
+    sha256: "2f3ac9f2ea8b6df951c2e49037ba1aa926d58cdb0941b6ec6f9e184cd663d0df",
+  },
+  {
+    name: "another-orbit-rocket",
+    url: BIRTHDAY_SPRITE_SRCS.anotherOrbitRocket,
+    sha256: "6733b0c9a0910c8f98b05183cfa88ed92b4fd579a284d74aa54c5ab5580e3a32",
+  },
+  {
+    name: "birthday-bloom-open",
+    url: BIRTHDAY_SPRITE_SRCS.birthdayBloomOpen,
+    sha256: "25b4376c261e3aa5c7d9ac0f51742f69a32977a99fb79ba5eb00b43e1bd86ccf",
+  },
+  {
+    name: "velvet-encore-stage",
+    url: BIRTHDAY_SPRITE_SRCS.velvetEncoreStage,
+    sha256: "db9948364b68dcfab3acc26ac0bc96640c49bea510e3e6cc0ce15ae3159a7e0f",
+  },
+  {
+    name: "velvet-encore-arch",
+    url: BIRTHDAY_SPRITE_SRCS.velvetEncoreArch,
+    sha256: "8549c9cf63a8f6ad1f3d7ac8b506e73ee669ad58d7c047fe2b9721f82d36cad7",
+  },
+  {
+    name: "velvet-encore-curtain-left",
+    url: BIRTHDAY_SPRITE_SRCS.velvetEncoreCurtainLeft,
+    sha256: "f0bac3e8ba7ee271abeb62ed5f948f1f2ccb1ec5f0a6c94a9a0a2c9ee34a2530",
+  },
+  {
+    name: "velvet-encore-curtain-right",
+    url: BIRTHDAY_SPRITE_SRCS.velvetEncoreCurtainRight,
+    sha256: "98a905437ecfa3935aabd60b8a411b058d673a42d32bc386bdbcfb962ae35569",
+  },
   {
     name: "paper-lantern-prop",
     url: GENERAL_SPRITE_SRCS.paperLanternProp,

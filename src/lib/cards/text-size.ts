@@ -3,12 +3,12 @@ import type { CardTextSize } from "@/types/card";
 
 export const CARD_TEXT_SIZES = ["small", "medium", "large"] as const;
 export const DEFAULT_EDITOR_TEXT_SIZE: CardTextSize = "medium";
-export const LEGACY_TEXT_SIZE: CardTextSize = "large";
+export const LEGACY_TEXT_SIZE: CardTextSize = "medium";
 
 export const CARD_TEXT_SCALES: Readonly<Record<CardTextSize, number>> = {
-  small: 0.6,
-  medium: 0.8,
-  large: 1,
+  small: 0.8,
+  medium: 1,
+  large: 1.2,
 };
 
 export function isCardTextSize(value: unknown): value is CardTextSize {
