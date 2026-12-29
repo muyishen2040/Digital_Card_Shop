@@ -39,6 +39,6 @@ describe("GeneralArtCard", () => {
     const html = renderToStaticMarkup(
       <GeneralArtCard design={slug} content={{ ...sample, textSize: "medium" }} />,
     );
-    expect(html).toContain('style="--card-text-scale:0.8"');
+    expect(html).toContain('style="--card-text-scale:1"');
   });
 });

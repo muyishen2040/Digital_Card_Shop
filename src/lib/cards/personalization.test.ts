@@ -28,7 +28,7 @@ describe("Sunshine preview personalization", () => {
       recipientName: "friend",
       senderName: "someone thinking of you",
       message: "A little note to brighten your day.",
-      textSize: "large",
+      textSize: "medium",
     });
   });
 

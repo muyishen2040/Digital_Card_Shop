@@ -5,10 +5,10 @@ import { birthdayArtSlugs } from "@/lib/cards/birthday/designs";
 import { BIRTHDAY_ARTWORK_SRCS, BIRTHDAY_SPRITE_SRCS, BirthdayArtCard } from "./BirthdayArtCard";
 
 const expectedSceneAsset: Readonly<Record<(typeof birthdayArtSlugs)[number], string>> = {
-  "velvet-encore": BIRTHDAY_ARTWORK_SRCS["velvet-encore"],
-  "birthday-bloom": BIRTHDAY_ARTWORK_SRCS["birthday-bloom"],
+  "velvet-encore": BIRTHDAY_SPRITE_SRCS.velvetEncoreArch,
+  "birthday-bloom": BIRTHDAY_SPRITE_SRCS.birthdayBloomOpen,
   "golden-parcel": BIRTHDAY_ARTWORK_SRCS["golden-parcel"],
-  "another-orbit": BIRTHDAY_ARTWORK_SRCS["another-orbit"],
+  "another-orbit": BIRTHDAY_SPRITE_SRCS.anotherOrbitRocket,
   "birthday-record": BIRTHDAY_ARTWORK_SRCS["birthday-record"],
   "patisserie-box": BIRTHDAY_SPRITE_SRCS.patisserieBoxLid,
   "birthday-sparkler": BIRTHDAY_ARTWORK_SRCS["birthday-sparkler"],
@@ -61,9 +61,9 @@ describe("Atelier Gouache birthday recipient cards", () => {
   });
 
   it.each([
-    ["small", "0.6"],
-    ["medium", "0.8"],
-    ["large", "1"],
+    ["small", "0.8"],
+    ["medium", "1"],
+    ["large", "1.2"],
   ] as const)("applies %s text size scale to the reading region", (textSize, scale) => {
     for (const design of birthdayArtSlugs) {
       const html = renderToStaticMarkup(

@@ -37,55 +37,12 @@
 .tile:focus-visible { outline: 3px solid #906d5a; outline-offset: 7px; }
 
 .sunshine {
-  background:
-    radial-gradient(ellipse 75% 65% at 80% 15%, rgba(255, 224, 168, 0.36), transparent 70%),
-    linear-gradient(155deg, #f5ece0 0%, #fbf6ee 52%, #efe3d2 100%);
+  background: #e8c99d;
 }
 .sunshineThumbArt {
   object-fit: cover;
-  object-position: right bottom;
-  opacity: 0.56;
-  mix-blend-mode: multiply;
+  object-position: center;
 }
-.paperEnvelope {
-  position: relative;
-  z-index: 2;
-  width: 68%;
-  aspect-ratio: 1.44;
-  border-radius: 2px;
-  background: linear-gradient(160deg, #ead7c2 0%, #dfc5aa 100%);
-  box-shadow: 0 16px 26px rgba(78, 53, 33, .22), inset 0 0 0 1px rgba(255, 250, 242, .55);
-  transform: rotate(-3deg);
-  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
-  overflow: hidden;
-}
-.paperEnvelope::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(175deg, #f6eadb 0%, #e7d1ba 88%);
-  clip-path: polygon(0 0, 100% 0, 50% 58%);
-  filter: drop-shadow(0 3px 4px rgba(84, 54, 32, .16));
-}
-.paperEnvelope::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(155deg, #f2e4d3 0%, #e4ccb2 55%, #d9bc9f 100%);
-  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
-}
-.paperSeal {
-  position: absolute;
-  z-index: 3;
-  top: 55%;
-  left: 50%;
-  width: 38px;
-  height: 38px;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 4px 8px rgba(72, 34, 22, 0.36));
-}
-.tile:hover .paperEnvelope { transform: translateY(-6px) rotate(-1.5deg); }
 
 .night-sky { background: #0c1730; }
 .nightScene {

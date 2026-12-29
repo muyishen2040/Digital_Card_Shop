@@ -1,10 +1,11 @@
-/* Scoped mount wrapper for the 18-card React engine inside Shopify pages. */
+/* Scoped mount wrapper for the interactive React card engine inside Shopify pages. */
 .lm-card-widget {
   position: relative;
   width: 100%;
   min-height: 100svh;
   height: 100%;
   isolation: isolate;
+  --font-fraunces: 'Fraunces', Georgia, serif;
   --font-sunshine-display: 'Cormorant Garamond', Georgia, serif;
   --font-sunshine-reading: 'Lora', Georgia, serif;
   --font-sky-display: 'Italiana', Georgia, serif;
