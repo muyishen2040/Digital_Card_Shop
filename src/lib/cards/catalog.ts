@@ -1,5 +1,6 @@
 import type { CardCollectionId, CardOccasion, CardTemplate } from "@/types/card";
 import { birthdayArtTemplates } from "./birthday/designs";
+import { animalArtTemplates } from "./cute-animals/designs";
 import { generalArtTemplates } from "./general/designs";
 import { cityPostcardTemplates } from "./postcards/destinations";
 
@@ -30,6 +31,7 @@ export const cardTemplates: readonly CardTemplate[] = [
     theme: "birthday",
   },
   ...birthdayArtTemplates,
+  ...animalArtTemplates,
   ...cityPostcardTemplates,
 ];
 
@@ -48,6 +50,7 @@ export interface CardCollection {
 export const cardCollections: readonly CardCollection[] = [
   { id: "city-postcards", title: "City Postcards", description: "Send a little piece of somewhere." },
   { id: "birthday", title: "Birthday Cards", description: "Make their day a little brighter." },
+  { id: "cute-animals", title: "Cute Animals", description: "Playful little friends with a surprise inside." },
   { id: "general", title: "General Cards", description: "No special occasion needed." },
 ];
 

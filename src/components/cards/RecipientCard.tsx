@@ -4,9 +4,11 @@ import { SunshineCard } from "./sunshine/SunshineCard";
 import { SkyCard } from "./sky/SkyCard";
 import { WishCard } from "./wish/WishCard";
 import { BirthdayArtCard } from "./birthday/BirthdayArtCard";
+import { AnimalArtCard } from "./cute-animals/AnimalArtCard";
 import { GeneralArtCard } from "./general/GeneralArtCard";
 import { CityPostcard } from "./postcard/CityPostcard";
 import { isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
+import { isAnimalArtSlug } from "@/lib/cards/cute-animals/designs";
 import { isGeneralArtSlug } from "@/lib/cards/general/designs";
 import { getCardTemplate } from "@/lib/cards/catalog";
 
@@ -21,6 +23,9 @@ export function renderRecipientCard(
   }
   if (isBirthdayArtSlug(templateSlug)) {
     return <BirthdayArtCard design={templateSlug} content={content} />;
+  }
+  if (isAnimalArtSlug(templateSlug)) {
+    return <AnimalArtCard design={templateSlug} content={content} />;
   }
   if (isGeneralArtSlug(templateSlug)) {
     return <GeneralArtCard design={templateSlug} content={content} />;

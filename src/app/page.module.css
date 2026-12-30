@@ -88,6 +88,7 @@
 .tile:hover .nightBook { transform: rotate(-1deg) translateY(-5px); }
 
 .birthday { background: #fbf6ee; }
+.cute-animals { background: #ede3d5; }
 .cakeThumbScene {
   position: relative;
   width: 100%;

@@ -1,7 +1,8 @@
 {% assign general_col = collections['general'] %}
 {% assign birthday_col = collections['birthday'] %}
+{% assign animals_col = collections['cute-animals'] %}
 {% assign postcards_col = collections['city-postcards'] %}
-{% assign total_count = general_col.products_count | plus: birthday_col.products_count | plus: postcards_col.products_count %}
+{% assign total_count = general_col.products_count | plus: birthday_col.products_count | plus: animals_col.products_count | plus: postcards_col.products_count %}
 
 {% render 'lm-card-asset-map' %}
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500&family=Italiana&family=Lora:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
@@ -25,6 +26,11 @@
         {% if birthday_col and birthday_col.products_count > 0 %}
           <button type="button" class="lm-tab" data-lm-filter="birthday">
             Birthday Cards <span>{{ birthday_col.products_count }}</span>
+          </button>
+        {% endif %}
+        {% if animals_col and animals_col.products_count > 0 %}
+          <button type="button" class="lm-tab" data-lm-filter="cute-animals">
+            Cute Animals <span>{{ animals_col.products_count }}</span>
           </button>
         {% endif %}
         {% if postcards_col and postcards_col.products_count > 0 %}
@@ -87,6 +93,50 @@
         </div>
         <div class="lm-grid">
           {% for product in birthday_col.products %}
+            {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
+            <div class="lm-card-wrap">
+              <div class="lm-card__art-wrap">
+                <a href="{{ product.url }}" class="lm-card">
+                  <div class="lm-card__art">
+                    {% if product.featured_image %}
+                      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                    {% endif %}
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  class="lm-quick-btn"
+                  data-lm-quick-preview
+                  data-lm-slug="{{ card_slug | escape }}"
+                  data-lm-title="{{ product.title | escape }}"
+                  data-lm-url="{{ product.url }}"
+                >
+                  Preview
+                </button>
+              </div>
+              <a href="{{ product.url }}" class="lm-card">
+                <div class="lm-card__row">
+                  <h3 class="lm-card__title">{{ product.title }}</h3>
+                  <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+                </div>
+                {% if product.description != blank %}
+                  <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
+                {% endif %}
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if animals_col and animals_col.products_count > 0 %}
+      <div class="lm-group" data-lm-group="cute-animals">
+        <div class="lm-group__head">
+          <h2>Cute Animals</h2>
+          <p>Playful little friends with a surprise inside.</p>
+        </div>
+        <div class="lm-grid">
+          {% for product in animals_col.products %}
             {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
             <div class="lm-card-wrap">
               <div class="lm-card__art-wrap">

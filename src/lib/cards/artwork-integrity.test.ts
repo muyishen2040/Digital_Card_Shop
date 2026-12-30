@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BIRTHDAY_ARTWORK_SRCS, BIRTHDAY_SPRITE_SRCS } from "@/components/cards/birthday/BirthdayArtCard";
+import { ANIMAL_ARTWORK_SRCS, ANIMAL_SPRITE_SRCS } from "@/components/cards/cute-animals/AnimalArtCard";
 import { GENERAL_ARTWORK_SRCS, GENERAL_SPRITE_SRCS } from "@/components/cards/general/GeneralArtCard";
 import { SKY_ARTWORK_SRC } from "@/components/cards/sky/SkyCard";
 import { SUNSHINE_ARTWORK_SRC, SUNSHINE_SPRITE_SRCS } from "@/components/cards/sunshine/SunshineCard";
@@ -148,6 +149,60 @@ const approvedCardArtwork = [
     slug: "starlight-globe",
     url: BIRTHDAY_ARTWORK_SRCS["starlight-globe"],
     sha256: "91d8d87116b448cbc19d4dc634e7b7e4b18fb33a6f5231eadf6a6cd40d5141bf",
+  },
+  {
+    collection: "cute-animals",
+    slug: "peek-a-boo-cat",
+    url: ANIMAL_ARTWORK_SRCS["peek-a-boo-cat"],
+    sha256: "357b1efe2520e14006aea5c755c9b30279e57d0326fb9f17b422b05b75001542",
+  },
+  {
+    collection: "cute-animals",
+    slug: "otters-pearl",
+    url: ANIMAL_ARTWORK_SRCS["otters-pearl"],
+    sha256: "7ce4c6ada92c61ac98a1d79d4d6c85d33119d9034e80cc3683eff498ef14777a",
+  },
+  {
+    collection: "cute-animals",
+    slug: "teacup-red-panda",
+    url: ANIMAL_ARTWORK_SRCS["teacup-red-panda"],
+    sha256: "48890853979a8b8b0662ea4460814a04879743ac3f7c204a11dac6dede1b10c3",
+  },
+  {
+    collection: "cute-animals",
+    slug: "shiba-mailman",
+    url: ANIMAL_ARTWORK_SRCS["shiba-mailman"],
+    sha256: "1df85ad63b96bb605d44da4a7ff43db94f444708a0308aa009f7f19f51bf7494",
+  },
+  {
+    collection: "cute-animals",
+    slug: "lily-pad-frog",
+    url: ANIMAL_ARTWORK_SRCS["lily-pad-frog"],
+    sha256: "df5418988c3340c7dc660f8cb85d8607530260f05156f74e9ea7de6991c7f204",
+  },
+  {
+    collection: "cute-animals",
+    slug: "capybara-onsen",
+    url: ANIMAL_ARTWORK_SRCS["capybara-onsen"],
+    sha256: "e27e500426e7dec360ff096a99e36787153902aa3a29cfc993e60e5fdbc793f5",
+  },
+  {
+    collection: "cute-animals",
+    slug: "baker-bunny",
+    url: ANIMAL_ARTWORK_SRCS["baker-bunny"],
+    sha256: "273a260e6c8f8918d601a7926ccfafe505b3cddcf2a8ccd1e8cdb41594f5da1f",
+  },
+  {
+    collection: "cute-animals",
+    slug: "pigeon-post",
+    url: ANIMAL_ARTWORK_SRCS["pigeon-post"],
+    sha256: "86a1f0c3c99613934d3e29ca15fa74b7c06194bd37264b508a3d1ba0cb819994",
+  },
+  {
+    collection: "cute-animals",
+    slug: "penguin-slide",
+    url: ANIMAL_ARTWORK_SRCS["penguin-slide"],
+    sha256: "1bf88aae05e227cbf9bd67b4ea0c8eca0304f339b5a7333710519dc31915cf03",
   },
 ] as const;
 
@@ -302,6 +357,81 @@ const approvedForegroundSprites = [
     name: "wish-balloons-sky",
     url: BIRTHDAY_SPRITE_SRCS.wishBalloonsSky,
     sha256: "e6d6c0225dd6f84a0d5b230df0e601ee6bedda46daac5b16bd96fdb91c324322",
+  },
+  {
+    name: "peek-a-boo-cat-wall",
+    url: ANIMAL_SPRITE_SRCS.peekABooCatWall,
+    sha256: "f30e02498ba2abfb7489b34dcda4f0ab9e0900a2f6dbbf26133c9dfd85b3ea90",
+  },
+  {
+    name: "peek-a-boo-cat-lid",
+    url: ANIMAL_SPRITE_SRCS.peekABooCatLid,
+    sha256: "276e0c4b2c1ce719572056c7aa1c6b56b5ef39346be7be87180c1889fed58a5f",
+  },
+  {
+    name: "otters-pearl-water",
+    url: ANIMAL_SPRITE_SRCS.ottersPearlWater,
+    sha256: "e62ac4ac3ce0b92ed9ce68aff0ac0b8b6439d9380f708f2a26cc32f305f6d168",
+  },
+  {
+    name: "otters-pearl-otter",
+    url: ANIMAL_SPRITE_SRCS.ottersPearlOtter,
+    sha256: "25f321c25f86ecb955c477adbf772cefde74bb59f954bafa5c56f349995d68b3",
+  },
+  {
+    name: "teacup-red-panda-bg",
+    url: ANIMAL_SPRITE_SRCS.teacupRedPandaBg,
+    sha256: "d9386eeefaf3bae86ab7f1ba2a64b9b0ee7179ee5ad02bb2d16dc5e0a75ffb88",
+  },
+  {
+    name: "teacup-red-panda-tail",
+    url: ANIMAL_SPRITE_SRCS.teacupRedPandaTail,
+    sha256: "7b49953eb8b897501bd2dcfe9f1def8f077666f6789847e92b3f491fe1096af8",
+  },
+  {
+    name: "teacup-red-panda-head",
+    url: ANIMAL_SPRITE_SRCS.teacupRedPandaHead,
+    sha256: "0ed83cece6452f54d293e148a19b25e1c5c0e1c6f62bf79ddc9fd81af0318a59",
+  },
+  {
+    name: "teacup-red-panda-cup",
+    url: ANIMAL_SPRITE_SRCS.teacupRedPandaCup,
+    sha256: "c5685ce5b5764a3cf2fe91e90db8f02470c32552b6bd6853265eacef0b1c8e59",
+  },
+  {
+    name: "teacup-red-panda-tag",
+    url: ANIMAL_SPRITE_SRCS.teacupRedPandaTag,
+    sha256: "c8e8abed4f6926ded22f84b1575f73e951d381f6d0a7e63009a47ec89ae10448",
+  },
+  {
+    name: "shiba-mailman-body",
+    url: ANIMAL_SPRITE_SRCS.shibaMailmanBody,
+    sha256: "587d09b63c1633c49e50880fa5ec59956a21425bb871350c0be7bcb79a9433de",
+  },
+  {
+    name: "shiba-mailman-tail",
+    url: ANIMAL_SPRITE_SRCS.shibaMailmanTail,
+    sha256: "bc5eb8e741c89655fa8b4e585ff86e1857899c04fba5080e8fc8334a4f680424",
+  },
+  {
+    name: "capybara-onsen-yuzu",
+    url: ANIMAL_SPRITE_SRCS.capybaraOnsenYuzu,
+    sha256: "82ac65f833e44f9c0865e88629ea2dfd6bb721e60cfbd37b1f9e4ccc1fefb483",
+  },
+  {
+    name: "baker-bunny-hearth",
+    url: ANIMAL_SPRITE_SRCS.bakerBunnyHearth,
+    sha256: "14f2da8f240cc0b068c0843b4675be448113ab76b154a046c605186f73091d74",
+  },
+  {
+    name: "baker-bunny-door-left",
+    url: ANIMAL_SPRITE_SRCS.bakerBunnyDoorLeft,
+    sha256: "793756c4aa2d0492dcba42e940c40ddbaf272354c25ed83b5f63db93d9c148a2",
+  },
+  {
+    name: "baker-bunny-door-right",
+    url: ANIMAL_SPRITE_SRCS.bakerBunnyDoorRight,
+    sha256: "2a8d46e14f36441c767f357f26d6a2561a52213f03189ef679c804076a9cb5fd",
   },
 ] as const;
 

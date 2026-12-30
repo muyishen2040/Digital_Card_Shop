@@ -19,6 +19,7 @@ const RECOMMENDED_LENGTH: Readonly<Record<CardTheme, number>> = {
   "night-sky": 140,
   general: 180,
   birthday: 100,
+  "cute-animals": 140,
   "city-postcard": 180,
 };
 
