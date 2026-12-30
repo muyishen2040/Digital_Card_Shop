@@ -79,7 +79,7 @@
   z-index: 20;
   text-align: center;
   pointer-events: none;
-  font-family: var(--font-fraunces), var(--font-wish-display), var(--font-sunshine-display), Georgia, serif;
+  font-family: var(--font-fraunces, var(--font-wish-display, var(--font-sunshine-display, Georgia))), Georgia, serif;
   font-style: italic;
   font-weight: 400;
   font-variation-settings: "SOFT" 100;
@@ -157,7 +157,7 @@
 .noteHeading {
   margin: 0 0 8px;
   padding-right: 32px;
-  font-family: var(--font-fraunces), var(--font-wish-display), var(--font-sunshine-display), Georgia, serif;
+  font-family: var(--font-fraunces, var(--font-wish-display, var(--font-sunshine-display, Georgia))), Georgia, serif;
   font-style: italic;
   font-weight: 400;
   font-variation-settings: "SOFT" 100;
@@ -175,7 +175,7 @@
 }
 .signature {
   margin: 12px 0 0;
-  font-family: var(--font-fraunces), var(--font-wish-display), var(--font-sunshine-display), Georgia, serif;
+  font-family: var(--font-fraunces, var(--font-wish-display, var(--font-sunshine-display, Georgia))), Georgia, serif;
   font-style: italic;
   font-weight: 400;
   font-variation-settings: "SOFT" 100;
