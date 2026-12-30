@@ -433,6 +433,26 @@ const approvedForegroundSprites = [
     url: ANIMAL_SPRITE_SRCS.bakerBunnyDoorRight,
     sha256: "2a8d46e14f36441c767f357f26d6a2561a52213f03189ef679c804076a9cb5fd",
   },
+  {
+    name: "pigeon-post-bg",
+    url: ANIMAL_SPRITE_SRCS.pigeonPostBg,
+    sha256: "8345add1c2cbc80c1ab30d8acc8981c5156936a2ebc695fc17d9499c2cbd94a4",
+  },
+  {
+    name: "pigeon-post-flying",
+    url: ANIMAL_SPRITE_SRCS.pigeonPostFlying,
+    sha256: "12f8c5fbfe964113645148797aff6d173a834059e73341568853716e0631b60d",
+  },
+  {
+    name: "penguin-slide-bg",
+    url: ANIMAL_SPRITE_SRCS.penguinSlideBg,
+    sha256: "f09eb4e93ce016962eed02bf5e16e8f8747b19b1297b5d367b3f69e660e55c08",
+  },
+  {
+    name: "penguin-slide-sliding",
+    url: ANIMAL_SPRITE_SRCS.penguinSlideSliding,
+    sha256: "a35d36fbbeb4615b4f1c7cc8a54ecd64e9d54ee7ec47e1897f427291dddfa241",
+  },
 ] as const;
 
 function verifyWebp(url: string, sha256: string) {

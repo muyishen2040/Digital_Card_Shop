@@ -71,6 +71,37 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.coverHeader {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  z-index: 20;
+  text-align: center;
+  pointer-events: none;
+  font-family: var(--font-fraunces), var(--font-wish-display), var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "SOFT" 100;
+  font-size: clamp(23px, 5.2vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  transition: opacity 0.38s ease, transform 0.48s cubic-bezier(.22, 1, .36, 1);
+}
+.open .coverHeader {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.hdrCat { top: 7.2%; color: #6b3928; text-shadow: 0 1px 14px rgba(255, 250, 240, 0.88); }
+.hdrOtter { top: 6%; color: #1c4c50; text-shadow: 0 1px 16px rgba(242, 253, 252, 0.95), 0 0 24px rgba(232, 250, 248, 0.85); }
+.hdrPanda { top: 6%; color: #345275; text-shadow: 0 1px 16px rgba(255, 249, 238, 0.95), 0 0 22px rgba(255, 248, 234, 0.82); }
+.hdrShiba { top: 6%; color: #5e381e; text-shadow: 0 1px 16px rgba(255, 252, 245, 0.96), 0 0 22px rgba(244, 249, 252, 0.86); }
+.hdrFrog { top: 5.5%; color: #274f3d; text-shadow: 0 1px 16px rgba(246, 252, 248, 0.95), 0 0 22px rgba(234, 246, 239, 0.85); }
+.hdrCapy { top: 5.8%; color: #fff8ea; text-shadow: 0 2px 14px rgba(48, 28, 12, 0.72), 0 1px 4px rgba(48, 28, 12, 0.55); }
+.hdrBunny { top: 5.8%; color: #fff8ec; text-shadow: 0 2px 14px rgba(72, 38, 18, 0.68), 0 1px 4px rgba(72, 38, 18, 0.5); }
+.hdrPigeon { top: 7%; color: #563a44; text-shadow: 0 1px 16px rgba(255, 250, 242, 0.95), 0 0 24px rgba(252, 245, 238, 0.86); }
+.hdrPenguin { top: 7%; color: #7d2c2b; text-shadow: 0 1px 16px rgba(255, 250, 248, 0.96), 0 0 24px rgba(248, 242, 248, 0.88); }
+
 .coverPill {
   position: absolute;
   left: 50%;
@@ -753,23 +784,17 @@
 .bunnyNote .signature { color: #627d58; }
 
 /* ================================================================
-   8. PIGEON POST
+   8. PIGEON POST (Takeoff Flight + Rooftop Flyby + Balcony Airmail)
    ================================================================ */
 .pigeonRoot { background: radial-gradient(circle at 50% 42%, #ece5df, #cdc3bc); }
 .pigeonStage { background: #e8e0d8; }
-.pigeonScene {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 50%;
-  transition: transform 0.74s cubic-bezier(.22, 1.16, .36, 1);
+.pigeonPerched {
+  z-index: 5;
+  transition: opacity 0.2s ease, transform 0.22s ease;
 }
-.open .pigeonScene { transform: scale(1.16) translateY(6.5%); }
-.pigeonCoo .pigeonScene { animation: pigeonCoo 0.46s cubic-bezier(.22, 1.3, .36, 1); }
-@keyframes pigeonCoo {
-  0% { transform: scale(1.16) translateY(6.5%); }
-  32% { transform: scale(1.19, 1.13) translateY(5.2%) rotate(-1.4deg); }
-  68% { transform: scale(1.14, 1.18) translateY(7.2%) rotate(1.1deg); }
-  100% { transform: scale(1.16) translateY(6.5%); }
+.open .pigeonPerched {
+  opacity: 0;
+  transform: translateY(-10px) scale(1.02);
 }
 .pigeonSealGlint {
   position: absolute;
@@ -780,16 +805,33 @@
   z-index: 10;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 246, 214, 0.95) 0%, rgba(220, 96, 86, 0.42) 48%, transparent 74%);
+  background: radial-gradient(circle, rgba(255, 246, 214, 0.95) 0%, rgba(220, 96, 86, 0.44) 48%, transparent 74%);
   mix-blend-mode: screen;
-  animation: sealGlint 2.5s ease-in-out infinite;
-  transition: opacity 0.35s ease;
+  animation: sealGlint 2.3s ease-in-out infinite;
+  transition: opacity 0.25s ease;
 }
 @keyframes sealGlint {
-  0%, 100% { opacity: 0.3; transform: scale(0.82); }
-  50% { opacity: 0.95; transform: scale(1.26); }
+  0%, 100% { opacity: 0.28; transform: scale(0.82); }
+  50% { opacity: 0.98; transform: scale(1.28); }
 }
 .open .pigeonSealGlint { opacity: 0; }
+.pigeonFlyer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46%;
+  aspect-ratio: 714 / 780;
+  z-index: 14;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 12px 18px rgba(56, 44, 52, 0.24));
+  will-change: transform, opacity;
+}
+.pigeonFlyerImg {
+  object-fit: contain;
+  pointer-events: none;
+}
 .pigeonPill {
   background: rgba(253, 248, 242, 0.92);
   color: #544048;
@@ -799,47 +841,57 @@
 .pigeonNote {
   left: 8%;
   right: 8%;
-  top: 4.5%;
+  bottom: 5%;
   max-height: 44%;
   padding: 15px 18px 14px;
   border-radius: 7px;
   background: linear-gradient(175deg, rgba(255, 250, 241, 0.96), rgba(246, 237, 220, 0.94));
   border: 1.5px solid rgba(176, 82, 74, 0.48);
   box-shadow:
-    0 18px 40px rgba(58, 42, 34, 0.2),
+    0 18px 40px rgba(58, 42, 34, 0.22),
     inset 0 0 0 5px rgba(255, 250, 241, 0.72),
     inset 0 0 0 6px rgba(132, 118, 152, 0.32);
   color: #3f312c;
   transform-origin: 50% 0%;
-  transform: scaleY(0.12) translateY(-16px);
-  transition: transform 0.78s cubic-bezier(.18, 1.15, .36, 1) 0.14s, opacity 0.42s ease 0.14s, visibility 0s linear 0.6s;
+  transform: translateY(-48px) scaleY(0.14);
+  transition: transform 0.78s cubic-bezier(.18, 1.15, .36, 1) 0.22s, opacity 0.42s ease 0.22s, visibility 0s linear 0.6s;
 }
 .open .pigeonNote {
-  transform: scaleY(1) translateY(0);
-  transition: transform 0.78s cubic-bezier(.18, 1.15, .36, 1) 0.14s, opacity 0.42s ease 0.14s, visibility 0s;
+  transform: translateY(0) scaleY(1);
+  transition: transform 0.78s cubic-bezier(.18, 1.15, .36, 1) 0.22s, opacity 0.42s ease 0.22s, visibility 0s;
 }
 .pigeonNote .noteHeading { color: #8c3d38; }
 .pigeonNote .signature { color: #6e5a84; }
 
 /* ================================================================
-   9. PENGUIN SLIDE
+   9. PENGUIN SLIDE (Real Belly-Slide Across Snowy Hilltop!)
    ================================================================ */
 .penguinRoot { background: radial-gradient(circle at 50% 42%, #dfd8e6, #b9b5cc); }
-.penguinStage { background: #d5cedc; }
-.penguinScene {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 50%;
-  transition: transform 0.74s cubic-bezier(.22, 1.16, .36, 1);
+.penguinStage { background: #d5cedc; touch-action: none; }
+.penguinStanding {
+  z-index: 5;
+  transition: opacity 0.16s ease, transform 0.18s ease;
 }
-.open .penguinScene { transform: scale(1.18) translateY(7.5%); }
-.penguinWaddle .penguinScene { animation: penguinWaddle 0.62s cubic-bezier(.22, 1.2, .36, 1); }
-@keyframes penguinWaddle {
-  0% { transform: scale(1.18) translateY(7.5%) rotate(0deg); }
-  22% { transform: scale(1.2, 1.15) translateY(6%) rotate(-3.5deg); }
-  52% { transform: scale(1.16, 1.21) translateY(5.2%) rotate(3.5deg); }
-  78% { transform: scale(1.18) translateY(7%) rotate(-1.6deg); }
-  100% { transform: scale(1.18) translateY(7.5%) rotate(0deg); }
+.open .penguinStanding {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96, 1.05);
+}
+.penguinSlider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56%;
+  aspect-ratio: 780 / 545;
+  z-index: 14;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 58%;
+  filter: drop-shadow(0 12px 16px rgba(64, 72, 108, 0.24));
+  will-change: transform, opacity;
+}
+.penguinSliderImg {
+  object-fit: contain;
+  pointer-events: none;
 }
 .penguinPill {
   background: rgba(254, 248, 246, 0.92);
@@ -864,11 +916,11 @@
     inset 0 0 0 6px rgba(154, 166, 204, 0.35);
   color: #383344;
   transform: translateY(-22px) scale(0.86);
-  transition: transform 0.8s cubic-bezier(.18, 1.18, .36, 1) 0.14s, opacity 0.45s ease 0.14s, visibility 0s linear 0.6s;
+  transition: transform 0.8s cubic-bezier(.18, 1.18, .36, 1) 0.28s, opacity 0.45s ease 0.28s, visibility 0s linear 0.6s;
 }
 .open .penguinNote {
   transform: translateY(0) scale(1);
-  transition: transform 0.8s cubic-bezier(.18, 1.18, .36, 1) 0.14s, opacity 0.45s ease 0.14s, visibility 0s;
+  transition: transform 0.8s cubic-bezier(.18, 1.18, .36, 1) 0.28s, opacity 0.45s ease 0.28s, visibility 0s;
 }
 .penguinNote .noteHeading { color: #9c342e; }
 .penguinNote .signature { color: #56638c; }
@@ -898,9 +950,10 @@
   .frogRainbow,
   .bunnyDoorLeft,
   .bunnyDoorRight,
-  .pigeonScene,
-  .penguinScene,
+  .pigeonPerched,
+  .penguinStanding,
   .noteCard,
+  .coverHeader,
   .coverPill {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;

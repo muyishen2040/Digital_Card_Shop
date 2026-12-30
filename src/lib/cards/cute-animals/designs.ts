@@ -20,6 +20,7 @@ export function isAnimalArtSlug(slug: string): slug is AnimalArtSlug {
 
 const details: Readonly<Record<AnimalArtSlug, {
   title: string;
+  coverTitle: string;
   description: string;
   occasions: readonly CardOccasion[];
   headline: (recipientName: string) => string;
@@ -27,6 +28,7 @@ const details: Readonly<Record<AnimalArtSlug, {
 }>> = {
   "peek-a-boo-cat": {
     title: "Peek-a-Boo Cat Box",
+    coverTitle: "Just popping in",
     description: "Pop open a striped Parisian hatbox as a ginger kitten springs up to share your note.",
     occasions: ["friendship", "everyday"],
     headline: (name) => `Peek-a-Boo, ${name}!`,
@@ -34,6 +36,7 @@ const details: Readonly<Record<AnimalArtSlug, {
   },
   "otters-pearl": {
     title: "Otter's Pearl",
+    coverTitle: "Otterly grateful",
     description: "Tap a floating sea otter's shimmering pink scallop shell to release pearly bubbles and a note.",
     occasions: ["friendship", "encouragement"],
     headline: (name) => `Floating By, ${name}`,
@@ -41,6 +44,7 @@ const details: Readonly<Record<AnimalArtSlug, {
   },
   "teacup-red-panda": {
     title: "Teacup Red Panda",
+    coverTitle: "Warm wishes",
     description: "Pull the swinging tea tag to perk up a cozy red panda and steep a warm note.",
     occasions: ["encouragement", "everyday"],
     headline: (name) => `Warm Wishes, ${name}`,
@@ -48,6 +52,7 @@ const details: Readonly<Record<AnimalArtSlug, {
   },
   "shiba-mailman": {
     title: "Shiba Mailman",
+    coverTitle: "Thank you!",
     description: "Pet a smiling Shiba puppy across a clover meadow to speed up its tail wag and deliver your letter.",
     occasions: ["friendship", "celebration"],
     headline: (name) => `Special Delivery, ${name}!`,
@@ -55,6 +60,7 @@ const details: Readonly<Record<AnimalArtSlug, {
   },
   "lily-pad-frog": {
     title: "Lily Pad Frog",
+    coverTitle: "Brighter days",
     description: "Part a gentle rain shower over a lotus-leaf umbrella to reveal a warm sunbeam, rainbow, and note.",
     occasions: ["encouragement", "everyday"],
     headline: (name) => `After the Rain, ${name}`,
@@ -62,6 +68,7 @@ const details: Readonly<Record<AnimalArtSlug, {
   },
   "capybara-onsen": {
     title: "Capybara Yuzu Onsen",
+    coverTitle: "Take it easy",
     description: "Balance golden yuzu on a zen capybara's head in a steaming cedar hot spring to reveal a note.",
     occasions: ["encouragement", "everyday"],
     headline: (name) => `Unwind & Soak, ${name}`,
@@ -69,6 +76,7 @@ const details: Readonly<Record<AnimalArtSlug, {
   },
   "baker-bunny": {
     title: "Baker Bunny",
+    coverTitle: "Baked with love",
     description: "Swing open the double cast-iron doors of a French patisserie oven to reveal a warm bakery note.",
     occasions: ["celebration", "everyday"],
     headline: (name) => `Fresh from the Oven, ${name}`,
@@ -76,19 +84,25 @@ const details: Readonly<Record<AnimalArtSlug, {
   },
   "pigeon-post": {
     title: "Pigeon Post",
-    description: "Pop the crimson wax seal on a Parisian carrier pigeon's scroll to unroll an airmail note.",
+    coverTitle: "Winged wishes",
+    description: "Launch a Parisian carrier pigeon into flight across the rooftops to drop and unroll an airmail note.",
     occasions: ["friendship", "travel"],
     headline: (name) => `By Rooftop Express, ${name}`,
     message: "Sent this tiny wax-sealed scroll across the morning rooftops to catch you with a smile. Thinking of you from afar.",
   },
   "penguin-slide": {
     title: "Penguin Slide",
-    description: "Kick up a sparkling snow flurry with a rosy-cheeked baby emperor penguin to open a winter postcard.",
+    coverTitle: "Sending hugs",
+    description: "Launch a baby emperor penguin into a belly-slide across a snowy hilltop to reveal a cozy winter postcard.",
     occasions: ["friendship", "everyday"],
     headline: (name) => `Sending Cozy Hugs, ${name}`,
-    message: "Wrapped up a scarf-warm wish and waddled all the way up this snowy hill just to brighten your winter afternoon.",
+    message: "Wrapped up a scarf-warm wish and belly-slid all the way down this snowy hill just to brighten your winter afternoon.",
   },
 };
+
+export function getAnimalCoverTitle(slug: AnimalArtSlug): string {
+  return details[slug].coverTitle;
+}
 
 export function getAnimalHeadline(slug: AnimalArtSlug, recipientName: string): string {
   return details[slug].headline(recipientName);

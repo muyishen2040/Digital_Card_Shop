@@ -9,7 +9,7 @@ Hand-painted Atelier Gouache 3:4 portrait scenes (`1086x1448` WebP) and extracte
 - `lily-pad-frog` (`lily-pad-frog.webp`)
 - `capybara-onsen` (`capybara-onsen.webp`, `capybara-onsen-yuzu.webp`)
 - `baker-bunny` (`baker-bunny.webp`, `baker-bunny-hearth.webp`, `baker-bunny-door-left.webp`, `baker-bunny-door-right.webp`)
-- `pigeon-post` (`pigeon-post.webp`)
-- `penguin-slide` (`penguin-slide.webp`)
+- `pigeon-post` (`pigeon-post.webp`, `pigeon-post-bg.webp`, `pigeon-post-flying.webp`)
+- `penguin-slide` (`penguin-slide.webp`, `penguin-slide-bg.webp`, `penguin-slide-sliding.webp`)
 
 Every asset hash is pinned in `src/lib/cards/artwork-integrity.test.ts`.

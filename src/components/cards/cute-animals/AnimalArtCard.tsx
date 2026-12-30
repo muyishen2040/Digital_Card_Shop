@@ -4,7 +4,11 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import type { CardPersonalization } from "@/types/card";
-import { getAnimalHeadline, type AnimalArtSlug } from "@/lib/cards/cute-animals/designs";
+import {
+  getAnimalCoverTitle,
+  getAnimalHeadline,
+  type AnimalArtSlug,
+} from "@/lib/cards/cute-animals/designs";
 import { toPreviewContent } from "@/lib/cards/personalization";
 import { cardTextStyle } from "@/lib/cards/text-size";
 import styles from "./AnimalArtCard.module.css";
@@ -37,6 +41,10 @@ export const ANIMAL_SPRITE_SRCS = {
   bakerBunnyHearth: "/cards/cute-animals/baker-bunny-hearth.webp",
   bakerBunnyDoorLeft: "/cards/cute-animals/baker-bunny-door-left.webp",
   bakerBunnyDoorRight: "/cards/cute-animals/baker-bunny-door-right.webp",
+  pigeonPostBg: "/cards/cute-animals/pigeon-post-bg.webp",
+  pigeonPostFlying: "/cards/cute-animals/pigeon-post-flying.webp",
+  penguinSlideBg: "/cards/cute-animals/penguin-slide-bg.webp",
+  penguinSlideSliding: "/cards/cute-animals/penguin-slide-sliding.webp",
 } as const;
 
 const LABELS: Readonly<Record<AnimalArtSlug, { card: string; open: string; close: string; status: string }>> = {
@@ -174,6 +182,18 @@ const PILL_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "penguin-slide": styles.penguinPill,
 };
 
+const HEADER_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
+  "peek-a-boo-cat": styles.hdrCat,
+  "otters-pearl": styles.hdrOtter,
+  "teacup-red-panda": styles.hdrPanda,
+  "shiba-mailman": styles.hdrShiba,
+  "lily-pad-frog": styles.hdrFrog,
+  "capybara-onsen": styles.hdrCapy,
+  "baker-bunny": styles.hdrBunny,
+  "pigeon-post": styles.hdrPigeon,
+  "penguin-slide": styles.hdrPenguin,
+};
+
 const NOTE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "peek-a-boo-cat": styles.catNote,
   "otters-pearl": styles.otterNote,
@@ -207,6 +227,8 @@ export function AnimalArtCard({
   const openBtnRef = useRef<HTMLButtonElement>(null);
   const noteRef = useRef<HTMLElement>(null);
   const yuzuRootRef = useRef<HTMLDivElement>(null);
+  const pigeonFlyerRef = useRef<HTMLDivElement>(null);
+  const penguinSliderRef = useRef<HTMLDivElement>(null);
   const hasInteracted = useRef(false);
 
   const openedRef = useRef(false);
@@ -219,6 +241,15 @@ export function AnimalArtCard({
   const playTimerRef = useRef<number | null>(null);
   const tumbleTimerRef = useRef<number | null>(null);
 
+  const pigeonModeRef = useRef<"perched" | "takeoff" | "hover" | "flyby">("perched");
+  const pigeonT0Ref = useRef(0);
+  const pigeonDirRef = useRef(1);
+
+  const slideModeRef = useRef<"standing" | "sliding" | "rest">("standing");
+  const slideT0Ref = useRef(0);
+  const slideDirRef = useRef(1);
+  const penguinSwipeXRef = useRef<number | null>(null);
+
   const stackAngleRef = useRef(0);
   const stackVelRef = useRef(0);
   const targetTiltRef = useRef(0);
@@ -230,6 +261,7 @@ export function AnimalArtCard({
   const note = toPreviewContent(content);
   const label = LABELS[design];
   const headline = getAnimalHeadline(design, note.recipientName);
+  const coverTitle = getAnimalCoverTitle(design);
 
   useEffect(() => {
     openedRef.current = opened;
@@ -370,17 +402,16 @@ export function AnimalArtCard({
           });
         }
       } else if (kind === "penguin-slide") {
+        const dir = slideDirRef.current;
         for (let i = 0; i < count; i += 1) {
-          const a = -Math.PI * (0.08 + Math.random() * 0.84);
-          const sp = 0.0035 + Math.random() * 0.008;
           burstsRef.current.push({
-            x: cx + (Math.random() - 0.5) * 0.34,
-            y: cy + (Math.random() - 0.5) * 0.12,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp - 0.0015,
-            r: 2.2 + Math.random() * 3.6,
+            x: cx - dir * 0.08 + (Math.random() - 0.5) * 0.08,
+            y: cy + 0.06 + (Math.random() - 0.5) * 0.04,
+            vx: -dir * (0.003 + Math.random() * 0.0065) + (Math.random() - 0.5) * 0.002,
+            vy: -0.004 - Math.random() * 0.0065,
+            r: 2.2 + Math.random() * 4.2,
             life: 1,
-            gold: i % 5 === 0,
+            gold: Math.random() < 0.18,
           });
         }
       }
@@ -481,6 +512,9 @@ export function AnimalArtCard({
       drawStaticPandaString();
       return () => window.removeEventListener("resize", resize);
     }
+
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
     let rafId = 0;
     function tick(now: number) {
@@ -719,6 +753,64 @@ export function AnimalArtCard({
           return true;
         });
       } else if (design === "pigeon-post") {
+        const flyer = pigeonFlyerRef.current;
+        const stageRect = stageRef.current?.getBoundingClientRect();
+        const rw = stageRect?.width || 390;
+        const rh = stageRect?.height || 520;
+
+        if (flyer) {
+          if (isOpen) {
+            let px = 0.52;
+            let py = 0.24;
+            let rot = -6;
+            let scale = 0.86;
+            let flip = 1;
+            const flap = Math.sin(now * 0.015) * 4;
+            const flapSy = 1 + Math.sin(now * 0.015) * 0.045;
+            const mode = pigeonModeRef.current;
+
+            if (mode === "takeoff") {
+              const t = Math.min(1, (now - pigeonT0Ref.current) / 1150);
+              const e = easeOutCubic(t);
+              px = 0.42 + Math.sin(t * Math.PI) * 0.22 + (0.52 - 0.42) * e;
+              py = 0.56 - 0.34 * e - Math.sin(t * Math.PI) * 0.1;
+              rot = -22 * (1 - e) - 6 + Math.sin(now * 0.018) * 5;
+              scale = 1.02 - 0.16 * e;
+              flip = 1;
+              if (Math.random() < 0.42) spawnBurst("pigeon-post", px, py + 0.06, 1);
+              if (t >= 1) pigeonModeRef.current = "hover";
+            } else if (mode === "hover") {
+              px = 0.52 + Math.sin(now * 0.0018) * 0.09;
+              py = 0.24 + Math.cos(now * 0.0026) * 0.035;
+              rot = -6 + Math.cos(now * 0.0018) * 7;
+              scale = 0.86;
+              flip = Math.cos(now * 0.0018) >= -0.15 ? 1 : -1;
+            } else if (mode === "flyby") {
+              const t = Math.min(1, (now - pigeonT0Ref.current) / 1400);
+              const e = easeInOutQuad(t);
+              if (pigeonDirRef.current > 0) {
+                px = -0.16 + 1.32 * e;
+                flip = 1;
+              } else {
+                px = 1.16 - 1.32 * e;
+                flip = -1;
+              }
+              py = 0.22 + Math.sin(t * Math.PI) * 0.16;
+              rot = -12 + Math.cos(t * Math.PI) * 14;
+              scale = 0.78 + Math.sin(t * Math.PI) * 0.18;
+              if (Math.random() < 0.48) spawnBurst("pigeon-post", px, py + 0.05, 1);
+              if (t >= 1) {
+                pigeonModeRef.current = "takeoff";
+                pigeonT0Ref.current = now - 650;
+              }
+            }
+            flyer.style.opacity = "1";
+            flyer.style.transform = `translate(${(px * rw - rw * 0.23).toFixed(1)}px, ${(py * rh - rw * 0.23 + flap).toFixed(1)}px) scaleX(${(flip * scale).toFixed(3)}) scaleY(${(scale * flapSy).toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+          } else {
+            flyer.style.opacity = "0";
+          }
+        }
+
         for (const m of pigeonMotes) {
           m.x = (m.x + m.vx) % 1.04;
           m.y = (m.y + m.vy + Math.sin(now * 0.002 + m.ph) * 0.0002) % 0.88;
@@ -763,6 +855,45 @@ export function AnimalArtCard({
           return true;
         });
       } else if (design === "penguin-slide") {
+        const slider = penguinSliderRef.current;
+        const stageRect = stageRef.current?.getBoundingClientRect();
+        const rw = stageRect?.width || 390;
+        const rh = stageRect?.height || 520;
+
+        if (slider) {
+          if (isOpen) {
+            const dir = slideDirRef.current;
+            let px = dir > 0 ? 0.55 : 0.45;
+            let py = 0.76;
+            let rot = 0;
+            let scale = 1.04;
+            const mode = slideModeRef.current;
+
+            if (mode === "sliding") {
+              const t = Math.min(1, (now - slideT0Ref.current) / 1150);
+              const e = easeOutCubic(t);
+              const startX = dir > 0 ? 0.14 : 0.86;
+              const endX = dir > 0 ? 0.55 : 0.45;
+              px = startX + (endX - startX) * e + Math.sin(t * Math.PI) * dir * 0.14;
+              py = 0.58 + 0.18 * e + Math.sin(t * Math.PI * 1.15) * 0.055;
+              rot = 16 * (1 - e) - 4 * Math.sin(t * Math.PI);
+              scale = 0.76 + 0.28 * e;
+              if (t < 0.85 && Math.random() < 0.78) {
+                spawnBurst("penguin-slide", px, py, 3);
+              }
+              if (t >= 1) slideModeRef.current = "rest";
+            } else {
+              px = (dir > 0 ? 0.55 : 0.45) + Math.sin(now * 0.0022) * 0.015;
+              py = 0.76 + Math.sin(now * 0.0036) * 0.009;
+              rot = Math.sin(now * 0.0022) * 3.5;
+            }
+            slider.style.opacity = "1";
+            slider.style.transform = `translate(${(px * rw - rw * 0.28).toFixed(1)}px, ${(py * rh - rw * 0.21).toFixed(1)}px) scaleX(${(dir * scale).toFixed(3)}) scaleY(${scale.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+          } else {
+            slider.style.opacity = "0";
+          }
+        }
+
         for (const f of snowFlakes) {
           f.y = (f.y + f.vy) % 1.04;
           f.x = (f.x + Math.sin(now * 0.0014 + f.ph) * 0.0006 + 1) % 1;
@@ -774,8 +905,9 @@ export function AnimalArtCard({
         burstsRef.current = burstsRef.current.filter((p) => {
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.00018;
-          p.life -= 0.015;
+          p.vy += 0.00024;
+          p.vx *= 0.98;
+          p.life -= 0.018;
           if (p.life <= 0) return false;
           ctx.globalAlpha = p.life;
           ctx.fillStyle = p.gold ? "#ffe494" : "#ffffff";
@@ -795,7 +927,26 @@ export function AnimalArtCard({
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, [design]);
+  }, [design, spawnBurst]);
+
+  // Position flying pigeon / belly-sliding penguin cleanly even when reduced-motion disables rAF
+  useEffect(() => {
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) return;
+    const stageRect = stageRef.current?.getBoundingClientRect();
+    const rw = stageRect?.width || 390;
+    const rh = stageRect?.height || 520;
+    if (design === "pigeon-post" && pigeonFlyerRef.current) {
+      pigeonFlyerRef.current.style.opacity = opened ? "1" : "0";
+      pigeonFlyerRef.current.style.transform = `translate(${(0.52 * rw - rw * 0.23).toFixed(1)}px, ${(0.24 * rh - rw * 0.23).toFixed(1)}px) scale(0.86) rotate(-6deg)`;
+    }
+    if (design === "penguin-slide" && penguinSliderRef.current) {
+      penguinSliderRef.current.style.opacity = opened ? "1" : "0";
+      penguinSliderRef.current.style.transform = `translate(${(0.55 * rw - rw * 0.28).toFixed(1)}px, ${(0.76 * rh - rw * 0.21).toFixed(1)}px) scale(1.04)`;
+    }
+  }, [design, opened]);
 
   const handleOpen = useCallback(() => {
     hasInteracted.current = true;
@@ -826,12 +977,15 @@ export function AnimalArtCard({
     } else if (design === "baker-bunny") {
       spawnBurst("baker-bunny", 0.63, 0.48, 32);
     } else if (design === "pigeon-post") {
+      pigeonModeRef.current = "takeoff";
+      pigeonT0Ref.current = performance.now();
+      pigeonDirRef.current = 1;
       spawnBurst("pigeon-post", 0.42, 0.71, 26);
     } else if (design === "penguin-slide") {
-      window.setTimeout(() => {
-        triggerPlayPulse(640);
-        spawnBurst("penguin-slide", 0.5, 0.74, 30);
-      }, 140);
+      slideDirRef.current = 1;
+      slideModeRef.current = "sliding";
+      slideT0Ref.current = performance.now();
+      spawnBurst("penguin-slide", 0.25, 0.7, 18);
     }
   }, [design, spawnBurst, triggerPlayPulse]);
 
@@ -844,6 +998,8 @@ export function AnimalArtCard({
     setPandaPull(0);
     setYuzuCount(0);
     setYuzuTumbling(false);
+    pigeonModeRef.current = "perched";
+    slideModeRef.current = "standing";
     shibaRubDistRef.current = 0;
     shibaLastXRef.current = null;
   }, []);
@@ -887,15 +1043,23 @@ export function AnimalArtCard({
     } else if (design === "baker-bunny") {
       spawnBurst("baker-bunny", 0.32, 0.56, 22);
     } else if (design === "pigeon-post") {
-      triggerPlayPulse(480);
-      spawnBurst("pigeon-post", 0.52, 0.54, 16);
+      pigeonModeRef.current = "flyby";
+      pigeonT0Ref.current = performance.now();
+      pigeonDirRef.current = -pigeonDirRef.current;
+      spawnBurst("pigeon-post", 0.5, 0.28, 16);
     } else if (design === "penguin-slide") {
-      triggerPlayPulse(640);
-      spawnBurst("penguin-slide", 0.5, 0.74, 22);
+      slideDirRef.current = -slideDirRef.current;
+      slideModeRef.current = "sliding";
+      slideT0Ref.current = performance.now();
+      spawnBurst("penguin-slide", slideDirRef.current > 0 ? 0.25 : 0.75, 0.7, 18);
     }
   }, [design, opened, spawnBurst, triggerPlayPulse, yuzuTumbling]);
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (design === "penguin-slide") {
+      penguinSwipeXRef.current = e.clientX;
+      return;
+    }
     if (design !== "teacup-red-panda" || opened) return;
     setPandaDragging(true);
     dragStartYRef.current = e.clientY;
@@ -952,6 +1116,22 @@ export function AnimalArtCard({
   }
 
   function handlePointerUp(e: PointerEvent<HTMLDivElement>) {
+    if (design === "penguin-slide" && penguinSwipeXRef.current !== null) {
+      const dx = e.clientX - penguinSwipeXRef.current;
+      penguinSwipeXRef.current = null;
+      if (Math.abs(dx) > 22) {
+        const nextDir = dx > 0 ? 1 : -1;
+        slideDirRef.current = nextDir;
+        slideModeRef.current = "sliding";
+        slideT0Ref.current = performance.now();
+        if (!openedRef.current) {
+          hasInteracted.current = true;
+          setOpened(true);
+        }
+        spawnBurst("penguin-slide", nextDir > 0 ? 0.25 : 0.75, 0.7, 18);
+      }
+      return;
+    }
     if (design !== "teacup-red-panda" || !pandaDraggingRef.current) return;
     setPandaDragging(false);
     if (!openedRef.current) {
@@ -982,11 +1162,7 @@ export function AnimalArtCard({
             ? styles.shibaHop
             : playAnim && design === "lily-pad-frog"
               ? styles.frogHopping
-              : playAnim && design === "pigeon-post"
-                ? styles.pigeonCoo
-                : playAnim && design === "penguin-slide"
-                  ? styles.penguinWaddle
-                  : "";
+              : "";
 
   const stageClassName = [
     styles.sceneStage,
@@ -1249,24 +1425,44 @@ export function AnimalArtCard({
         )}
 
         {design === "pigeon-post" && (
-          <div className={styles.pigeonScene} aria-hidden="true">
+          <>
+            <Image
+              src={ANIMAL_SPRITE_SRCS.pigeonPostBg}
+              alt=""
+              fill
+              sizes="(max-width: 600px) 100vw, 75vh"
+              className={styles.stageImg}
+              priority
+              unoptimized
+            />
             <Image
               src={ANIMAL_ARTWORK_SRCS["pigeon-post"]}
               alt=""
               fill
               sizes="(max-width: 600px) 100vw, 75vh"
-              className={styles.stageImg}
+              className={`${styles.stageImg} ${styles.pigeonPerched}`}
               priority
               unoptimized
             />
-            <span className={styles.pigeonSealGlint} />
-          </div>
+            <span className={styles.pigeonSealGlint} aria-hidden="true" />
+            <div ref={pigeonFlyerRef} className={styles.pigeonFlyer} aria-hidden="true">
+              <Image
+                src={ANIMAL_SPRITE_SRCS.pigeonPostFlying}
+                alt=""
+                fill
+                sizes="(max-width: 600px) 50vw, 35vh"
+                className={styles.pigeonFlyerImg}
+                priority
+                unoptimized
+              />
+            </div>
+          </>
         )}
 
         {design === "penguin-slide" && (
-          <div className={styles.penguinScene} aria-hidden="true">
+          <>
             <Image
-              src={ANIMAL_ARTWORK_SRCS["penguin-slide"]}
+              src={ANIMAL_SPRITE_SRCS.penguinSlideBg}
               alt=""
               fill
               sizes="(max-width: 600px) 100vw, 75vh"
@@ -1274,8 +1470,32 @@ export function AnimalArtCard({
               priority
               unoptimized
             />
-          </div>
+            <Image
+              src={ANIMAL_ARTWORK_SRCS["penguin-slide"]}
+              alt=""
+              fill
+              sizes="(max-width: 600px) 100vw, 75vh"
+              className={`${styles.stageImg} ${styles.penguinStanding}`}
+              priority
+              unoptimized
+            />
+            <div ref={penguinSliderRef} className={styles.penguinSlider} aria-hidden="true">
+              <Image
+                src={ANIMAL_SPRITE_SRCS.penguinSlideSliding}
+                alt=""
+                fill
+                sizes="(max-width: 600px) 60vw, 45vh"
+                className={styles.penguinSliderImg}
+                priority
+                unoptimized
+              />
+            </div>
+          </>
         )}
+
+        <span className={`${styles.coverHeader} ${HEADER_CLASS[design]}`} aria-hidden="true">
+          {coverTitle}
+        </span>
 
         <canvas ref={canvasRef} className={styles.fxCanvas} aria-hidden="true" />
 
