@@ -4,6 +4,7 @@ import type { Root } from "react-dom/client";
 import type { CardPersonalization, CardTextSize } from "@/types/card";
 import { getCardTemplate } from "@/lib/cards/catalog";
 import { birthdayArtDemo, isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
+import { animalArtDemo, isAnimalArtSlug } from "@/lib/cards/cute-animals/designs";
 import { generalArtDemo, isGeneralArtSlug } from "@/lib/cards/general/designs";
 import { SUNSHINE_DEMO } from "@/lib/cards/personalization";
 import { SKY_DEMO } from "@/lib/cards/sky-demo";
@@ -30,6 +31,9 @@ function getSampleContent(slug: string): CardPersonalization {
   }
   if (isBirthdayArtSlug(slug)) {
     return { ...birthdayArtDemo[slug] };
+  }
+  if (isAnimalArtSlug(slug)) {
+    return { ...animalArtDemo[slug] };
   }
   if (isGeneralArtSlug(slug)) {
     return { ...generalArtDemo[slug] };

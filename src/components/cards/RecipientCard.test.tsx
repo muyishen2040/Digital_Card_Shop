@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { renderRecipientCard } from "./RecipientCard";
 import { birthdayArtSlugs } from "@/lib/cards/birthday/designs";
+import { animalArtSlugs } from "@/lib/cards/cute-animals/designs";
 import { generalArtSlugs } from "@/lib/cards/general/designs";
 import { cityPostcardManifests } from "@/lib/cards/postcards/destinations";
 
@@ -24,6 +25,15 @@ describe("private recipient card rendering", () => {
     ["golden-parcel", "Untie the satin ribbon to open the parcel"] as const,
     ["another-orbit", "Launch the birthday rocket"] as const,
     ["birthday-record", "Slide the vinyl record out of its sleeve"] as const,
+    ["peek-a-boo-cat", "Pop open the hatbox lid to read the note"] as const,
+    ["otters-pearl", "Tap the otter&#x27;s shimmering shell to read the note"] as const,
+    ["teacup-red-panda", "Pull the tea tag to reveal the note"] as const,
+    ["shiba-mailman", "Pet the Shiba puppy to deliver the letter"] as const,
+    ["lily-pad-frog", "Clear the rain shower to reveal the rainbow and note"] as const,
+    ["capybara-onsen", "Balance a yuzu on the capybara&#x27;s head to read the note"] as const,
+    ["baker-bunny", "Swing open the patisserie oven doors to read the note"] as const,
+    ["pigeon-post", "Unseal the carrier pigeon&#x27;s scroll to read the airmail note"] as const,
+    ["penguin-slide", "Tap the baby penguin to kick up a snow flurry and read the postcard"] as const,
     ...cityPostcardManifests.map(({ slug }) => [slug, "Turn postcard over to read the message"] as const),
   ])("reuses %s without adding shop UI", (slug, controlLabel) => {
     const card = renderRecipientCard(slug, content);
@@ -68,7 +78,7 @@ describe("private recipient card rendering", () => {
     },
   );
 
-  it.each(["little-sunshine", "same-sky", ...generalArtSlugs, "make-a-wish", ...birthdayArtSlugs,
+  it.each(["little-sunshine", "same-sky", ...generalArtSlugs, "make-a-wish", ...birthdayArtSlugs, ...animalArtSlugs,
     ...cityPostcardManifests.map((destination) => destination.slug)])(
     "applies each text size to the reading region of %s",
     (slug) => {

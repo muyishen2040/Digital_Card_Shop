@@ -10,8 +10,10 @@ import { SUNSHINE_ARTWORK_SRC } from "@/components/cards/sunshine/SunshineCard";
 import { SKY_ARTWORK_SRC } from "@/components/cards/sky/SkyCard";
 import { WISH_ARTWORK_SRC } from "@/components/cards/wish/WishCard";
 import { BirthdayTileArt } from "@/components/cards/birthday/BirthdayTileArt";
+import { AnimalTileArt } from "@/components/cards/cute-animals/AnimalTileArt";
 import { GeneralTileArt } from "@/components/cards/general/GeneralTileArt";
 import { isBirthdayArtSlug } from "@/lib/cards/birthday/designs";
+import { isAnimalArtSlug } from "@/lib/cards/cute-animals/designs";
 import { isGeneralArtSlug } from "@/lib/cards/general/designs";
 import styles from "./page.module.css";
 
@@ -82,6 +84,9 @@ export default function ExperienceLibrary() {
                       )}
                       {card.theme === "birthday" && isBirthdayArtSlug(card.slug) && (
                         <BirthdayTileArt slug={card.slug} />
+                      )}
+                      {card.theme === "cute-animals" && isAnimalArtSlug(card.slug) && (
+                        <AnimalTileArt slug={card.slug} />
                       )}
                       {card.theme === "birthday" && !isBirthdayArtSlug(card.slug) && (
                         <div className={styles.cakeThumbScene} aria-hidden="true">

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardBrowseLabel, cardTemplates, getCardTemplate, getCollectionFilters, getCollectionGroups, getVisibleCardTemplates } from "./catalog";
 import { birthdayArtSlugs } from "./birthday/designs";
+import { animalArtSlugs } from "./cute-animals/designs";
 import { generalArtSlugs } from "./general/designs";
 import { cityPostcardManifests } from "./postcards/destinations";
 
@@ -59,7 +60,7 @@ describe("card template catalog", () => {
 
   it("groups every published card once in the intended collection order", () => {
     const groups = getCollectionGroups();
-    expect(groups.map(({ collection }) => collection.id)).toEqual(["city-postcards", "birthday", "general"]);
+    expect(groups.map(({ collection }) => collection.id)).toEqual(["city-postcards", "birthday", "cute-animals", "general"]);
     expect(groups.flatMap(({ cards }) => cards.map((card) => card.slug)).sort()).toEqual(cardTemplates.map((card) => card.slug).sort());
     expect(groups[0].cards.map((card) => card.slug)).toEqual(expect.arrayContaining([
       "city-postcard-hong-kong", "city-postcard-taipei",
@@ -70,6 +71,9 @@ describe("card template catalog", () => {
       ...birthdayArtSlugs,
     ]));
     expect(groups[2].cards.map((card) => card.slug)).toEqual(expect.arrayContaining([
+      ...animalArtSlugs,
+    ]));
+    expect(groups[3].cards.map((card) => card.slug)).toEqual(expect.arrayContaining([
       "little-sunshine",
       "same-sky",
       ...generalArtSlugs,

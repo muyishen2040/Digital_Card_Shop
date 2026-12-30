@@ -243,27 +243,34 @@ async function main() {
 
   console.log(`Target theme: ${targetTheme.name} (${targetTheme.id}, role=${targetTheme.role})`);
 
-  // 2. Ensure dedicated preview navigation menu exists
+  // 2. Ensure dedicated preview navigation menu exists and stays up to date
   const navData = await gql(
     domain,
     token,
     `{
       menus(first: 20) { nodes { id handle title } }
-      collections(first: 10) { nodes { id handle title } }
+      collections(first: 20) { nodes { id handle title } }
     }`,
   );
-  if (!navData.menus.nodes.some((m) => m.handle === MENU_HANDLE)) {
-    const colByHandle = Object.fromEntries(navData.collections.nodes.map((c) => [c.handle, c]));
-    const items = [
-      colByHandle.general && { title: "General Cards", type: "COLLECTION", resourceId: colByHandle.general.id },
-      colByHandle.birthday && { title: "Birthday Cards", type: "COLLECTION", resourceId: colByHandle.birthday.id },
-      colByHandle["city-postcards"] && {
-        title: "City Postcards",
-        type: "COLLECTION",
-        resourceId: colByHandle["city-postcards"].id,
-      },
-      { title: "Shop All", type: "CATALOG", url: "/collections/all" },
-    ].filter(Boolean);
+  const colByHandle = Object.fromEntries(navData.collections.nodes.map((c) => [c.handle, c]));
+  const desiredItems = [
+    colByHandle.general && { title: "General Cards", type: "COLLECTION", resourceId: colByHandle.general.id },
+    colByHandle.birthday && { title: "Birthday Cards", type: "COLLECTION", resourceId: colByHandle.birthday.id },
+    colByHandle["cute-animals"] && {
+      title: "Cute Animals",
+      type: "COLLECTION",
+      resourceId: colByHandle["cute-animals"].id,
+    },
+    colByHandle["city-postcards"] && {
+      title: "City Postcards",
+      type: "COLLECTION",
+      resourceId: colByHandle["city-postcards"].id,
+    },
+    { title: "Shop All", type: "CATALOG", url: "/collections/all" },
+  ].filter(Boolean);
+
+  const existingMenu = navData.menus.nodes.find((m) => m.handle === MENU_HANDLE);
+  if (!existingMenu) {
     await gql(
       domain,
       token,
@@ -273,9 +280,25 @@ async function main() {
           userErrors { field message }
         }
       }`,
-      { title: "Atelier Preview Menu", handle: MENU_HANDLE, items },
+      { title: "Atelier Preview Menu", handle: MENU_HANDLE, items: desiredItems },
     );
     console.log(`Created navigation menu: ${MENU_HANDLE}`);
+  } else {
+    const updMenu = await gql(
+      domain,
+      token,
+      `mutation($id: ID!, $title: String!, $handle: String!, $items: [MenuItemUpdateInput!]!) {
+        menuUpdate(id: $id, title: $title, handle: $handle, items: $items) {
+          menu { id handle }
+          userErrors { field message }
+        }
+      }`,
+      { id: existingMenu.id, title: "Atelier Preview Menu", handle: MENU_HANDLE, items: desiredItems },
+    );
+    if (updMenu.menuUpdate.userErrors?.length) {
+      throw new Error(`menuUpdate failed: ${JSON.stringify(updMenu.menuUpdate.userErrors)}`);
+    }
+    console.log(`Updated navigation menu: ${MENU_HANDLE}`);
   }
 
   // 3. Upload card artwork WebPs to Shopify CDN theme assets (batched)
