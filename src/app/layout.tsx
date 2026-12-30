@@ -31,6 +31,7 @@ const skyBody = DM_Sans({
 
 const wishDisplay = Fraunces({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-wish-display",
   display: "swap",
 });
