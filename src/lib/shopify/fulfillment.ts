@@ -3,7 +3,37 @@ import type { CardTextSize } from "@/types/card";
 export const CARD_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SIMPLE_EMAIL_PATTERN = /^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]{2,}$/;
+const PREVIEW_BOT_PATTERN =
+  /bot|crawler|spider|preview|facebookexternalhit|whatsapp|slackbot|discordbot|twitterbot|telegrambot|linkedinbot|applebot|google-inspectiontool|curl|wget|headless/i;
 export const MAX_LINE_ITEM_QUANTITY = 25;
+
+export interface OrderCardLedgerRecord {
+  readonly shopifyOrderId: number;
+  readonly lineItemId: number;
+  readonly itemIndex: number;
+  readonly cardInstanceId: string | null;
+  readonly revokedAt: string | null;
+  readonly revokedReason: string | null;
+}
+
+export interface ShopifyRefundLineItemInput {
+  readonly line_item_id?: unknown;
+  readonly quantity?: unknown;
+}
+
+export interface ShopifyRevocationInput {
+  readonly id?: unknown;
+  readonly order_id?: unknown;
+  readonly refund_line_items?: unknown;
+}
+
+export interface RevocationSelectionResult {
+  readonly topic: string;
+  readonly revokedReason: string;
+  readonly orderId: number | null;
+  readonly rowsToRevoke: readonly OrderCardLedgerRecord[];
+  readonly alreadyRevoked: number;
+}
 
 export interface ShopifyLineItemProperty {
   readonly name?: unknown;
@@ -170,4 +200,104 @@ export async function verifyShopifyWebhookHmac(
     diff |= expected[i] ^ provided[i];
   }
   return diff === 0;
+}
+
+/** Identifies automated crawlers, link-preview unfurlers, and empty user agents so they don't trigger first-open emails. */
+export function isLikelyPreviewBot(userAgent: string | null): boolean {
+  if (!userAgent) return true;
+  return PREVIEW_BOT_PATTERN.test(userAgent);
+}
+
+/** Formats and sanitizes the subject line for the one-time buyer "card opened" notification email. */
+export function formatFirstOpenEmailSubject(recipientName: string): string {
+  const safeRecipient = recipientName
+    .replace(/[\r\n"<>\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40) || "Your recipient";
+  return `${safeRecipient} just opened your little moment`;
+}
+
+function toPositiveSafeInt(value: unknown): number | null {
+  const num = typeof value === "number" ? value : Number(value);
+  return Number.isSafeInteger(num) && num > 0 ? num : null;
+}
+
+/**
+ * Selects which `shopify_order_cards` ledger rows should be revoked for an `orders/cancelled`
+ * or `refunds/create` webhook while keeping webhook retries idempotent and preserving active cards
+ * on partial courtesy dollar refunds (empty `refund_line_items`).
+ */
+export function selectLedgerRowsToRevoke(
+  topicHeader: string | null,
+  payload: ShopifyRevocationInput,
+  ledgerRows: readonly OrderCardLedgerRecord[],
+): RevocationSelectionResult {
+  const normalizedHeader = (topicHeader ?? "").trim().toLowerCase();
+  const isRefund =
+    normalizedHeader === "refunds/create" ||
+    (normalizedHeader === "" && payload.order_id !== undefined);
+  const topic = isRefund ? "refunds/create" : (normalizedHeader || "orders/cancelled");
+
+  const orderId = isRefund
+    ? toPositiveSafeInt(payload.order_id)
+    : toPositiveSafeInt(payload.id);
+
+  const refundId = isRefund ? toPositiveSafeInt(payload.id) : null;
+  const revokedReason = isRefund
+    ? (refundId ? `refunds/create:${refundId}` : "refunds/create")
+    : topic;
+
+  if (!orderId) {
+    return { topic, revokedReason, orderId: null, rowsToRevoke: [], alreadyRevoked: 0 };
+  }
+
+  const ordered = [...ledgerRows]
+    .filter((row) => row.shopifyOrderId === orderId)
+    .sort((a, b) => a.lineItemId - b.lineItemId || b.itemIndex - a.itemIndex);
+
+  const rowsToRevoke: OrderCardLedgerRecord[] = [];
+  let alreadyRevoked = 0;
+
+  if (!isRefund) {
+    for (const row of ordered) {
+      if (row.revokedAt) alreadyRevoked += 1;
+      else rowsToRevoke.push(row);
+    }
+    return { topic, revokedReason, orderId, rowsToRevoke, alreadyRevoked };
+  }
+
+  const remaining = new Map<number, number>();
+  const rawItems = Array.isArray(payload.refund_line_items)
+    ? (payload.refund_line_items as ShopifyRefundLineItemInput[])
+    : [];
+  for (const item of rawItems) {
+    const lineItemId = toPositiveSafeInt(item.line_item_id);
+    const qty = toPositiveSafeInt(item.quantity);
+    if (lineItemId && qty) {
+      remaining.set(lineItemId, (remaining.get(lineItemId) ?? 0) + qty);
+    }
+  }
+  if (remaining.size === 0) {
+    return { topic, revokedReason, orderId, rowsToRevoke: [], alreadyRevoked: 0 };
+  }
+
+  // Subtract units already revoked by this exact refund event so retries are 100% idempotent.
+  for (const row of ordered) {
+    if (!row.revokedAt || row.revokedReason !== revokedReason) continue;
+    const rem = remaining.get(row.lineItemId) ?? 0;
+    if (rem > 0) {
+      remaining.set(row.lineItemId, rem - 1);
+      alreadyRevoked += 1;
+    }
+  }
+
+  for (const row of ordered) {
+    const rem = remaining.get(row.lineItemId) ?? 0;
+    if (rem <= 0 || row.revokedAt) continue;
+    rowsToRevoke.push(row);
+    remaining.set(row.lineItemId, rem - 1);
+  }
+
+  return { topic, revokedReason, orderId, rowsToRevoke, alreadyRevoked };
 }

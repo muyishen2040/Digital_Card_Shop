@@ -434,6 +434,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         return respond(500, { error: "Card creation did not return an ID." });
       }
 
+      const normalizedBuyerEmail = normalizeRecipientEmail(buyerEmail);
       const ledgerUrl = new URL("/rest/v1/shopify_order_cards", supabaseUrl);
       const ledgerRes = await fetch(ledgerUrl, {
         method: "POST",
@@ -444,6 +445,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
           item_index: itemIndex,
           shopify_order_name: orderName,
           template_slug: templateSlug,
+          card_title: title,
+          buyer_email: normalizedBuyerEmail,
           card_instance_id: cardInstanceId,
         }),
       });
