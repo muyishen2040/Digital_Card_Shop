@@ -7,8 +7,10 @@ import {
   isLikelyPreviewBot,
   normalizeFulfillmentTextSize,
   normalizeRecipientEmail,
+  parseJsonPreservingBigIds,
   sanitizeFromDisplayName,
   selectLedgerRowsToRevoke,
+  toPositiveInt64Id,
   verifyShopifyWebhookHmac,
   type OrderCardLedgerRecord,
 } from "./fulfillment";
@@ -80,7 +82,7 @@ describe("Shopify order fulfillment helpers", () => {
 
     expect(cards).toHaveLength(2);
     expect(cards[0]).toEqual({
-      lineItemId: 111,
+      lineItemId: "111",
       templateSlug: "sunlit-shutters",
       title: "Sunlit Shutters",
       quantity: 2,
@@ -91,7 +93,7 @@ describe("Shopify order fulfillment helpers", () => {
       recipientEmail: "maya.chen@example.com",
     });
     expect(cards[1]).toEqual({
-      lineItemId: 333,
+      lineItemId: "333",
       templateSlug: "paper-boat",
       title: "Paper Boat",
       quantity: 25,
@@ -227,7 +229,7 @@ describe("Shopify order fulfillment helpers", () => {
     const result = selectLedgerRowsToRevoke("orders/cancelled", { id: 5001 }, ledger);
     expect(result.topic).toBe("orders/cancelled");
     expect(result.revokedReason).toBe("orders/cancelled");
-    expect(result.orderId).toBe(5001);
+    expect(result.orderId).toBe("5001");
     expect(result.alreadyRevoked).toBe(1);
     expect(result.rowsToRevoke.map((r) => `${r.lineItemId}:${r.itemIndex}`)).toEqual([
       "101:0",
@@ -305,5 +307,44 @@ describe("Shopify order fulfillment helpers", () => {
     );
     expect(secondRefund.revokedReason).toBe("refunds/create:702");
     expect(secondRefund.rowsToRevoke.map((r) => `${r.lineItemId}:${r.itemIndex}`)).toEqual(["201:0"]);
+  });
+
+  it("preserves 18-digit 64-bit Shopify test/production IDs without Number.MAX_SAFE_INTEGER precision loss", () => {
+    const rawWebhook = JSON.stringify({
+      id: 0,
+      order_id: 0,
+      refund_line_items: [{ line_item_id: 0, quantity: 1 }],
+    })
+      .replace('"id":0', '"id":890088186047892307')
+      .replace('"order_id":0', '"order_id":820982911946154508')
+      .replace('"line_item_id":0', '"line_item_id":866550311766439029');
+
+    const parsed = parseJsonPreservingBigIds(rawWebhook) as {
+      id: unknown;
+      order_id: unknown;
+      refund_line_items: Array<{ line_item_id: unknown; quantity: number }>;
+    };
+
+    expect(toPositiveInt64Id(parsed.id)).toBe("890088186047892307");
+    expect(toPositiveInt64Id(parsed.order_id)).toBe("820982911946154508");
+    expect(toPositiveInt64Id(parsed.refund_line_items[0].line_item_id)).toBe("866550311766439029");
+    expect(toPositiveInt64Id("9223372036854775807")).toBe("9223372036854775807");
+    expect(toPositiveInt64Id("9223372036854775808")).toBeNull();
+    expect(toPositiveInt64Id("0")).toBeNull();
+
+    const ledger: OrderCardLedgerRecord[] = [
+      {
+        shopifyOrderId: "820982911946154508",
+        lineItemId: "866550311766439029",
+        itemIndex: 0,
+        cardInstanceId: "uuid-big-1",
+        revokedAt: null,
+        revokedReason: null,
+      },
+    ];
+    const selection = selectLedgerRowsToRevoke("refunds/create", parsed, ledger);
+    expect(selection.orderId).toBe("820982911946154508");
+    expect(selection.revokedReason).toBe("refunds/create:890088186047892307");
+    expect(selection.rowsToRevoke).toHaveLength(1);
   });
 });

@@ -3,13 +3,14 @@ import type { CardTextSize } from "@/types/card";
 export const CARD_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SIMPLE_EMAIL_PATTERN = /^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]{2,}$/;
+const MAX_PG_BIGINT_STR = "9223372036854775807";
 const PREVIEW_BOT_PATTERN =
   /bot|crawler|spider|preview|facebookexternalhit|whatsapp|slackbot|discordbot|twitterbot|telegrambot|linkedinbot|applebot|google-inspectiontool|curl|wget|headless/i;
 export const MAX_LINE_ITEM_QUANTITY = 25;
 
 export interface OrderCardLedgerRecord {
-  readonly shopifyOrderId: number;
-  readonly lineItemId: number;
+  readonly shopifyOrderId: string | number;
+  readonly lineItemId: string | number;
   readonly itemIndex: number;
   readonly cardInstanceId: string | null;
   readonly revokedAt: string | null;
@@ -30,7 +31,7 @@ export interface ShopifyRevocationInput {
 export interface RevocationSelectionResult {
   readonly topic: string;
   readonly revokedReason: string;
-  readonly orderId: number | null;
+  readonly orderId: string | null;
   readonly rowsToRevoke: readonly OrderCardLedgerRecord[];
   readonly alreadyRevoked: number;
 }
@@ -48,7 +49,7 @@ export interface ShopifyOrderLineItemInput {
 }
 
 export interface NormalizedFulfillmentCard {
-  readonly lineItemId: number;
+  readonly lineItemId: string;
   readonly templateSlug: string;
   readonly title: string;
   readonly quantity: number;
@@ -129,8 +130,8 @@ export function extractShopifyOrderCards(
 ): readonly NormalizedFulfillmentCard[] {
   const results: NormalizedFulfillmentCard[] = [];
   for (const item of lineItems) {
-    const lineItemId = typeof item.id === "number" ? item.id : Number(item.id);
-    if (!Number.isSafeInteger(lineItemId) || lineItemId <= 0) continue;
+    const lineItemId = toPositiveInt64Id(item.id);
+    if (!lineItemId) continue;
 
     const props = new Map<string, string>();
     if (Array.isArray(item.properties)) {
@@ -218,9 +219,52 @@ export function formatFirstOpenEmailSubject(recipientName: string): string {
   return `${safeRecipient} just opened your little moment`;
 }
 
+function isWithinPgBigInt(digits: string): boolean {
+  if (!/^[1-9]\d{0,18}$/.test(digits)) return false;
+  return digits.length < MAX_PG_BIGINT_STR.length || digits <= MAX_PG_BIGINT_STR;
+}
+
+/** Parses Shopify webhook JSON while preserving 64-bit integer IDs (> 2^53 - 1) as exact decimal strings. */
+export function parseJsonPreservingBigIds(rawJson: string): unknown {
+  const reviver = (
+    _key: string,
+    value: unknown,
+    context?: { source?: string },
+  ): unknown => {
+    if (
+      typeof value === "number" &&
+      !Number.isSafeInteger(value) &&
+      typeof context?.source === "string" &&
+      isWithinPgBigInt(context.source)
+    ) {
+      return context.source;
+    }
+    return value;
+  };
+  return JSON.parse(rawJson, reviver as (key: string, value: unknown) => unknown);
+}
+
+/** Normalizes a positive Shopify 64-bit integer ID (number or decimal string) into a Postgres bigint-safe decimal string. */
+export function toPositiveInt64Id(value: unknown): string | null {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return isWithinPgBigInt(trimmed) ? trimmed : null;
+  }
+  if (typeof value === "number" && Number.isFinite(value) && Number.isInteger(value) && value > 0) {
+    const digits = String(value);
+    return isWithinPgBigInt(digits) ? digits : null;
+  }
+  return null;
+}
+
 function toPositiveSafeInt(value: unknown): number | null {
   const num = typeof value === "number" ? value : Number(value);
   return Number.isSafeInteger(num) && num > 0 ? num : null;
+}
+
+function compareDecimalId(a: string, b: string): number {
+  if (a.length !== b.length) return a.length - b.length;
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /**
@@ -240,10 +284,10 @@ export function selectLedgerRowsToRevoke(
   const topic = isRefund ? "refunds/create" : (normalizedHeader || "orders/cancelled");
 
   const orderId = isRefund
-    ? toPositiveSafeInt(payload.order_id)
-    : toPositiveSafeInt(payload.id);
+    ? toPositiveInt64Id(payload.order_id)
+    : toPositiveInt64Id(payload.id);
 
-  const refundId = isRefund ? toPositiveSafeInt(payload.id) : null;
+  const refundId = isRefund ? toPositiveInt64Id(payload.id) : null;
   const revokedReason = isRefund
     ? (refundId ? `refunds/create:${refundId}` : "refunds/create")
     : topic;
@@ -253,8 +297,12 @@ export function selectLedgerRowsToRevoke(
   }
 
   const ordered = [...ledgerRows]
-    .filter((row) => row.shopifyOrderId === orderId)
-    .sort((a, b) => a.lineItemId - b.lineItemId || b.itemIndex - a.itemIndex);
+    .filter((row) => toPositiveInt64Id(row.shopifyOrderId) === orderId)
+    .sort((a, b) => {
+      const aLine = toPositiveInt64Id(a.lineItemId) ?? "";
+      const bLine = toPositiveInt64Id(b.lineItemId) ?? "";
+      return compareDecimalId(aLine, bLine) || b.itemIndex - a.itemIndex;
+    });
 
   const rowsToRevoke: OrderCardLedgerRecord[] = [];
   let alreadyRevoked = 0;
@@ -267,12 +315,12 @@ export function selectLedgerRowsToRevoke(
     return { topic, revokedReason, orderId, rowsToRevoke, alreadyRevoked };
   }
 
-  const remaining = new Map<number, number>();
+  const remaining = new Map<string, number>();
   const rawItems = Array.isArray(payload.refund_line_items)
     ? (payload.refund_line_items as ShopifyRefundLineItemInput[])
     : [];
   for (const item of rawItems) {
-    const lineItemId = toPositiveSafeInt(item.line_item_id);
+    const lineItemId = toPositiveInt64Id(item.line_item_id);
     const qty = toPositiveSafeInt(item.quantity);
     if (lineItemId && qty) {
       remaining.set(lineItemId, (remaining.get(lineItemId) ?? 0) + qty);
@@ -284,19 +332,22 @@ export function selectLedgerRowsToRevoke(
 
   // Subtract units already revoked by this exact refund event so retries are 100% idempotent.
   for (const row of ordered) {
-    if (!row.revokedAt || row.revokedReason !== revokedReason) continue;
-    const rem = remaining.get(row.lineItemId) ?? 0;
+    const rowLineItemId = toPositiveInt64Id(row.lineItemId);
+    if (!rowLineItemId || !row.revokedAt || row.revokedReason !== revokedReason) continue;
+    const rem = remaining.get(rowLineItemId) ?? 0;
     if (rem > 0) {
-      remaining.set(row.lineItemId, rem - 1);
+      remaining.set(rowLineItemId, rem - 1);
       alreadyRevoked += 1;
     }
   }
 
   for (const row of ordered) {
-    const rem = remaining.get(row.lineItemId) ?? 0;
+    const rowLineItemId = toPositiveInt64Id(row.lineItemId);
+    if (!rowLineItemId) continue;
+    const rem = remaining.get(rowLineItemId) ?? 0;
     if (rem <= 0 || row.revokedAt) continue;
     rowsToRevoke.push(row);
-    remaining.set(row.lineItemId, rem - 1);
+    remaining.set(rowLineItemId, rem - 1);
   }
 
   return { topic, revokedReason, orderId, rowsToRevoke, alreadyRevoked };

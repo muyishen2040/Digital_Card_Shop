@@ -1,5 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+const MAX_PG_BIGINT_STR = "9223372036854775807";
+
 const SECURITY_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "private, no-store, max-age=0",
@@ -19,8 +21,8 @@ interface ShopifyRevocationPayload {
 }
 
 interface OrderCardLedgerRow {
-  shopify_order_id: number;
-  line_item_id: number;
+  shopify_order_id: string | number;
+  line_item_id: string | number;
   item_index: number;
   card_instance_id: string | null;
   revoked_at: string | null;
@@ -73,6 +75,42 @@ async function verifyShopifyHmac(
   return timingSafeEqual(provided, expected);
 }
 
+function isWithinPgBigInt(digits: string): boolean {
+  if (!/^[1-9]\d{0,18}$/.test(digits)) return false;
+  return digits.length < MAX_PG_BIGINT_STR.length || digits <= MAX_PG_BIGINT_STR;
+}
+
+function parseJsonPreservingBigIds(rawJson: string): unknown {
+  const reviver = (
+    _key: string,
+    value: unknown,
+    context?: { source?: string },
+  ): unknown => {
+    if (
+      typeof value === "number" &&
+      !Number.isSafeInteger(value) &&
+      typeof context?.source === "string" &&
+      isWithinPgBigInt(context.source)
+    ) {
+      return context.source;
+    }
+    return value;
+  };
+  return JSON.parse(rawJson, reviver as (key: string, value: unknown) => unknown);
+}
+
+function toPositiveInt64Id(value: unknown): string | null {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return isWithinPgBigInt(trimmed) ? trimmed : null;
+  }
+  if (typeof value === "number" && Number.isFinite(value) && Number.isInteger(value) && value > 0) {
+    const digits = String(value);
+    return isWithinPgBigInt(digits) ? digits : null;
+  }
+  return null;
+}
+
 function toPositiveSafeInt(value: unknown): number | null {
   const num = typeof value === "number" ? value : Number(value);
   return Number.isSafeInteger(num) && num > 0 ? num : null;
@@ -112,7 +150,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   let payload: ShopifyRevocationPayload;
   try {
-    payload = JSON.parse(new TextDecoder().decode(rawBody)) as ShopifyRevocationPayload;
+    payload = parseJsonPreservingBigIds(new TextDecoder().decode(rawBody)) as ShopifyRevocationPayload;
   } catch {
     return respond(400, { error: "Malformed webhook payload." });
   }
@@ -124,25 +162,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const topic = isRefund ? "refunds/create" : (topicHeader || "orders/cancelled");
 
   const orderId = isRefund
-    ? toPositiveSafeInt(payload.order_id)
-    : toPositiveSafeInt(payload.id);
+    ? toPositiveInt64Id(payload.order_id)
+    : toPositiveInt64Id(payload.id);
   if (!orderId) {
     return respond(400, { error: "Missing valid Shopify order ID." });
   }
 
-  const refundId = isRefund ? toPositiveSafeInt(payload.id) : null;
+  const refundId = isRefund ? toPositiveInt64Id(payload.id) : null;
   const revokedReason = isRefund
     ? (refundId ? `refunds/create:${refundId}` : "refunds/create")
     : topic;
 
   // For refunds/create, compute exact per-line-item refunded quantities.
-  const refundedQtyByLineItem = new Map<number, number>();
+  const refundedQtyByLineItem = new Map<string, number>();
   if (isRefund) {
     const rawItems = Array.isArray(payload.refund_line_items)
       ? (payload.refund_line_items as ShopifyRefundLineItem[])
       : [];
     for (const item of rawItems) {
-      const lineItemId = toPositiveSafeInt(item.line_item_id);
+      const lineItemId = toPositiveInt64Id(item.line_item_id);
       const qty = toPositiveSafeInt(item.quantity);
       if (lineItemId && qty) {
         refundedQtyByLineItem.set(
@@ -177,7 +215,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return respond(503, { error: "Could not read order fulfillment ledger." });
   }
 
-  const ledgerRows = (await ledgerRes.json()) as OrderCardLedgerRow[];
+  const ledgerRows = parseJsonPreservingBigIds(await ledgerRes.text()) as OrderCardLedgerRow[];
   const rowsToRevoke: OrderCardLedgerRow[] = [];
   let alreadyRevoked = 0;
 
@@ -190,18 +228,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const remaining = new Map(refundedQtyByLineItem);
     // Subtract units already revoked by this exact refund event so webhook retries are 100% idempotent.
     for (const row of ledgerRows) {
-      if (!row.revoked_at || row.revoked_reason !== revokedReason) continue;
-      const rem = remaining.get(row.line_item_id) ?? 0;
+      const rowLineItemId = toPositiveInt64Id(row.line_item_id);
+      if (!rowLineItemId || !row.revoked_at || row.revoked_reason !== revokedReason) continue;
+      const rem = remaining.get(rowLineItemId) ?? 0;
       if (rem > 0) {
-        remaining.set(row.line_item_id, rem - 1);
+        remaining.set(rowLineItemId, rem - 1);
         alreadyRevoked += 1;
       }
     }
     for (const row of ledgerRows) {
-      const rem = remaining.get(row.line_item_id) ?? 0;
+      const rowLineItemId = toPositiveInt64Id(row.line_item_id);
+      if (!rowLineItemId) continue;
+      const rem = remaining.get(rowLineItemId) ?? 0;
       if (rem <= 0 || row.revoked_at) continue;
       rowsToRevoke.push(row);
-      remaining.set(row.line_item_id, rem - 1);
+      remaining.set(rowLineItemId, rem - 1);
     }
   }
 
