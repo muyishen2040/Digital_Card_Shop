@@ -3,10 +3,16 @@ import {
   canSendRecipientGiftEmail,
   extractKeepsakeToken,
   extractShopifyOrderCards,
+  formatFirstOpenEmailSubject,
+  isLikelyPreviewBot,
   normalizeFulfillmentTextSize,
   normalizeRecipientEmail,
+  parseJsonPreservingBigIds,
   sanitizeFromDisplayName,
+  selectLedgerRowsToRevoke,
+  toPositiveInt64Id,
   verifyShopifyWebhookHmac,
+  type OrderCardLedgerRecord,
 } from "./fulfillment";
 
 async function signShopifyPayload(payload: string, secret: string): Promise<string> {
@@ -76,7 +82,7 @@ describe("Shopify order fulfillment helpers", () => {
 
     expect(cards).toHaveLength(2);
     expect(cards[0]).toEqual({
-      lineItemId: 111,
+      lineItemId: "111",
       templateSlug: "sunlit-shutters",
       title: "Sunlit Shutters",
       quantity: 2,
@@ -87,7 +93,7 @@ describe("Shopify order fulfillment helpers", () => {
       recipientEmail: "maya.chen@example.com",
     });
     expect(cards[1]).toEqual({
-      lineItemId: 333,
+      lineItemId: "333",
       templateSlug: "paper-boat",
       title: "Paper Boat",
       quantity: 25,
@@ -162,5 +168,183 @@ describe("Shopify order fulfillment helpers", () => {
     expect(normalizeFulfillmentTextSize("small")).toBe("small");
     expect(normalizeFulfillmentTextSize("L")).toBe("large");
     expect(normalizeFulfillmentTextSize("unknown")).toBe("medium");
+  });
+
+  it("distinguishes real browsers from link-preview bots and empty user agents", () => {
+    expect(
+      isLikelyPreviewBot(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
+      ),
+    ).toBe(false);
+    expect(
+      isLikelyPreviewBot(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+      ),
+    ).toBe(false);
+    expect(isLikelyPreviewBot(null)).toBe(true);
+    expect(isLikelyPreviewBot("")).toBe(true);
+    expect(isLikelyPreviewBot("Slackbot-LinkExpanding 1.0")).toBe(true);
+    expect(isLikelyPreviewBot("WhatsApp/2.24.10")).toBe(true);
+    expect(isLikelyPreviewBot("facebookexternalhit/1.1")).toBe(true);
+    expect(isLikelyPreviewBot("HeadlessChrome/131.0.0.0")).toBe(true);
+    expect(isLikelyPreviewBot("curl/8.7.1")).toBe(true);
+  });
+
+  it("formats and sanitizes first-open notification subjects safely", () => {
+    expect(formatFirstOpenEmailSubject("Maya")).toBe("Maya just opened your little moment");
+    expect(formatFirstOpenEmailSubject('Alex\r\n"Boss" <admin>')).toBe(
+      "Alex Boss admin just opened your little moment",
+    );
+    expect(formatFirstOpenEmailSubject("   ")).toBe("Your recipient just opened your little moment");
+  });
+
+  it("revokes all active cards on orders/cancelled and stays idempotent on retries", () => {
+    const ledger: OrderCardLedgerRecord[] = [
+      {
+        shopifyOrderId: 5001,
+        lineItemId: 101,
+        itemIndex: 0,
+        cardInstanceId: "uuid-1",
+        revokedAt: null,
+        revokedReason: null,
+      },
+      {
+        shopifyOrderId: 5001,
+        lineItemId: 101,
+        itemIndex: 1,
+        cardInstanceId: "uuid-2",
+        revokedAt: "2026-12-31T01:00:00.000Z",
+        revokedReason: "refunds/create:900",
+      },
+      {
+        shopifyOrderId: 5001,
+        lineItemId: 102,
+        itemIndex: 0,
+        cardInstanceId: "uuid-3",
+        revokedAt: null,
+        revokedReason: null,
+      },
+    ];
+
+    const result = selectLedgerRowsToRevoke("orders/cancelled", { id: 5001 }, ledger);
+    expect(result.topic).toBe("orders/cancelled");
+    expect(result.revokedReason).toBe("orders/cancelled");
+    expect(result.orderId).toBe("5001");
+    expect(result.alreadyRevoked).toBe(1);
+    expect(result.rowsToRevoke.map((r) => `${r.lineItemId}:${r.itemIndex}`)).toEqual([
+      "101:0",
+      "102:0",
+    ]);
+  });
+
+  it("handles partial refunds, retry idempotency, subsequent partial refunds, and courtesy dollar refunds", () => {
+    const baseLedger: OrderCardLedgerRecord[] = [
+      {
+        shopifyOrderId: 6001,
+        lineItemId: 201,
+        itemIndex: 0,
+        cardInstanceId: "uuid-a",
+        revokedAt: null,
+        revokedReason: null,
+      },
+      {
+        shopifyOrderId: 6001,
+        lineItemId: 201,
+        itemIndex: 1,
+        cardInstanceId: "uuid-b",
+        revokedAt: null,
+        revokedReason: null,
+      },
+      {
+        shopifyOrderId: 6001,
+        lineItemId: 202,
+        itemIndex: 0,
+        cardInstanceId: "uuid-c",
+        revokedAt: null,
+        revokedReason: null,
+      },
+    ];
+
+    // 1. Courtesy partial dollar refund with empty refund_line_items -> preserves all active cards
+    const goodwill = selectLedgerRowsToRevoke(
+      "refunds/create",
+      { id: 700, order_id: 6001, refund_line_items: [] },
+      baseLedger,
+    );
+    expect(goodwill.rowsToRevoke).toEqual([]);
+    expect(goodwill.alreadyRevoked).toBe(0);
+
+    // 2. First partial refund (1 of 2 units on line 201) -> revokes highest index (201:1) only
+    const firstRefund = selectLedgerRowsToRevoke(
+      "refunds/create",
+      { id: 701, order_id: 6001, refund_line_items: [{ line_item_id: 201, quantity: 1 }] },
+      baseLedger,
+    );
+    expect(firstRefund.revokedReason).toBe("refunds/create:701");
+    expect(firstRefund.rowsToRevoke.map((r) => `${r.lineItemId}:${r.itemIndex}`)).toEqual(["201:1"]);
+
+    // Simulate DB after refund 701 is applied
+    const afterFirstRefund: OrderCardLedgerRecord[] = baseLedger.map((row) =>
+      row.lineItemId === 201 && row.itemIndex === 1
+        ? { ...row, cardInstanceId: null, revokedAt: "2026-12-31T02:00:00.000Z", revokedReason: "refunds/create:701" }
+        : row,
+    );
+
+    // 3. Exact retry of refund 701 -> idempotent (0 new revocations, does NOT touch 201:0!)
+    const retryFirst = selectLedgerRowsToRevoke(
+      "refunds/create",
+      { id: 701, order_id: 6001, refund_line_items: [{ line_item_id: 201, quantity: 1 }] },
+      afterFirstRefund,
+    );
+    expect(retryFirst.rowsToRevoke).toEqual([]);
+    expect(retryFirst.alreadyRevoked).toBe(1);
+
+    // 4. Separate second partial refund 702 (for the remaining unit of line 201) -> revokes 201:0, preserves 202:0
+    const secondRefund = selectLedgerRowsToRevoke(
+      "refunds/create",
+      { id: 702, order_id: 6001, refund_line_items: [{ line_item_id: 201, quantity: 1 }] },
+      afterFirstRefund,
+    );
+    expect(secondRefund.revokedReason).toBe("refunds/create:702");
+    expect(secondRefund.rowsToRevoke.map((r) => `${r.lineItemId}:${r.itemIndex}`)).toEqual(["201:0"]);
+  });
+
+  it("preserves 18-digit 64-bit Shopify test/production IDs without Number.MAX_SAFE_INTEGER precision loss", () => {
+    const rawWebhook = JSON.stringify({
+      id: 0,
+      order_id: 0,
+      refund_line_items: [{ line_item_id: 0, quantity: 1 }],
+    })
+      .replace('"id":0', '"id":890088186047892307')
+      .replace('"order_id":0', '"order_id":820982911946154508')
+      .replace('"line_item_id":0', '"line_item_id":866550311766439029');
+
+    const parsed = parseJsonPreservingBigIds(rawWebhook) as {
+      id: unknown;
+      order_id: unknown;
+      refund_line_items: Array<{ line_item_id: unknown; quantity: number }>;
+    };
+
+    expect(toPositiveInt64Id(parsed.id)).toBe("890088186047892307");
+    expect(toPositiveInt64Id(parsed.order_id)).toBe("820982911946154508");
+    expect(toPositiveInt64Id(parsed.refund_line_items[0].line_item_id)).toBe("866550311766439029");
+    expect(toPositiveInt64Id("9223372036854775807")).toBe("9223372036854775807");
+    expect(toPositiveInt64Id("9223372036854775808")).toBeNull();
+    expect(toPositiveInt64Id("0")).toBeNull();
+
+    const ledger: OrderCardLedgerRecord[] = [
+      {
+        shopifyOrderId: "820982911946154508",
+        lineItemId: "866550311766439029",
+        itemIndex: 0,
+        cardInstanceId: "uuid-big-1",
+        revokedAt: null,
+        revokedReason: null,
+      },
+    ];
+    const selection = selectLedgerRowsToRevoke("refunds/create", parsed, ledger);
+    expect(selection.orderId).toBe("820982911946154508");
+    expect(selection.revokedReason).toBe("refunds/create:890088186047892307");
+    expect(selection.rowsToRevoke).toHaveLength(1);
   });
 });

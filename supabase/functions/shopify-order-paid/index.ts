@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SIMPLE_EMAIL_PATTERN = /^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]{2,}$/;
+const MAX_PG_BIGINT_STR = "9223372036854775807";
 const MAX_QUANTITY_PER_LINE = 25;
 const PAID_RETENTION_DAYS = 365;
 const DEFAULT_STOREFRONT_BASE_URL = "https://tpe8yv-se.myshopify.com";
@@ -110,6 +111,42 @@ function issueAccessToken(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return bytesToBase64Url(bytes);
+}
+
+function isWithinPgBigInt(digits: string): boolean {
+  if (!/^[1-9]\d{0,18}$/.test(digits)) return false;
+  return digits.length < MAX_PG_BIGINT_STR.length || digits <= MAX_PG_BIGINT_STR;
+}
+
+function parseJsonPreservingBigIds(rawJson: string): unknown {
+  const reviver = (
+    _key: string,
+    value: unknown,
+    context?: { source?: string },
+  ): unknown => {
+    if (
+      typeof value === "number" &&
+      !Number.isSafeInteger(value) &&
+      typeof context?.source === "string" &&
+      isWithinPgBigInt(context.source)
+    ) {
+      return context.source;
+    }
+    return value;
+  };
+  return JSON.parse(rawJson, reviver as (key: string, value: unknown) => unknown);
+}
+
+function toPositiveInt64Id(value: unknown): string | null {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return isWithinPgBigInt(trimmed) ? trimmed : null;
+  }
+  if (typeof value === "number" && Number.isFinite(value) && Number.isInteger(value) && value > 0) {
+    const digits = String(value);
+    return isWithinPgBigInt(digits) ? digits : null;
+  }
+  return null;
 }
 
 function cleanText(value: unknown, maxLen: number, fallback: string): string {
@@ -325,13 +362,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   let order: ShopifyOrderPayload;
   try {
-    order = JSON.parse(new TextDecoder().decode(rawBody)) as ShopifyOrderPayload;
+    order = parseJsonPreservingBigIds(new TextDecoder().decode(rawBody)) as ShopifyOrderPayload;
   } catch {
     return respond(400, { error: "Malformed order payload." });
   }
 
-  const orderId = typeof order.id === "number" ? order.id : Number(order.id);
-  if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+  const orderId = toPositiveInt64Id(order.id);
+  if (!orderId) {
     return respond(400, { error: "Missing valid Shopify order ID." });
   }
 
@@ -363,8 +400,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const createdLinks: CreatedKeepsakeLink[] = [];
 
   for (const item of lineItems) {
-    const lineItemId = typeof item.id === "number" ? item.id : Number(item.id);
-    if (!Number.isSafeInteger(lineItemId) || lineItemId <= 0) continue;
+    const lineItemId = toPositiveInt64Id(item.id);
+    if (!lineItemId) continue;
 
     const props = readPropertiesMap(item.properties);
     const templateSlug = (props.get("_Template") ?? "").trim().toLowerCase();
@@ -434,6 +471,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         return respond(500, { error: "Card creation did not return an ID." });
       }
 
+      const normalizedBuyerEmail = normalizeRecipientEmail(buyerEmail);
       const ledgerUrl = new URL("/rest/v1/shopify_order_cards", supabaseUrl);
       const ledgerRes = await fetch(ledgerUrl, {
         method: "POST",
@@ -444,6 +482,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
           item_index: itemIndex,
           shopify_order_name: orderName,
           template_slug: templateSlug,
+          card_title: title,
+          buyer_email: normalizedBuyerEmail,
           card_instance_id: cardInstanceId,
         }),
       });
