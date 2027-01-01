@@ -513,6 +513,20 @@ ${assetMapEntries}
         body: { type: "TEXT", value: readFileSync(join(THEME_SRC, "assets", "lm-favicon.svg"), "utf8") },
       },
       {
+        filename: "assets/lm-envelope-sealed.webp",
+        body: {
+          type: "BASE64",
+          value: readFileSync(join(REPO_ROOT, "public", "email", "envelope-sealed-cutout.webp")).toString("base64"),
+        },
+      },
+      {
+        filename: "assets/lm-brand-seal.png",
+        body: {
+          type: "BASE64",
+          value: readFileSync(join(REPO_ROOT, "public", "email", "brand-seal.png")).toString("base64"),
+        },
+      },
+      {
         filename: "assets/atelier-paperie.css",
         body: { type: "TEXT", value: readFileSync(join(THEME_SRC, "assets", "atelier-paperie.css"), "utf8") },
       },

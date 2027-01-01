@@ -1,12 +1,28 @@
 {% layout 'keepsake' %}
 
-<div class="lm-keepsake-root" id="lm-keepsake-root" data-lm-keepsake-endpoint="https://zrgnwwrfrchhgmznbblb.supabase.co/functions/v1/get-card">
-  <div class="lm-keepsake-state" id="lm-keepsake-loading">
+<div
+  class="lm-keepsake-root"
+  id="lm-keepsake-root"
+  data-lm-keepsake-endpoint="https://zrgnwwrfrchhgmznbblb.supabase.co/functions/v1/get-card"
+  data-lm-envelope-url="{{ 'lm-envelope-sealed.webp' | asset_url }}"
+  data-lm-seal-url="{{ 'lm-brand-seal.png' | asset_url }}"
+>
+  <div class="lm-keepsake-state" id="lm-keepsake-loading" aria-busy="true">
+    <div class="lm-keepsake-glow" aria-hidden="true"></div>
     <div class="lm-keepsake-panel">
-      <p class="lm-keepsake-mark">little moments</p>
-      <h1 class="lm-keepsake-title">Opening your card…</h1>
-      <p class="lm-keepsake-copy">Just a moment.</p>
+      <img
+        class="lm-keepsake-envelope"
+        src="{{ 'lm-envelope-sealed.webp' | asset_url }}"
+        alt=""
+        width="224"
+        height="162"
+      >
+      <p class="lm-keepsake-loading-copy">Unsealing your envelope…</p>
+      <div class="lm-keepsake-dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
     </div>
+    <span class="lm-keepsake-brand">little moments</span>
   </div>
 </div>
 
@@ -16,6 +32,8 @@
     if (!root) return;
 
     const endpoint = root.getAttribute('data-lm-keepsake-endpoint') || '';
+    const envelopeUrl = root.getAttribute('data-lm-envelope-url') || '';
+    const sealUrl = root.getAttribute('data-lm-seal-url') || '';
     const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
     const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -43,8 +61,23 @@
       const state = document.createElement('div');
       state.className = 'lm-keepsake-state';
 
+      const glow = document.createElement('div');
+      glow.className = 'lm-keepsake-glow';
+      glow.setAttribute('aria-hidden', 'true');
+      state.appendChild(glow);
+
       const panel = document.createElement('div');
       panel.className = 'lm-keepsake-panel';
+
+      if (sealUrl) {
+        const seal = document.createElement('img');
+        seal.className = 'lm-keepsake-seal';
+        seal.src = sealUrl;
+        seal.alt = '';
+        seal.width = 54;
+        seal.height = 54;
+        panel.appendChild(seal);
+      }
 
       const mark = document.createElement('p');
       mark.className = 'lm-keepsake-mark';
@@ -96,13 +129,50 @@
       if (!activeHandle && root.querySelector('#lm-keepsake-loading')) {
         return;
       }
-      renderState('Opening your card…', 'Just a moment.', {
-        showRetry: false,
-        showHome: false,
-      });
-      if (root.firstElementChild) {
-        root.firstElementChild.id = 'lm-keepsake-loading';
+      clearRoot();
+      const state = document.createElement('div');
+      state.className = 'lm-keepsake-state';
+      state.id = 'lm-keepsake-loading';
+      state.setAttribute('aria-busy', 'true');
+
+      const glow = document.createElement('div');
+      glow.className = 'lm-keepsake-glow';
+      glow.setAttribute('aria-hidden', 'true');
+      state.appendChild(glow);
+
+      const panel = document.createElement('div');
+      panel.className = 'lm-keepsake-panel';
+
+      if (envelopeUrl) {
+        const img = document.createElement('img');
+        img.className = 'lm-keepsake-envelope';
+        img.src = envelopeUrl;
+        img.alt = '';
+        img.width = 224;
+        img.height = 162;
+        panel.appendChild(img);
       }
+
+      const copy = document.createElement('p');
+      copy.className = 'lm-keepsake-loading-copy';
+      copy.textContent = 'Unsealing your envelope…';
+      panel.appendChild(copy);
+
+      const dots = document.createElement('div');
+      dots.className = 'lm-keepsake-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 3; i += 1) {
+        dots.appendChild(document.createElement('span'));
+      }
+      panel.appendChild(dots);
+
+      const brand = document.createElement('span');
+      brand.className = 'lm-keepsake-brand';
+      brand.textContent = 'little moments';
+
+      state.appendChild(panel);
+      state.appendChild(brand);
+      root.appendChild(state);
     }
 
     function showUnavailable(title, message, allowRetry) {
