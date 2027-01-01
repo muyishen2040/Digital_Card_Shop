@@ -43,8 +43,10 @@
   class="lm-studio"
   data-lm-studio
   data-lm-slug="{{ template_slug | escape }}"
+  data-lm-title="{{ product.title | escape }}"
   data-lm-cta-label="{{ cta_label | escape }}"
   data-lm-is-free="{% if product.price == 0 %}true{% else %}false{% endif %}"
+  data-lm-staging-endpoint="{{ section.settings.staging_send_endpoint | escape }}"
 >
   <div class="lm-studio__inner">
     <nav class="lm-studio__crumb" aria-label="Breadcrumb">
@@ -247,6 +249,79 @@
           </button>
           <div class="lm-add-status" data-lm-status aria-live="polite"></div>
         </form>
+
+        {%- if section.settings.enable_staging_test_send -%}
+          <details class="lm-staging-send" data-lm-staging-send>
+            <summary class="lm-staging-send__summary">
+              <span>Staging test send <span class="lm-staging-send__tag">Tester only</span></span>
+            </summary>
+            <div class="lm-staging-send__body">
+              <p class="lm-staging-send__note">
+                Temporary staging tool to bypass Shopify trial checkout. Uses the To, From, Message, Text size, Keep active, and optional Recipient email above.
+              </p>
+
+              <div class="lm-field">
+                <label for="lm-staging-buyer-email">Your email (copy &amp; open alert)</label>
+                <input
+                  id="lm-staging-buyer-email"
+                  type="email"
+                  maxlength="120"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  data-lm-staging-buyer-email
+                >
+              </div>
+
+              <div class="lm-field">
+                <label for="lm-staging-passcode">Tester passcode</label>
+                <div class="lm-staging-send__pass-row">
+                  <input
+                    id="lm-staging-passcode"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Enter beta passcode"
+                    data-lm-staging-passcode
+                  >
+                  <button type="button" class="lm-staging-send__toggle" data-lm-staging-toggle-pass>
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <div class="lm-form-error" data-lm-staging-error role="alert" aria-live="assertive" hidden></div>
+
+              <button type="button" class="lm-staging-send__btn" data-lm-staging-submit>
+                Send test card (skip checkout)
+              </button>
+
+              <div class="lm-staging-send__result" data-lm-staging-result role="status" aria-live="polite" hidden>
+                <p class="lm-staging-send__result-title" data-lm-staging-result-title></p>
+                <p class="lm-staging-send__result-copy" data-lm-staging-result-copy></p>
+                <input
+                  type="text"
+                  readonly
+                  class="lm-staging-send__link-input"
+                  aria-label="Private test card link"
+                  data-lm-staging-link-input
+                >
+                <div class="lm-staging-send__result-actions">
+                  <button type="button" class="lm-staging-send__copy" data-lm-staging-copy>
+                    Copy private link
+                  </button>
+                  <a
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="lm-staging-send__open"
+                    data-lm-staging-open
+                  >
+                    Open card ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+          </details>
+        {%- endif -%}
 
         <div class="lm-details-accordion">
           <details>
@@ -888,6 +963,200 @@
       });
     }
 
+    // Temporary staging-only direct send (bypass Shopify trial checkout)
+    const stagingBox = studio.querySelector('[data-lm-staging-send]');
+    if (stagingBox) {
+      const STAGING_PASS_KEY = 'lm_staging_send_passcode_v1';
+      const STAGING_EMAIL_KEY = 'lm_staging_buyer_email_v1';
+      const stagingEndpoint =
+        (studio.getAttribute('data-lm-staging-endpoint') || '').trim() ||
+        'https://zrgnwwrfrchhgmznbblb.supabase.co/functions/v1/send-beta-card';
+      const cardTitle = studio.getAttribute('data-lm-title') || 'Little Moments Card';
+
+      const buyerEmailInput = stagingBox.querySelector('[data-lm-staging-buyer-email]');
+      const passInput = stagingBox.querySelector('[data-lm-staging-passcode]');
+      const togglePassBtn = stagingBox.querySelector('[data-lm-staging-toggle-pass]');
+      const stagingSubmitBtn = stagingBox.querySelector('[data-lm-staging-submit]');
+      const stagingErrorEl = stagingBox.querySelector('[data-lm-staging-error]');
+      const stagingResultEl = stagingBox.querySelector('[data-lm-staging-result]');
+      const stagingResultTitle = stagingBox.querySelector('[data-lm-staging-result-title]');
+      const stagingResultCopy = stagingBox.querySelector('[data-lm-staging-result-copy]');
+      const stagingLinkInput = stagingBox.querySelector('[data-lm-staging-link-input]');
+      const stagingCopyBtn = stagingBox.querySelector('[data-lm-staging-copy]');
+      const stagingOpenLink = stagingBox.querySelector('[data-lm-staging-open]');
+
+      try {
+        const savedPass = window.localStorage.getItem(STAGING_PASS_KEY);
+        if (savedPass && passInput) passInput.value = savedPass;
+        const savedBuyer = window.localStorage.getItem(STAGING_EMAIL_KEY);
+        if (savedBuyer && buyerEmailInput) buyerEmailInput.value = savedBuyer;
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+
+      if (togglePassBtn && passInput) {
+        togglePassBtn.addEventListener('click', function () {
+          const showing = passInput.type === 'text';
+          passInput.type = showing ? 'password' : 'text';
+          togglePassBtn.textContent = showing ? 'Show' : 'Hide';
+        });
+      }
+
+      if (stagingLinkInput) {
+        stagingLinkInput.addEventListener('focus', function () {
+          stagingLinkInput.select();
+        });
+      }
+
+      if (stagingCopyBtn && stagingLinkInput) {
+        stagingCopyBtn.addEventListener('click', async function () {
+          const link = stagingLinkInput.value || '';
+          if (!link) return;
+          try {
+            await navigator.clipboard.writeText(link);
+            stagingCopyBtn.textContent = 'Copied!';
+            window.setTimeout(function () {
+              stagingCopyBtn.textContent = 'Copy private link';
+            }, 2200);
+          } catch (e) {
+            stagingLinkInput.select();
+          }
+        });
+      }
+
+      function showStagingError(msg, focusEl) {
+        if (stagingErrorEl) {
+          stagingErrorEl.textContent = msg;
+          stagingErrorEl.hidden = false;
+        }
+        if (focusEl && typeof focusEl.focus === 'function') {
+          focusEl.focus();
+        }
+      }
+
+      function parseKeepActiveToDays(val) {
+        const s = String(val || '').trim().toLowerCase();
+        if (s === '24 hours' || s === '1 day') return 1;
+        if (s === '3 days') return 3;
+        return 7;
+      }
+
+      if (stagingSubmitBtn) {
+        stagingSubmitBtn.addEventListener('click', async function () {
+          clearError();
+          if (stagingErrorEl) {
+            stagingErrorEl.hidden = true;
+            stagingErrorEl.textContent = '';
+          }
+          if (stagingResultEl) stagingResultEl.hidden = true;
+
+          const toVal = toInput ? toInput.value.trim() : '';
+          const fromVal = fromInput ? fromInput.value.trim() : '';
+          const msgVal = msgInput ? msgInput.value.trim() : '';
+          const recipientVal = emailInput ? emailInput.value.trim() : '';
+          const buyerVal = buyerEmailInput ? buyerEmailInput.value.trim() : '';
+          const passVal = passInput ? passInput.value.trim() : '';
+
+          if (!toVal) {
+            showFieldError(toInput, 'Please add who this card is for in the To field.');
+            return;
+          }
+          if (!fromVal) {
+            showFieldError(fromInput, 'Please add your sign-off in the From field.');
+            return;
+          }
+          if (!msgVal) {
+            showFieldError(msgInput, 'Please write a short message for your card.');
+            return;
+          }
+          if (recipientVal && !EMAIL_RE.test(recipientVal)) {
+            if (emailDetails) emailDetails.open = true;
+            showFieldError(emailInput, 'Please enter a valid recipient email address, or leave it blank.');
+            return;
+          }
+          if (buyerVal && !EMAIL_RE.test(buyerVal)) {
+            showStagingError('Please enter a valid email address in Your email, or leave it blank.', buyerEmailInput);
+            return;
+          }
+          if (!passVal) {
+            showStagingError('Please enter your tester passcode to send.', passInput);
+            return;
+          }
+
+          const defaultBtnText = 'Send test card (skip checkout)';
+          stagingSubmitBtn.disabled = true;
+          stagingSubmitBtn.textContent = 'Sending test card…';
+
+          try {
+            const body = {
+              passcode: passVal,
+              templateSlug: slug,
+              title: cardTitle,
+              recipientName: toVal,
+              senderName: fromVal,
+              message: msgVal,
+              textSize: draft.textSize || 'medium',
+              retentionDays: parseKeepActiveToDays(draft.keepActive),
+            };
+            if (buyerVal) body.buyerEmail = buyerVal;
+            if (recipientVal) body.recipientEmail = recipientVal;
+
+            const res = await fetch(stagingEndpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+              cache: 'no-store',
+            });
+            const data = await res.json().catch(function () { return {}; });
+            if (!res.ok) {
+              throw new Error(
+                (data && typeof data.error === 'string' && data.error) ||
+                'Could not send the test card right now.'
+              );
+            }
+            if (!data || typeof data.keepsakeUrl !== 'string' || !data.keepsakeUrl) {
+              throw new Error('Card was created, but no private link was returned.');
+            }
+
+            try {
+              window.localStorage.setItem(STAGING_PASS_KEY, passVal);
+              if (buyerVal) window.localStorage.setItem(STAGING_EMAIL_KEY, buyerVal);
+            } catch (e) {
+              // Ignore storage restrictions
+            }
+
+            if (stagingResultTitle) {
+              stagingResultTitle.textContent = cardTitle + ' is ready';
+            }
+            if (stagingResultCopy) {
+              const parts = [];
+              if (data.recipientEmailSent && recipientVal) {
+                parts.push('Gift email sent to ' + recipientVal + '.');
+              }
+              if (data.senderEmailSent && buyerVal) {
+                parts.push('Confirmation sent to ' + buyerVal + ' (plus a one-time alert when opened).');
+              }
+              if (!parts.length) {
+                parts.push('Private password-free link created — copy or open below.');
+              }
+              stagingResultCopy.textContent = parts.join(' ');
+            }
+            if (stagingLinkInput) stagingLinkInput.value = data.keepsakeUrl;
+            if (stagingOpenLink) stagingOpenLink.setAttribute('href', data.keepsakeUrl);
+            if (stagingCopyBtn) stagingCopyBtn.textContent = 'Copy private link';
+            if (stagingResultEl) stagingResultEl.hidden = false;
+          } catch (err) {
+            showStagingError(
+              (err && err.message) ? err.message : 'Something went wrong — please try again.'
+            );
+          } finally {
+            stagingSubmitBtn.disabled = false;
+            stagingSubmitBtn.textContent = defaultBtnText;
+          }
+        });
+      }
+    }
+
     // Quick Preview Modal for Related Cards Shelf
     const modal = document.getElementById('lm-studio-quick-modal');
     const modalDialog = modal ? modal.querySelector('.lm-modal-dialog') : null;
@@ -1002,7 +1271,21 @@
 {% schema %}
 {
   "name": "Boutique Product Studio",
-  "settings": [],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_staging_test_send",
+      "label": "Staging: show tester direct-send panel",
+      "default": true,
+      "info": "Temporary staging tool to send real test cards while trial checkout is locked. Uncheck before launching your public store."
+    },
+    {
+      "type": "text",
+      "id": "staging_send_endpoint",
+      "label": "Staging direct-send endpoint",
+      "default": "https://zrgnwwrfrchhgmznbblb.supabase.co/functions/v1/send-beta-card"
+    }
+  ],
   "presets": [
     { "name": "Boutique Product Studio" }
   ]
