@@ -9,26 +9,51 @@
 {%- assign everyday_count = everyday_col.products_count | default: 0 -%}
 {%- assign total_count = animals_count | plus: birthday_count | plus: postcards_count | plus: everyday_count -%}
 
-{%- assign hero_cat = all_products['peek-a-boo-cat'] -%}
-{%- assign hero_lantern = all_products['paper-lantern'] -%}
-{%- assign hero_patisserie = all_products['patisserie-box'] -%}
+{%- assign hero_paris = all_products['city-postcard-paris'] -%}
 {%- assign hero_kyoto = all_products['city-postcard-kyoto'] -%}
+{%- assign hero_lantern = all_products['paper-lantern'] -%}
+{%- assign hero_cat = all_products['peek-a-boo-cat'] -%}
+{%- assign hero_patisserie = all_products['patisserie-box'] -%}
+{%- assign hero_morning = all_products['morning-pour'] -%}
+{%- assign hero_shiba = all_products['shiba-mailman'] -%}
+{%- assign flank_hamster = all_products['hamster-stash'] -%}
+{%- assign flank_cake = all_products['cake-ribbon-pull'] -%}
 
-{%- assign hero_cat_img = '' -%}
-{%- if hero_cat and hero_cat.featured_image -%}
-  {%- assign hero_cat_img = hero_cat.featured_image | image_url: width: 600 -%}
+{%- assign hero_paris_img = '' -%}
+{%- if hero_paris and hero_paris.featured_image -%}
+  {%- assign hero_paris_img = hero_paris.featured_image | image_url: width: 600 -%}
+{%- endif -%}
+{%- assign hero_kyoto_img = '' -%}
+{%- if hero_kyoto and hero_kyoto.featured_image -%}
+  {%- assign hero_kyoto_img = hero_kyoto.featured_image | image_url: width: 600 -%}
 {%- endif -%}
 {%- assign hero_lantern_img = '' -%}
 {%- if hero_lantern and hero_lantern.featured_image -%}
   {%- assign hero_lantern_img = hero_lantern.featured_image | image_url: width: 600 -%}
 {%- endif -%}
+{%- assign hero_cat_img = '' -%}
+{%- if hero_cat and hero_cat.featured_image -%}
+  {%- assign hero_cat_img = hero_cat.featured_image | image_url: width: 600 -%}
+{%- endif -%}
 {%- assign hero_patisserie_img = '' -%}
 {%- if hero_patisserie and hero_patisserie.featured_image -%}
   {%- assign hero_patisserie_img = hero_patisserie.featured_image | image_url: width: 600 -%}
 {%- endif -%}
-{%- assign hero_kyoto_img = '' -%}
-{%- if hero_kyoto and hero_kyoto.featured_image -%}
-  {%- assign hero_kyoto_img = hero_kyoto.featured_image | image_url: width: 600 -%}
+{%- assign hero_morning_img = '' -%}
+{%- if hero_morning and hero_morning.featured_image -%}
+  {%- assign hero_morning_img = hero_morning.featured_image | image_url: width: 600 -%}
+{%- endif -%}
+{%- assign hero_shiba_img = '' -%}
+{%- if hero_shiba and hero_shiba.featured_image -%}
+  {%- assign hero_shiba_img = hero_shiba.featured_image | image_url: width: 600 -%}
+{%- endif -%}
+{%- assign flank_hamster_img = '' -%}
+{%- if flank_hamster and flank_hamster.featured_image -%}
+  {%- assign flank_hamster_img = flank_hamster.featured_image | image_url: width: 320 -%}
+{%- endif -%}
+{%- assign flank_cake_img = '' -%}
+{%- if flank_cake and flank_cake.featured_image -%}
+  {%- assign flank_cake_img = flank_cake.featured_image | image_url: width: 320 -%}
 {%- endif -%}
 
 {% render 'lm-card-asset-map' %}
@@ -36,113 +61,119 @@
 {{ 'little-moments-cards.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'little-moments-cards.js' | asset_url }}" defer></script>
 
-<section class="lm-shop" data-lm-shop data-lm-active-filter="all">
-  <!-- COMPACT FRAMED SPLIT HERO -->
+<section
+  class="lm-shop"
+  data-lm-shop
+  data-lm-active-filter="all"
+  data-lm-feedback-endpoint="{{ section.settings.feedback_endpoint | escape }}"
+>
+  <!-- FRAMED EDITORIAL HERO WITH ENVELOPE & STAMP FLANKS + 7-CARD SWAPPING FAN -->
   <div class="lm-hero">
-    <div class="lm-hero__inner">
-      <div class="lm-hero__copy">
+    <div class="lm-hero__masthead">
+      <div class="lm-hero__flank lm-hero__flank--left" aria-hidden="true">
+        <img
+          class="lm-hero__flank-env"
+          src="{{ 'lm-envelope-sealed.webp' | asset_url }}"
+          alt=""
+          width="176"
+          height="136"
+          loading="eager"
+        >
+        <span class="lm-hero__flank-caption">Arrives wax-sealed</span>
+      </div>
+
+      <div class="lm-hero__center-col">
         <p class="lm-hero__eyebrow">Free while we&apos;re in beta</p>
         <h1 class="lm-hero__title">Cards you <em>actually open.</em></h1>
-        <p class="lm-hero__lead">
-          Pick an illustrated card, write your note inside, and share a private link. No app, no account.
+        <p class="lm-hero__lead lm-balanced">
+          Pick an illustrated card, write your note inside, and send a wax-sealed email straight to their inbox.
         </p>
         <div class="lm-hero__actions">
-          <a href="#lm-catalog" class="lm-btn-primary">Browse {{ total_count }} cards</a>
-          <a href="#lm-receiver" class="lm-link-underlined">See what your friend gets →</a>
+          <a href="#lm-catalog" class="lm-btn-primary">Browse the collection</a>
+          <a href="#lm-receiver" class="lm-btn-outline">See what they receive &rarr;</a>
         </div>
-        <ul class="lm-hero__trust" aria-label="Key benefits">
-          <li>✓ Free to send</li>
-          <li>✓ Works on any phone</li>
-          <li>✓ Email alert when opened</li>
-        </ul>
       </div>
 
-      <div class="lm-hero__stage">
-        <div class="lm-hero__preview-col">
-          <div class="lm-hero__card-frame" data-lm-hero-frame>
-            {%- if hero_cat_img != blank -%}
-              <img
-                class="lm-hero__card-fallback"
-                src="{{ hero_cat_img }}"
-                alt="Peek-a-Boo Cat Box card preview"
-                width="220"
-                height="293"
-                loading="eager"
-                fetchpriority="high"
-                data-lm-hero-img
-              >
-            {%- endif -%}
-            <div class="lm-hero__card-live" data-lm-hero-mount></div>
-          </div>
-          <div class="lm-hero__stage-controls">
-            <button type="button" class="lm-hero__stage-btn" data-lm-hero-replay>Replay</button>
-            <button type="button" class="lm-hero__stage-btn" data-lm-hero-full-preview>Full preview ↗</button>
-          </div>
+      <div class="lm-hero__flank lm-hero__flank--right" aria-hidden="true">
+        <div class="lm-hero__stamp-pair">
+          {%- if flank_hamster_img != blank -%}
+            <img src="{{ flank_hamster_img }}" alt="" width="78" height="104" loading="eager">
+          {%- endif -%}
+          {%- if flank_cake_img != blank -%}
+            <img src="{{ flank_cake_img }}" alt="" width="78" height="104" loading="eager">
+          {%- endif -%}
         </div>
-
-        <div class="lm-hero__switcher" role="group" aria-label="Preview featured cards">
-          <button
-            type="button"
-            class="lm-hero__pick is-active"
-            aria-pressed="true"
-            data-lm-hero-pick
-            data-lm-slug="peek-a-boo-cat"
-            data-lm-title="Peek-a-Boo Cat Box"
-            data-lm-url="{{ hero_cat.url | default: '/products/peek-a-boo-cat' }}"
-            data-lm-img="{{ hero_cat_img | escape }}"
-          >
-            <span class="lm-hero__pick-name">Peek-a-Boo Cat</span>
-            <span class="lm-hero__pick-cat">Cute Animals</span>
-          </button>
-          <button
-            type="button"
-            class="lm-hero__pick"
-            aria-pressed="false"
-            data-lm-hero-pick
-            data-lm-slug="paper-lantern"
-            data-lm-title="Paper Lantern"
-            data-lm-url="{{ hero_lantern.url | default: '/products/paper-lantern' }}"
-            data-lm-img="{{ hero_lantern_img | escape }}"
-          >
-            <span class="lm-hero__pick-name">Paper Lantern</span>
-            <span class="lm-hero__pick-cat">Everyday</span>
-          </button>
-          <button
-            type="button"
-            class="lm-hero__pick"
-            aria-pressed="false"
-            data-lm-hero-pick
-            data-lm-slug="patisserie-box"
-            data-lm-title="Patisserie Box"
-            data-lm-url="{{ hero_patisserie.url | default: '/products/patisserie-box' }}"
-            data-lm-img="{{ hero_patisserie_img | escape }}"
-          >
-            <span class="lm-hero__pick-name">Patisserie Box</span>
-            <span class="lm-hero__pick-cat">Birthday</span>
-          </button>
-          <button
-            type="button"
-            class="lm-hero__pick"
-            aria-pressed="false"
-            data-lm-hero-pick
-            data-lm-slug="city-postcard-kyoto"
-            data-lm-title="Kyoto"
-            data-lm-url="{{ hero_kyoto.url | default: '/products/city-postcard-kyoto' }}"
-            data-lm-img="{{ hero_kyoto_img | escape }}"
-          >
-            <span class="lm-hero__pick-name">Kyoto</span>
-            <span class="lm-hero__pick-cat">City Postcards</span>
-          </button>
-          <a
-            href="{{ hero_cat.url | default: '/products/peek-a-boo-cat' }}"
-            class="lm-hero__personalize-link"
-            data-lm-hero-link
-          >
-            Personalize this card →
-          </a>
-        </div>
+        <span class="lm-hero__flank-caption">Hand-painted art inside</span>
       </div>
     </div>
+
+    <!-- 7-CARD SWAPPING FANNED GALLERY -->
+    <div class="lm-fan-stage" data-lm-fan-stage aria-label="Featured interactive cards">
+      <button type="button" class="lm-fan-card lm-fan-outer lm-fan-l3" data-lm-fan-slot="0" aria-label="Spotlight Paris">
+        <img src="{{ hero_paris_img }}" alt="Paris" width="178" height="237" loading="eager">
+        <span class="lm-fan-card__label">Paris</span>
+      </button>
+
+      <button type="button" class="lm-fan-card lm-fan-mid lm-fan-l2" data-lm-fan-slot="1" aria-label="Spotlight Kyoto">
+        <img src="{{ hero_kyoto_img }}" alt="Kyoto" width="198" height="264" loading="eager">
+        <span class="lm-fan-card__label">Kyoto</span>
+      </button>
+
+      <button type="button" class="lm-fan-card lm-fan-inner lm-fan-l1" data-lm-fan-slot="2" aria-label="Spotlight Paper Lantern">
+        <img src="{{ hero_lantern_img }}" alt="Paper Lantern" width="218" height="291" loading="eager">
+        <span class="lm-fan-card__label">Paper Lantern</span>
+      </button>
+
+      <div class="lm-fan-center">
+        <div class="lm-fan-center__frame" data-lm-hero-frame>
+          {%- if hero_cat_img != blank -%}
+            <img
+              class="lm-fan-center__fallback"
+              src="{{ hero_cat_img }}"
+              alt="Peek-a-Boo Cat card preview"
+              width="270"
+              height="360"
+              loading="eager"
+              fetchpriority="high"
+              data-lm-hero-img
+            >
+          {%- endif -%}
+          <div class="lm-fan-center__live" data-lm-hero-mount></div>
+        </div>
+        <div class="lm-fan-center__bar">
+          <div class="lm-fan-center__meta">
+            <strong class="lm-fan-center__name" data-lm-hero-name>Peek-a-Boo Cat</strong>
+            <span class="lm-fan-center__cat" data-lm-hero-cat>Cute Animals</span>
+          </div>
+          <div class="lm-fan-center__controls">
+            <button type="button" class="lm-fan-mini-btn" data-lm-hero-replay>Replay</button>
+            <button type="button" class="lm-fan-mini-btn" data-lm-hero-full-preview aria-label="Open full preview">Preview &#x2197;</button>
+            <a
+              href="{{ hero_cat.url | default: '/products/peek-a-boo-cat' }}"
+              class="lm-fan-personalize-pill"
+              data-lm-hero-link
+            >Personalize &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="lm-fan-card lm-fan-inner lm-fan-r1" data-lm-fan-slot="4" aria-label="Spotlight Patisserie Box">
+        <img src="{{ hero_patisserie_img }}" alt="Patisserie Box" width="218" height="291" loading="eager">
+        <span class="lm-fan-card__label">Patisserie Box</span>
+      </button>
+
+      <button type="button" class="lm-fan-card lm-fan-mid lm-fan-r2" data-lm-fan-slot="5" aria-label="Spotlight Morning Pour">
+        <img src="{{ hero_morning_img }}" alt="Morning Pour" width="198" height="264" loading="eager">
+        <span class="lm-fan-card__label">Morning Pour</span>
+      </button>
+
+      <button type="button" class="lm-fan-card lm-fan-outer lm-fan-r3" data-lm-fan-slot="6" aria-label="Spotlight Shiba Mailman">
+        <img src="{{ hero_shiba_img }}" alt="Shiba Mailman" width="178" height="237" loading="eager">
+        <span class="lm-fan-card__label">Shiba Mailman</span>
+      </button>
+    </div>
+
+    <p class="lm-fan-hint">Click any side card to swap it into the spotlight &middot; tap the center card to try it</p>
   </div>
 
   <!-- UNIFIED STICKY FILTER & SEARCH BAR -->
@@ -403,52 +434,161 @@
         </div>
         <div class="lm-how__card">
           <span class="lm-how__num">03</span>
-          <h3 class="lm-how__title">Share the link</h3>
-          <p class="lm-how__copy">Send the private link by text or email, and get an alert when your friend opens it.</p>
+          <h3 class="lm-how__title">Send it wax-sealed</h3>
+          <p class="lm-how__copy">We email your friend a sealed invite straight to their inbox and alert you when they open it.</p>
         </div>
       </div>
     </section>
 
-    <!-- FRAMED WARM-ESPRESSO RECEIVER PREVIEW CARD -->
+    <!-- MERGED INTERACTIVE 3-STEP RECEIVER SHOWCASE -->
     <section class="lm-receiver" id="lm-receiver" aria-labelledby="lm-receiver-heading">
       <div class="lm-receiver__copy">
         <p class="lm-receiver__eyebrow">What your friend sees</p>
-        <h2 class="lm-receiver__title" id="lm-receiver-heading">Just your card. No ads, no clutter.</h2>
-        <p class="lm-receiver__desc">
-          Your private link opens straight to their illustrated card on any phone or computer. No account, no app to install, and nothing in the way of your note.
+        <h2 class="lm-receiver__title lm-balanced" id="lm-receiver-heading">Just your card. No ads, no clutter.</h2>
+        <p class="lm-receiver__desc lm-balanced">
+          From the wax-sealed email to the full-screen reveal, every step feels personal on any phone or laptop.
         </p>
-        <a href="/pages/card#demo=paper-lantern" class="lm-btn-primary">Try a demo card</a>
+
+        <div class="lm-receiver__steps" role="group" aria-label="Receiver experience steps">
+          <button type="button" class="lm-step-row" data-lm-step-btn="1" aria-pressed="false">
+            <span class="lm-step-row__num">1</span>
+            <span class="lm-step-row__body">
+              <span class="lm-step-row__title">Wax-sealed email invite</span>
+              <span class="lm-step-row__desc">Arrives in your name, keeping the card inside a surprise.</span>
+            </span>
+          </button>
+
+          <button type="button" class="lm-step-row is-active" data-lm-step-btn="2" aria-pressed="true">
+            <span class="lm-step-row__num">2</span>
+            <span class="lm-step-row__body">
+              <span class="lm-step-row__title">Full-screen interactive reveal</span>
+              <span class="lm-step-row__desc">Tap, pop, pour, or squish — no account or app required.</span>
+            </span>
+          </button>
+
+          <button type="button" class="lm-step-row" data-lm-step-btn="3" aria-pressed="false">
+            <span class="lm-step-row__num">3</span>
+            <span class="lm-step-row__body">
+              <span class="lm-step-row__title">One quiet open alert</span>
+              <span class="lm-step-row__desc">We email you once the moment your friend opens it.</span>
+            </span>
+          </button>
+        </div>
+
+        <a href="/pages/card#demo=paper-lantern" class="lm-btn-primary">Try a demo card &#x2197;</a>
       </div>
 
-      <div class="lm-receiver__visual">
-        <div class="lm-halo-stage">
-          {%- if hero_lantern_img != blank -%}
-            <img
-              class="lm-halo-stage__glow"
-              src="{{ hero_lantern_img }}"
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-            >
-            <div class="lm-halo-stage__card">
-              <img
-                src="{{ hero_lantern_img }}"
-                alt="Paper Lantern card on a dark warm background"
-                width="220"
-                height="293"
-                loading="lazy"
-              >
-            </div>
-          {%- endif -%}
-          <div class="lm-open-toast" role="status" aria-label="Example open alert notification">
-            <span class="lm-open-toast__dot" aria-hidden="true"></span>
-            <div class="lm-open-toast__body">
-              <p class="lm-open-toast__title">Maya just opened your card</p>
-              <p class="lm-open-toast__sub">Your Paper Lantern card was just opened.</p>
-            </div>
+      <div class="lm-collage-col">
+        <div class="lm-collage-stage" data-lm-collage-stage data-step="2">
+          <div class="lm-collage-halo" aria-hidden="true"></div>
+
+          <div
+            class="lm-c-piece lm-piece-email"
+            data-lm-step-piece="1"
+            role="button"
+            tabindex="0"
+            aria-label="Preview step 1: wax-sealed email invite"
+          >
+            <img class="lm-piece-email__seal" src="{{ 'lm-brand-seal.png' | asset_url }}" alt="" width="32" height="32" loading="lazy">
+            <img class="lm-piece-email__env" src="{{ 'lm-envelope-sealed.jpg' | asset_url }}" alt="Sealed cotton envelope" width="160" height="120" loading="lazy">
+            <h4>Alex sent you a card</h4>
+            <p class="lm-balanced">There&apos;s an interactive <strong>Paper Lantern</strong> card waiting for you.</p>
+            <span class="lm-piece-email__cta">Open your card &rarr;</span>
+          </div>
+
+          <div
+            class="lm-c-piece lm-piece-card"
+            data-lm-step-piece="2"
+            role="button"
+            tabindex="0"
+            aria-label="Preview step 2: full-screen interactive card"
+          >
+            {%- if hero_lantern_img != blank -%}
+              <img src="{{ hero_lantern_img }}" alt="Paper Lantern interactive card" width="244" height="325" loading="lazy">
+            {%- endif -%}
+          </div>
+
+          <div
+            class="lm-c-piece lm-piece-alert"
+            data-lm-step-piece="3"
+            role="button"
+            tabindex="0"
+            aria-label="Preview step 3: quiet open alert email"
+          >
+            <img class="lm-piece-alert__env" src="{{ 'lm-envelope-opened.jpg' | asset_url }}" alt="Opened cotton envelope" width="130" height="96" loading="lazy">
+            <span class="lm-piece-alert__pill">Just Opened</span>
+            <h4>Maya just opened your card</h4>
+            <p class="lm-balanced">Your <strong>Paper Lantern</strong> card arrived safely and was just read.</p>
           </div>
         </div>
+
+        <div class="lm-collage-tabs" role="tablist" aria-label="Preview each delivery step">
+          <button type="button" class="lm-collage-tab" role="tab" aria-selected="false" data-lm-step-tab="1">1. The Email</button>
+          <button type="button" class="lm-collage-tab is-active" role="tab" aria-selected="true" data-lm-step-tab="2">2. The Card</button>
+          <button type="button" class="lm-collage-tab" role="tab" aria-selected="false" data-lm-step-tab="3">3. Open Alert</button>
+        </div>
       </div>
+    </section>
+
+    <!-- FEEDBACK & CARD REQUEST BAND -->
+    <section class="lm-feedback-band" id="lm-feedback" aria-labelledby="lm-feedback-heading">
+      <div class="lm-feedback-copy">
+        <p class="lm-feedback-eyebrow">Beta feedback</p>
+        <h2 class="lm-feedback-title lm-balanced" id="lm-feedback-heading">What should we paint next?</h2>
+        <p class="lm-feedback-lead lm-balanced">
+          Suggest a city, cute animal, or occasion to illustrate next, or share any note to help us improve.
+        </p>
+        <div class="lm-feedback-seal-note">
+          <img src="{{ 'lm-brand-seal.png' | asset_url }}" alt="" width="28" height="28" loading="lazy">
+          <span>Every note goes straight to the maker.</span>
+        </div>
+      </div>
+
+      <form class="lm-feedback-form" data-lm-feedback-form novalidate>
+        <div class="lm-topic-row" role="group" aria-label="Note topic">
+          <button type="button" class="lm-topic-chip is-active" aria-pressed="true" data-lm-topic="card-idea">Card idea</button>
+          <button type="button" class="lm-topic-chip" aria-pressed="false" data-lm-topic="feedback">Feedback</button>
+        </div>
+
+        <label for="lm-feedback-message" class="lm-sr-only">Your note or card idea</label>
+        <textarea
+          id="lm-feedback-message"
+          class="lm-fb-textarea"
+          name="message"
+          rows="3"
+          maxlength="1500"
+          required
+          placeholder="Share a card idea or tell us what we can make better..."
+          data-lm-feedback-message
+        ></textarea>
+
+        <input
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+          class="lm-sr-only"
+          data-lm-feedback-honeypot
+        >
+
+        <div class="lm-fb-row">
+          <label for="lm-feedback-email" class="lm-sr-only">Your email (optional)</label>
+          <input
+            id="lm-feedback-email"
+            class="lm-fb-input"
+            type="email"
+            name="replyEmail"
+            maxlength="120"
+            autocomplete="email"
+            placeholder="Your email (optional, if you'd like a reply)"
+            data-lm-feedback-email
+          >
+          <button type="submit" class="lm-btn-primary lm-fb-submit" data-lm-feedback-submit>Send note</button>
+        </div>
+
+        <p class="lm-fb-status" data-lm-feedback-status role="status" aria-live="polite" hidden></p>
+      </form>
     </section>
   </div>
 </section>
@@ -515,18 +655,72 @@
     window.addEventListener('resize', scheduleHeaderSync, { passive: true });
     window.addEventListener('load', scheduleHeaderSync, { once: true });
 
-    // 1. Hero interactive live card preview + 4-card switcher
+    // 1. 7-Card Swapping Fanned Gallery with live interactive center spotlight
+    const FAN_CARDS = [
+      {
+        slug: 'city-postcard-paris',
+        name: 'Paris',
+        cat: 'City Postcards',
+        url: {{ hero_paris.url | default: '/products/city-postcard-paris' | json }},
+        img: {{ hero_paris_img | json }}
+      },
+      {
+        slug: 'city-postcard-kyoto',
+        name: 'Kyoto',
+        cat: 'City Postcards',
+        url: {{ hero_kyoto.url | default: '/products/city-postcard-kyoto' | json }},
+        img: {{ hero_kyoto_img | json }}
+      },
+      {
+        slug: 'paper-lantern',
+        name: 'Paper Lantern',
+        cat: 'Everyday',
+        url: {{ hero_lantern.url | default: '/products/paper-lantern' | json }},
+        img: {{ hero_lantern_img | json }}
+      },
+      {
+        slug: 'peek-a-boo-cat',
+        name: 'Peek-a-Boo Cat',
+        cat: 'Cute Animals',
+        url: {{ hero_cat.url | default: '/products/peek-a-boo-cat' | json }},
+        img: {{ hero_cat_img | json }}
+      },
+      {
+        slug: 'patisserie-box',
+        name: 'Patisserie Box',
+        cat: 'Birthday',
+        url: {{ hero_patisserie.url | default: '/products/patisserie-box' | json }},
+        img: {{ hero_patisserie_img | json }}
+      },
+      {
+        slug: 'morning-pour',
+        name: 'Morning Pour',
+        cat: 'Everyday',
+        url: {{ hero_morning.url | default: '/products/morning-pour' | json }},
+        img: {{ hero_morning_img | json }}
+      },
+      {
+        slug: 'shiba-mailman',
+        name: 'Shiba Mailman',
+        cat: 'Cute Animals',
+        url: {{ hero_shiba.url | default: '/products/shiba-mailman' | json }},
+        img: {{ hero_shiba_img | json }}
+      }
+    ];
+
+    const fanSlots = [0, 1, 2, 3, 4, 5, 6];
+    const fanButtons = Array.from(shop.querySelectorAll('[data-lm-fan-slot]'));
     const heroMountEl = shop.querySelector('[data-lm-hero-mount]');
     const heroImgEl = shop.querySelector('[data-lm-hero-img]');
+    const heroNameEl = shop.querySelector('[data-lm-hero-name]');
+    const heroCatEl = shop.querySelector('[data-lm-hero-cat]');
     const heroLinkEl = shop.querySelector('[data-lm-hero-link]');
     const heroReplayBtn = shop.querySelector('[data-lm-hero-replay]');
     const heroFullPreviewBtn = shop.querySelector('[data-lm-hero-full-preview]');
-    const heroPicks = Array.from(shop.querySelectorAll('[data-lm-hero-pick]'));
 
-    const initialHeroPick = heroPicks.find(function (p) { return p.classList.contains('is-active'); }) || heroPicks[0];
-    let heroSlug = (initialHeroPick && initialHeroPick.getAttribute('data-lm-slug')) || 'peek-a-boo-cat';
-    let heroTitle = (initialHeroPick && initialHeroPick.getAttribute('data-lm-title')) || 'Peek-a-Boo Cat Box';
-    let heroUrl = (initialHeroPick && initialHeroPick.getAttribute('data-lm-url')) || '/products/peek-a-boo-cat';
+    let heroSlug = FAN_CARDS[fanSlots[3]].slug;
+    let heroTitle = FAN_CARDS[fanSlots[3]].name;
+    let heroUrl = FAN_CARDS[fanSlots[3]].url;
     let heroHandle = null;
 
     function mountHeroCard(slug) {
@@ -546,6 +740,49 @@
       });
     }
 
+    function renderFanSlots(remountCenter) {
+      fanButtons.forEach(function (btn) {
+        const slotIdx = Number(btn.getAttribute('data-lm-fan-slot'));
+        const card = FAN_CARDS[fanSlots[slotIdx]];
+        if (!card) return;
+        const img = btn.querySelector('img');
+        const label = btn.querySelector('.lm-fan-card__label');
+        if (img && card.img) {
+          img.setAttribute('src', card.img);
+          img.setAttribute('alt', card.name);
+        }
+        if (label) label.textContent = card.name;
+        btn.setAttribute('aria-label', 'Spotlight ' + card.name);
+      });
+
+      const center = FAN_CARDS[fanSlots[3]];
+      if (!center) return;
+      heroTitle = center.name;
+      heroUrl = center.url;
+      if (heroImgEl && center.img) {
+        heroImgEl.setAttribute('src', center.img);
+        heroImgEl.setAttribute('alt', center.name + ' card preview');
+      }
+      if (heroNameEl) heroNameEl.textContent = center.name;
+      if (heroCatEl) heroCatEl.textContent = center.cat;
+      if (heroLinkEl) heroLinkEl.setAttribute('href', center.url);
+
+      if (remountCenter) {
+        mountHeroCard(center.slug);
+      }
+    }
+
+    fanButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const slotIdx = Number(btn.getAttribute('data-lm-fan-slot'));
+        if (!Number.isInteger(slotIdx) || slotIdx === 3) return;
+        const prevCenter = fanSlots[3];
+        fanSlots[3] = fanSlots[slotIdx];
+        fanSlots[slotIdx] = prevCenter;
+        renderFanSlots(true);
+      });
+    });
+
     if (window.LittleMomentsCards) {
       mountHeroCard(heroSlug);
     } else {
@@ -556,33 +793,6 @@
         if (!heroHandle && window.LittleMomentsCards) mountHeroCard(heroSlug);
       }, { once: true });
     }
-
-    heroPicks.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const slug = btn.getAttribute('data-lm-slug') || 'peek-a-boo-cat';
-        const img = btn.getAttribute('data-lm-img') || '';
-        const title = btn.getAttribute('data-lm-title') || '';
-        const url = btn.getAttribute('data-lm-url') || '';
-
-        heroTitle = title || heroTitle;
-        heroUrl = url || heroUrl;
-
-        heroPicks.forEach(function (p) {
-          const active = p === btn;
-          p.classList.toggle('is-active', active);
-          p.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-
-        if (heroImgEl && img) {
-          heroImgEl.setAttribute('src', img);
-          heroImgEl.setAttribute('alt', title + ' card preview');
-        }
-        if (heroLinkEl && url) {
-          heroLinkEl.setAttribute('href', url);
-        }
-        mountHeroCard(slug);
-      });
-    });
 
     if (heroReplayBtn) {
       heroReplayBtn.addEventListener('click', function () {
@@ -790,7 +1000,139 @@
 
     syncAllShelves();
 
-    // 4. Choreographed Quick Preview Modal with focus management & focus trap
+    // 4. Merged 3-Step Interactive Receiver Collage
+    const collageStage = shop.querySelector('[data-lm-collage-stage]');
+    const stepButtons = Array.from(shop.querySelectorAll('[data-lm-step-btn]'));
+    const stepTabs = Array.from(shop.querySelectorAll('[data-lm-step-tab]'));
+    const stepPieces = Array.from(shop.querySelectorAll('[data-lm-step-piece]'));
+
+    function setReceiverStep(stepNum) {
+      const target = String(stepNum);
+      if (collageStage) collageStage.setAttribute('data-step', target);
+      stepButtons.forEach(function (btn) {
+        const active = btn.getAttribute('data-lm-step-btn') === target;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      stepTabs.forEach(function (tab) {
+        const active = tab.getAttribute('data-lm-step-tab') === target;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+
+    stepButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setReceiverStep(btn.getAttribute('data-lm-step-btn') || '2');
+      });
+    });
+
+    stepTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        setReceiverStep(tab.getAttribute('data-lm-step-tab') || '2');
+      });
+    });
+
+    stepPieces.forEach(function (piece) {
+      piece.addEventListener('click', function () {
+        setReceiverStep(piece.getAttribute('data-lm-step-piece') || '2');
+      });
+      piece.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setReceiverStep(piece.getAttribute('data-lm-step-piece') || '2');
+        }
+      });
+    });
+
+    // 5. Feedback & Card Request Form
+    const fbForm = shop.querySelector('[data-lm-feedback-form]');
+    if (fbForm) {
+      const topicChips = Array.from(fbForm.querySelectorAll('[data-lm-topic]'));
+      const msgEl = fbForm.querySelector('[data-lm-feedback-message]');
+      const emailEl = fbForm.querySelector('[data-lm-feedback-email]');
+      const honeypotEl = fbForm.querySelector('[data-lm-feedback-honeypot]');
+      const submitBtn = fbForm.querySelector('[data-lm-feedback-submit]');
+      const statusEl = fbForm.querySelector('[data-lm-feedback-status]');
+      const endpoint = shop.getAttribute('data-lm-feedback-endpoint') || '';
+      let activeTopic = 'card-idea';
+
+      function showFbStatus(text, isError) {
+        if (!statusEl) return;
+        statusEl.textContent = text;
+        statusEl.classList.toggle('is-error', Boolean(isError));
+        statusEl.classList.toggle('is-success', !isError);
+        statusEl.hidden = false;
+      }
+
+      topicChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeTopic = chip.getAttribute('data-lm-topic') || 'card-idea';
+          topicChips.forEach(function (c) {
+            const active = c === chip;
+            c.classList.toggle('is-active', active);
+            c.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          if (msgEl) {
+            msgEl.placeholder = activeTopic === 'card-idea'
+              ? 'Suggest a city, cute animal, or occasion you would love to see...'
+              : 'Tell us how sending a card felt or what we can make better...';
+          }
+        });
+      });
+
+      fbForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (statusEl) statusEl.hidden = true;
+        const message = msgEl ? msgEl.value.trim() : '';
+        const replyEmail = emailEl ? emailEl.value.trim() : '';
+        const website = honeypotEl ? honeypotEl.value : '';
+
+        if (message.length < 3) {
+          showFbStatus('Please write a short note before sending.', true);
+          if (msgEl) msgEl.focus();
+          return;
+        }
+        if (!endpoint) {
+          showFbStatus('Feedback form endpoint is not configured yet.', true);
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Sending...';
+        }
+
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              topic: activeTopic,
+              message: message,
+              replyEmail: replyEmail || undefined,
+              website: website || undefined,
+            }),
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            showFbStatus(data.error || 'Could not send your note right now. Please try again.', true);
+          } else {
+            if (msgEl) msgEl.value = '';
+            showFbStatus('Thanks — your note went straight to the maker.', false);
+          }
+        } catch (_err) {
+          showFbStatus('Could not reach the server. Please try again in a moment.', true);
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send note';
+          }
+        }
+      });
+    }
+
+    // 6. Choreographed Quick Preview Modal with focus management & focus trap
     const modal = document.getElementById('lm-quick-modal');
     const modalDialog = modal ? modal.querySelector('.lm-modal-dialog') : null;
     const stage = document.getElementById('lm-modal-stage');
@@ -920,7 +1262,14 @@
 {% schema %}
 {
   "name": "Boutique Browse Shop",
-  "settings": [],
+  "settings": [
+    {
+      "type": "text",
+      "id": "feedback_endpoint",
+      "label": "Feedback submission endpoint",
+      "default": "https://zrgnwwrfrchhgmznbblb.supabase.co/functions/v1/submit-feedback"
+    }
+  ],
   "presets": [
     { "name": "Boutique Browse Shop" }
   ]
