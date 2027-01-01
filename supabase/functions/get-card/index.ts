@@ -1,6 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DEFAULT_EMAIL_ASSET_BASE_URL = "https://cards.littlemomentscards.me/email";
+const DEFAULT_STOREFRONT_BASE_URL = "https://littlemomentscards.me";
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://tpe8yv-se.myshopify.com",
 ];
@@ -31,7 +34,20 @@ function escapeHtml(text: string): string {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function resolveEmailAssetBaseUrl(): string {
+  const override = (Deno.env.get("EMAIL_ASSET_BASE_URL") ?? "").trim().replace(/\/+$/, "");
+  if (override && /^https?:\/\//i.test(override)) return override;
+  return DEFAULT_EMAIL_ASSET_BASE_URL;
+}
+
+function resolveShopUrl(): string {
+  const override = (Deno.env.get("STOREFRONT_BASE_URL") ?? "").trim().replace(/\/+$/, "");
+  if (override && /^https?:\/\//i.test(override)) return override;
+  return DEFAULT_STOREFRONT_BASE_URL;
 }
 
 function sanitizeDisplayText(value: string, maxLen: number, fallback: string): string {
@@ -111,7 +127,7 @@ async function notifyBuyerOnFirstOpen(params: {
     patchUrl.searchParams.set("card_instance_id", `eq.${params.cardInstanceId}`);
     patchUrl.searchParams.set("first_opened_at", "is.null");
     patchUrl.searchParams.set("revoked_at", "is.null");
-    patchUrl.searchParams.set("select", "buyer_email,card_title,shopify_order_name");
+    patchUrl.searchParams.set("select", "buyer_email,card_title,shopify_order_name,template_slug");
 
     const patchRes = await fetch(patchUrl, {
       method: "PATCH",
@@ -130,9 +146,10 @@ async function notifyBuyerOnFirstOpen(params: {
       buyer_email?: unknown;
       card_title?: unknown;
       shopify_order_name?: unknown;
+      template_slug?: unknown;
     }>;
     if (!Array.isArray(updated) || updated.length === 0) {
-      return; // Already opened earlier or not a Shopify order card
+      return; // Already opened earlier or not an order card
     }
 
     const row = updated[0];
@@ -149,18 +166,84 @@ async function notifyBuyerOnFirstOpen(params: {
       80,
       "Little Moments",
     );
+    const rawSlug = typeof row.template_slug === "string" ? row.template_slug.trim().toLowerCase() : "";
+    const assetBaseUrl = resolveEmailAssetBaseUrl();
+    const shopUrl = resolveShopUrl();
+    const thumbUrl = SLUG_PATTERN.test(rawSlug) ? `${assetBaseUrl}/cards/${rawSlug}.jpg` : null;
+    const preheader = `Your ${safeCardTitle} card arrived safely and was just opened by ${safeRecipient}.`;
+
+    const cardPillHtml = thumbUrl
+      ? `
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="background-color:#F6EFE7;border:1px solid #E6D9CB;border-radius:12px;margin:0 auto 22px;">
+          <tr>
+            <td style="padding:10px 14px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="40" style="padding-right:12px;">
+                    <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(safeCardTitle)}" width="40" height="53" style="display:block;border-radius:5px;border:1px solid #E2D5C7;" />
+                  </td>
+                  <td align="left" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                    <div style="font-family:Georgia,'Times New Roman',serif;font-size:15px;color:#29211D;">${escapeHtml(safeCardTitle)}</div>
+                    <div style="font-size:12px;color:#7A6A60;">Delivered &amp; opened by ${escapeHtml(safeRecipient)}</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      `
+      : "";
 
     const html = `
-      <div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:34px 28px;background:#f6efe7;color:#29211d;border-radius:14px;text-align:center;">
-        <p style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#b86b53;margin:0 0 10px;">little moments</p>
-        <h1 style="font-size:26px;font-weight:500;line-height:1.25;margin:0 0 14px;">${escapeHtml(safeRecipient)} just opened your card</h1>
-        <p style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.65;color:#5a4d45;margin:0 0 18px;">
-          Thought you&apos;d like to know your <strong>${escapeHtml(safeCardTitle)}</strong> card arrived safely and was just opened.
-        </p>
-        <p style="font-family:system-ui,sans-serif;font-size:13px;color:#7b6c63;margin:0;">
-          We only send this little note once on the first open.
-        </p>
-      </div>
+      <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#F3ECE4;">${escapeHtml(preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3ECE4;margin:0;padding:0;">
+        <tr>
+          <td align="center" style="padding:32px 16px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#FCF9F4;border:1px solid #E6D9CB;border-radius:18px;overflow:hidden;">
+              <tr>
+                <td align="center" style="padding:28px 28px 18px;border-bottom:1px solid #EFE5DA;">
+                  <img src="${escapeHtml(`${assetBaseUrl}/brand-seal.png`)}" alt="little moments" width="46" height="46" style="display:block;border:0;outline:none;margin:0 auto 10px;" />
+                  <div style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.1;letter-spacing:-0.01em;color:#29211D;">
+                    little <span style="font-style:italic;color:#B0644B;">moments</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding:26px 28px 8px;">
+                  <img src="${escapeHtml(`${assetBaseUrl}/envelope-opened.jpg`)}" alt="Opened little moments card envelope" width="224" style="display:block;max-width:100%;height:auto;border:0;margin:0 auto;" />
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding:10px 34px 30px;">
+                  <div style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#E7F1E5;color:#385E3F;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:0 0 12px;">
+                    Just Opened
+                  </div>
+                  <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:400;line-height:1.2;color:#29211D;">
+                    ${escapeHtml(safeRecipient)} just opened your card
+                  </h1>
+                  <p style="margin:0 0 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.68;color:#5B4D44;max-width:400px;">
+                    Thought you&rsquo;d like to know your <strong style="color:#29211D;font-weight:600;">${escapeHtml(safeCardTitle)}</strong> card arrived safely and was just opened.
+                  </p>
+                  ${cardPillHtml}
+                  <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#827268;">
+                    We only send this little note once on the first open.
+                  </p>
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding:20px 28px 24px;background-color:#F6EFE7;border-top:1px solid #EAE0D5;">
+                  <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:13.5px;color:#5B4D44;">
+                    little <span style="font-style:italic;color:#B0644B;">moments</span> &nbsp;&middot;&nbsp; Hand-illustrated interactive cards
+                  </p>
+                  <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#8A7A70;">
+                    <a href="${escapeHtml(shopUrl)}" target="_blank" style="color:#8F523C;text-decoration:underline;">Send another little moment &rarr;</a>
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
     `;
 
     await fetch("https://api.resend.com/emails", {
