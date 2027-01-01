@@ -19,6 +19,9 @@ describe("GeneralArtCard", () => {
     ["rainy-window", "Wipe the misted café windowpane to read the comforting note", GENERAL_ARTWORK_SRCS["rainy-window"], "rainy-window.webp"] as const,
     ["paper-boat", "Launch the lantern-lit origami boat to unfold the note", GENERAL_SPRITE_SRCS.paperBoatWater, GENERAL_SPRITE_SRCS.paperBoatProp] as const,
     ["brass-compass", "Spin the brass compass needle to True North to unfurl the note", GENERAL_SPRITE_SRCS.brassCompassDial, "lmCompassNorth"] as const,
+    ["between-the-pages", "Turn the sage linen sketchbook cover to uncover the pressed flowers and note", GENERAL_ARTWORK_SRCS["between-the-pages"], GENERAL_SPRITE_SRCS.betweenThePagesOpen] as const,
+    ["morning-pour", "Pour warm amber tea into the porcelain cup to reveal the note", GENERAL_ARTWORK_SRCS["morning-pour"], GENERAL_SPRITE_SRCS.morningPourTeapot] as const,
+    ["sun-prism", "Glide across the hanging crystal sun-catcher to cast rainbow light and read the note", GENERAL_ARTWORK_SRCS["sun-prism"], "sun-prism.webp"] as const,
   ])("renders %s with its painted scene, interactive layer, and accessible control", (slug, ariaLabel, sceneSrc, layerMarker) => {
     const html = renderToStaticMarkup(<GeneralArtCard design={slug} content={sample} />);
     expect(html).toContain(ariaLabel);
@@ -33,6 +36,35 @@ describe("GeneralArtCard", () => {
   it("renders the separate painted cork sprite on Here's to You", () => {
     const html = renderToStaticMarkup(<GeneralArtCard design="heres-to-you" content={sample} />);
     expect(html).toContain(GENERAL_SPRITE_SRCS.heresToYouCork);
+  });
+
+  it("wires the open spread and teapot sprites for Between the Pages and Morning Pour", () => {
+    const pagesHtml = renderToStaticMarkup(<GeneralArtCard design="between-the-pages" content={sample} />);
+    expect(pagesHtml).toContain(GENERAL_SPRITE_SRCS.betweenThePagesOpen);
+    expect(pagesHtml).toContain(GENERAL_ARTWORK_SRCS["between-the-pages"]);
+
+    const pourHtml = renderToStaticMarkup(<GeneralArtCard design="morning-pour" content={sample} />);
+    expect(pourHtml).toContain(GENERAL_SPRITE_SRCS.morningPourTeapot);
+    expect(pourHtml).toContain(GENERAL_ARTWORK_SRCS["morning-pour"]);
+  });
+
+  it("renders recipient and sender names verbatim without prepending greetings", () => {
+    for (const slug of ["between-the-pages", "morning-pour", "sun-prism"] as const) {
+      const html = renderToStaticMarkup(
+        <GeneralArtCard
+          design={slug}
+          content={{
+            recipientName: "Alex",
+            senderName: "Sam",
+            message: sample.message,
+          }}
+        />,
+      );
+      expect(html).toContain(">Alex<");
+      expect(html).toContain(">Sam<");
+      expect(html).not.toContain("Dear Alex");
+      expect(html).not.toContain("— Sam");
+    }
   });
 
   it.each(generalArtSlugs)("applies S/M/L text scale cleanly for %s", (slug) => {

@@ -10,7 +10,7 @@ import { SKY_ARTWORK_SRC } from "./sky/SkyCard";
 import { SUNSHINE_ARTWORK_SRC } from "./sunshine/SunshineCard";
 import { WISH_ARTWORK_SRC } from "./wish/WishCard";
 
-/** Resolves any of the 49 published card slugs to its primary `/cards/.../*.webp` path. */
+/** Resolves any published card slug to its primary `/cards/.../*.webp` path. */
 export function getCardPrimaryArtworkPath(slug: string): string | null {
   const template = getCardTemplate(slug);
   if (template?.theme === "city-postcard") {

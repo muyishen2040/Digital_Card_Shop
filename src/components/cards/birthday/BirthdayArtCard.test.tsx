@@ -17,6 +17,9 @@ const expectedSceneAsset: Readonly<Record<(typeof birthdayArtSlugs)[number], str
   "music-box": BIRTHDAY_SPRITE_SRCS.musicBoxLid,
   "wish-balloons": BIRTHDAY_SPRITE_SRCS.wishBalloonsProp,
   "starlight-globe": BIRTHDAY_ARTWORK_SRCS["starlight-globe"],
+  "birthday-pinata": BIRTHDAY_ARTWORK_SRCS["birthday-pinata"],
+  "cake-ribbon-pull": BIRTHDAY_ARTWORK_SRCS["cake-ribbon-pull"],
+  "lucky-year-ticket": BIRTHDAY_ARTWORK_SRCS["lucky-year-ticket"],
 };
 
 const content = {
@@ -78,5 +81,36 @@ describe("Atelier Gouache birthday recipient cards", () => {
       );
       expect(html).toContain(`--card-text-scale:${scale}`);
     }
+  });
+
+  it("renders Star Piñata with 3-swing accessible prompt and verbatim recipient/sender", () => {
+    const html = renderToStaticMarkup(
+      createElement(BirthdayArtCard, { design: "birthday-pinata", content }),
+    );
+    expect(html).toContain("0 of 3 swings");
+    expect(html).not.toContain("Dear Jamie");
+    expect(html).not.toContain("— Taylor");
+  });
+
+  it("renders Cake Ribbon Pull with three silk ribbons and antique-gold charm copy", () => {
+    const html = renderToStaticMarkup(
+      createElement(BirthdayArtCard, { design: "cake-ribbon-pull", content }),
+    );
+    expect(html).toContain("blush rose silk ribbon");
+    expect(html).toContain("dusty sage silk ribbon");
+    expect(html).toContain("antique gold silk ribbon");
+    expect(html).toContain("Golden Star — Big wishes ahead");
+    expect(html).toContain("feTurbulence");
+  });
+
+  it("renders Lucky Year Ticket with debossed letterpress copy, scratch seal, and celebration banner", () => {
+    const html = renderToStaticMarkup(
+      createElement(BirthdayArtCard, { design: "lucky-year-ticket", content }),
+    );
+    expect(html).toContain("BIRTHDAY TICKET");
+    expect(html).toContain("Make a Wish");
+    expect(html).toContain("Scratch the gold seal");
+    expect(html).toContain("Happy Birthday!");
+    expect(html).toContain("✦ Happy Birthday ✦");
   });
 });

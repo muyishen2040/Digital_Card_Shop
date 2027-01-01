@@ -9,6 +9,9 @@ export const generalArtSlugs = [
   "rainy-window",
   "paper-boat",
   "brass-compass",
+  "between-the-pages",
+  "morning-pour",
+  "sun-prism",
 ] as const;
 
 export type GeneralArtSlug = (typeof generalArtSlugs)[number];
@@ -70,6 +73,24 @@ const details: Readonly<Record<GeneralArtSlug, {
     description: "Spin an heirloom brass compass needle to True North and unfurl a coastal map note.",
     occasions: ["friendship", "travel"],
     message: "Wherever this new map leads you, trust your bearings—and remember you always have a true north waiting right back home.",
+  },
+  "between-the-pages": {
+    title: "Between the Pages",
+    description: "Turn the sage linen cover of a botanical sketchbook to uncover pressed flowers and a heartfelt note.",
+    occasions: ["friendship", "everyday"],
+    message: "Saving a pressed flower for this new chapter of yours. Thank you for always making every page brighter—so grateful to have you in my corner.",
+  },
+  "morning-pour": {
+    title: "Morning Pour",
+    description: "Pour warm amber tea from a painted cobalt teapot into a sunlit porcelain cup to reveal a comforting note.",
+    occasions: ["encouragement", "everyday"],
+    message: "Pouring a quiet cup of warmth for your week. Take a slow breath today—you've been carrying a lot so gracefully, and I'm always here.",
+  },
+  "sun-prism": {
+    title: "Catch the Light",
+    description: "Glide across a hanging crystal sun-catcher to drift warm rainbow light flecks across a sunlit archway.",
+    occasions: ["encouragement", "celebration"],
+    message: "Here's a little window prism for bright mornings and new beginnings. Wishing you warmth, ease, and quiet joy in every corner of this season.",
   },
 };
 

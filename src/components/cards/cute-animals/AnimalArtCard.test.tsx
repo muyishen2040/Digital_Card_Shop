@@ -65,7 +65,44 @@ describe("Cute Animal Atelier Gouache cards", () => {
     expect(html).toContain("inert");
   });
 
+  it("wires Sleepy Hedgehog's sleeping nest and awake chamomile sprite without a bottom pill", () => {
+    const html = renderToStaticMarkup(
+      <AnimalArtCard design="hedgehog-hug" content={animalArtDemo["hedgehog-hug"]} />,
+    );
+    expect(html).toContain(ANIMAL_ARTWORK_SRCS["hedgehog-hug"]);
+    expect(html).toContain(ANIMAL_SPRITE_SRCS.hedgehogHugAwake);
+    expect(html).toContain("Big hugs");
+    expect(html).not.toContain("coverPill");
+    expect(html).toContain(">Dear Alex,</h1>");
+    expect(html).toContain(">— Sam</p>");
+  });
+
+  it("renders Chubby Hamster with soft blush layers, verbatim note, and no bottom pill", () => {
+    const html = renderToStaticMarkup(
+      <AnimalArtCard design="hamster-stash" content={animalArtDemo["hamster-stash"]} />,
+    );
+    expect(html).toContain(ANIMAL_ARTWORK_SRCS["hamster-stash"]);
+    expect(html).toContain("Sweet treats");
+    expect(html).not.toContain("coverPill");
+    expect(html).toContain(">Dear Alex,</h1>");
+    expect(html).toContain(">— Sam</p>");
+  });
+
+  it("renders Garden Snail Mail with 3 stone pips, wax-sealed envelope, and no bottom pill", () => {
+    const html = renderToStaticMarkup(
+      <AnimalArtCard design="snail-mail" content={animalArtDemo["snail-mail"]} />,
+    );
+    expect(html).toContain(ANIMAL_ARTWORK_SRCS["snail-mail"]);
+    expect(html).toContain("Worth the wait");
+    expect(html).toContain("snailPips");
+    expect(html).toContain("snailEnvelope");
+    expect(html).not.toContain("coverPill");
+    expect(html).toContain(">Dear Alex,</h1>");
+    expect(html).toContain(">— Sam</p>");
+  });
+
   it("maps every cute animal slug to its cover artwork", () => {
+    expect(animalArtSlugs).toHaveLength(12);
     for (const slug of animalArtSlugs) {
       expect(ANIMAL_ARTWORK_SRCS[slug]).toBe(`/cards/cute-animals/${slug}.webp`);
     }

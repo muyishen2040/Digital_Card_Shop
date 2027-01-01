@@ -80,7 +80,7 @@ export function GeneralTileArt({ slug }: { slug: GeneralArtSlug }) {
     );
   }
 
-  /* Full-bleed Atelier Gouache covers: sunlit-shutters, firefly-jar, rainy-window, paper-boat, brass-compass */
+  /* Full-bleed Atelier Gouache covers */
   const toneClass =
     slug === "sunlit-shutters"
       ? styles.shutters
@@ -90,7 +90,13 @@ export function GeneralTileArt({ slug }: { slug: GeneralArtSlug }) {
           ? styles.rainy
           : slug === "paper-boat"
             ? styles.boat
-            : styles.compass;
+            : slug === "between-the-pages"
+              ? styles.pages
+              : slug === "morning-pour"
+                ? styles.morningPour
+                : slug === "sun-prism"
+                  ? styles.sunPrism
+                  : styles.compass;
 
   return (
     <div className={`${styles.tile} ${toneClass}`} aria-hidden="true">
