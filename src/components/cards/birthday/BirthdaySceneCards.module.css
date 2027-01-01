@@ -832,6 +832,738 @@
 .globeClose { color: #f2d492; }
 .globeFor { color: #fff4d6; background: rgba(14, 22, 44, 0.64); }
 
+/* ================================================================
+   8. STAR PIÑATA — 3-tap pendulum swing + painted confetti burst
+   ================================================================ */
+.pinataBackdrop {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(248, 236, 212, 0.56), transparent 72%),
+    linear-gradient(180deg, #e2d3ba 0%, #d7c4a5 55%, #c7b190 100%);
+}
+.pinataStage {
+  background: #eadec9;
+  container-type: inline-size;
+}
+
+.pinataArtLayer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 4%;
+  transition: transform 0.45s cubic-bezier(.22, 1, .36, 1), filter 0.45s ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pinataStage:not(.open):has(.openBtn:hover) .pinataArtLayer {
+    transform: rotate(-1.4deg) scale(1.035);
+  }
+}
+.pinataTap1 .pinataArtLayer {
+  animation: pinataSwingOne 0.78s cubic-bezier(.24, 1, .36, 1);
+}
+.pinataTap2 .pinataArtLayer {
+  animation: pinataSwingTwo 0.86s cubic-bezier(.22, 1, .36, 1);
+}
+.pinataBurst .pinataArtLayer {
+  animation: pinataBurstPop 0.68s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+@keyframes pinataSwingOne {
+  0% { transform: rotate(0deg) scale(1); }
+  22% { transform: rotate(-4.4deg) scale(1.1); }
+  52% { transform: rotate(3.1deg) scale(1.08); }
+  76% { transform: rotate(-1.4deg) scale(1.04); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+@keyframes pinataSwingTwo {
+  0% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(5.8deg) scale(1.13); }
+  48% { transform: rotate(-4.6deg) scale(1.11); }
+  74% { transform: rotate(2.2deg) scale(1.06); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+@keyframes pinataBurstPop {
+  0% { transform: rotate(0deg) scale(1); filter: brightness(1); }
+  24% { transform: rotate(-2.5deg) scale(1.07); filter: brightness(1.08); }
+  100% { transform: rotate(0deg) scale(1.02); filter: brightness(0.95); }
+}
+
+.pinataGlow {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  width: 58%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) scale(0.55);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 152, 0.72) 0%,
+    rgba(232, 168, 72, 0.34) 44%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.42s ease, transform 0.52s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.pinataTap2 .pinataGlow {
+  opacity: 0.9;
+  transform: translate(-50%, -50%) scale(1.06);
+  animation: pinataWarmPulse 1.8s ease-in-out infinite;
+}
+.pinataBurst .pinataGlow {
+  opacity: 0.55;
+  transform: translate(-50%, -50%) scale(1.26);
+}
+@keyframes pinataWarmPulse {
+  0%, 100% { opacity: 0.78; transform: translate(-50%, -50%) scale(1.02); }
+  50% { opacity: 0.98; transform: translate(-50%, -50%) scale(1.12); }
+}
+
+.pinataCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.pinataPips {
+  position: absolute;
+  top: 4.4%;
+  right: 4.8%;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(255, 250, 241, 0.76);
+  border: 1px solid rgba(162, 108, 64, 0.3);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(96, 62, 34, 0.12);
+  pointer-events: none;
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+.open .pinataPips {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.pinataPip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(154, 100, 62, 0.52);
+  background: rgba(255, 248, 236, 0.7);
+  transition:
+    transform 0.28s cubic-bezier(.22, 1.4, .36, 1),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.pinataPipActive {
+  background: radial-gradient(circle at 35% 30%, #f5d47e, #c86346);
+  border-color: #a84d33;
+  transform: scale(1.18);
+  box-shadow: 0 0 8px rgba(217, 159, 68, 0.7);
+}
+
+.pinataFor {
+  color: #543222;
+  background: rgba(255, 250, 240, 0.86);
+}
+
+.pinataInterior {
+  position: absolute;
+  left: 7.5%;
+  right: 7.5%;
+  top: 14%;
+  max-height: 72%;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.open .pinataInterior { pointer-events: auto; }
+.pinataDeckleNote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 24%, #fffdf8 0%, #f8efe0 72%, #efe0c8 100%);
+  border: 1px solid rgba(188, 128, 86, 0.42);
+  box-shadow:
+    0 22px 42px rgba(74, 44, 24, 0.28),
+    inset 0 0 0 6px #faf2e4,
+    inset 0 0 0 7px rgba(196, 114, 78, 0.34),
+    inset 0 0 0 11px #fdf8ee,
+    inset 0 0 0 12px rgba(126, 150, 123, 0.28);
+  opacity: 0;
+  transform: translateY(20px) scale(0.92);
+  transition: opacity 0.56s ease 0.22s, transform 0.68s cubic-bezier(.22, 1, .36, 1) 0.2s;
+}
+.open .pinataDeckleNote {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.pinataNoteInner {
+  padding: clamp(22px, 4.4cqi, 32px) clamp(20px, 4.2cqi, 28px);
+  text-align: center;
+  color: #4a3123;
+}
+.pinataNoteInner .noteHeading {
+  color: #b55339;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.pinataNoteInner .signature {
+  color: #8c5338;
+  text-align: center;
+}
+.pinataClose {
+  color: #9e533c;
+  top: 14px;
+  right: 14px;
+}
+
+/* ================================================================
+   9. CAKE RIBBON PULL — Living candle flame + 3 silk charm ribbons
+   ================================================================ */
+.cakeBackdrop {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(250, 240, 224, 0.54), transparent 72%),
+    linear-gradient(180deg, #e4d8c5 0%, #d8c9b2 55%, #c7b59c 100%);
+}
+.cakeStage {
+  background: #ece3d2;
+  container-type: inline-size;
+}
+
+.cakeFlameAnchor {
+  position: absolute;
+  left: 50%;
+  top: 15.2%;
+  width: 8%;
+  aspect-ratio: 1 / 1.4;
+  z-index: 11;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.cakeFlameHalo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 340%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 190, 0.78) 0%,
+    rgba(255, 206, 114, 0.34) 40%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  animation: cakeHaloBreath 2.3s ease-in-out infinite;
+  transition: transform 0.2s ease-out, opacity 0.2s ease;
+}
+.cakeFlameDraft .cakeFlameHalo {
+  transform: translate(calc(-50% + var(--cake-draft, 0) * 8px), -50%) scale(1.2);
+  opacity: 0.96;
+}
+.cakeFlameOuter {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 46%;
+  height: 82%;
+  transform-origin: 50% 96%;
+  transform: translateX(-50%) rotate(calc(var(--cake-draft, 0) * 20deg)) skewX(calc(var(--cake-draft, 0) * -10deg));
+  border-radius: 52% 48% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(
+    ellipse at 50% 66%,
+    #fffce6 0%,
+    #ffe38f 44%,
+    rgba(242, 166, 62, 0.78) 78%,
+    rgba(232, 128, 42, 0) 100%
+  );
+  filter: blur(0.45px);
+  animation: cakeFlameSway 2.1s ease-in-out infinite;
+  transition: transform 0.14s ease-out;
+}
+.cakeFlameInner {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 48%;
+  height: 52%;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%;
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    #ffffff 0%,
+    #fff5cc 62%,
+    rgba(255, 220, 128, 0) 100%
+  );
+}
+
+@keyframes cakeFlameSway {
+  0%, 100% {
+    scale: 1 1;
+    rotate: -2deg;
+  }
+  33% {
+    scale: 0.96 1.06;
+    rotate: 2.6deg;
+  }
+  66% {
+    scale: 1.04 0.97;
+    rotate: -1.4deg;
+  }
+}
+@keyframes cakeHaloBreath {
+  0%, 100% { opacity: 0.72; scale: 0.96; }
+  50% { opacity: 0.96; scale: 1.08; }
+}
+
+.cakeRibbonsDeck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 59.5%;
+  bottom: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cakeRibbonsDeck::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 0;
+  height: 12px;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(112, 86, 62, 0.24) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.cakeRibbonBtn {
+  position: absolute;
+  top: 0;
+  width: 24%;
+  height: 84%;
+  transform: translateX(-50%) translateY(var(--ribbon-pull, 0px));
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  transition: transform 0.36s cubic-bezier(.22, 1, .36, 1), opacity 0.42s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cakeRibbonCenter {
+  top: 2.8%;
+}
+.cakeRibbonDragging {
+  cursor: grabbing;
+  transition: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cakeStage:not(.open) .cakeRibbonBtn:not(.cakeRibbonDragging):hover {
+    transform: translateX(-50%) translateY(7px);
+  }
+}
+.cakeRibbonBtn:focus-visible {
+  outline: 2.5px solid #9c6e32;
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+.open .cakeRibbonBtn {
+  opacity: 0.28;
+  pointer-events: none;
+}
+.open .cakeRibbonPulled {
+  opacity: 0.92;
+  transform: translateX(-50%) translateY(20%);
+}
+
+.cakeRibbonSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cakeCharmSwing {
+  transform-box: fill-box;
+  transform-origin: 50% 8%;
+  transition: transform 0.35s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cakeRibbonBtn:hover .cakeCharmSwing {
+    transform: rotate(-4deg);
+  }
+}
+
+.cakeSparkleCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.cakeFor {
+  color: #54352c;
+  background: rgba(255, 250, 244, 0.86);
+  bottom: 3.4%;
+}
+
+.cakeCharmPillWrap {
+  position: absolute;
+  top: 4.4%;
+  left: 6%;
+  right: 6%;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.5s ease 0.16s, transform 0.58s cubic-bezier(.22, 1, .36, 1) 0.14s;
+}
+.open .cakeCharmPillWrap {
+  opacity: 1;
+  transform: translateY(0);
+}
+.cakeCharmPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 252, 245, 0.96), rgba(248, 236, 214, 0.94));
+  border: 1px solid rgba(186, 142, 68, 0.54);
+  box-shadow: 0 8px 22px rgba(76, 48, 26, 0.18);
+  color: #5c3d24;
+}
+.cakeCharmPillIcon {
+  width: 18px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.cakeCharmPillText {
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3cqi, 16px);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cakeInterior {
+  position: absolute;
+  left: 7.5%;
+  right: 7.5%;
+  top: 14.8%;
+  max-height: 72%;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.open .cakeInterior { pointer-events: auto; }
+.cakeNoteCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 28%, #fffcf7 0%, #faefe2 72%, #f1e0ce 100%);
+  border: 1px solid rgba(206, 142, 138, 0.45);
+  box-shadow:
+    0 22px 42px rgba(76, 48, 34, 0.26),
+    inset 0 0 0 6px #fdf5ec,
+    inset 0 0 0 7px rgba(212, 144, 146, 0.46),
+    inset 0 0 0 11px #fffcf7,
+    inset 0 0 0 12px rgba(196, 156, 86, 0.34);
+  opacity: 0;
+  transform: translateY(18px) scale(0.94);
+  transition: opacity 0.56s ease 0.24s, transform 0.66s cubic-bezier(.22, 1, .36, 1) 0.22s;
+}
+.open .cakeNoteCard {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.cakeNoteInner {
+  padding: clamp(22px, 4.4cqi, 30px) clamp(20px, 4cqi, 28px);
+  text-align: center;
+  color: #4c3230;
+}
+.cakeNoteInner .noteHeading {
+  color: #b15858;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.cakeNoteInner .signature {
+  color: #8c5a4d;
+  text-align: center;
+}
+.cakeClose {
+  color: #9e6058;
+  top: 14px;
+  right: 14px;
+}
+
+/* ================================================================
+   10. LUCKY YEAR TICKET — Brushed gold-leaf scratch seal + letterpress
+   ================================================================ */
+.ticketBackdrop {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(28, 88, 68, 0.36), transparent 72%),
+    linear-gradient(180deg, #09261e 0%, #0e382c 55%, #082019 100%);
+}
+.ticketStage {
+  background: #0d372b;
+  container-type: inline-size;
+}
+
+.ticketTopCopy {
+  position: absolute;
+  left: 50%;
+  top: 25.2%;
+  transform: translateX(-50%);
+  width: 48%;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.open .ticketTopCopy { opacity: 0; }
+.ticketKicker {
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(9.5px, 2.5cqi, 14px);
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: #6c532e;
+  text-shadow: 0 1px 0 rgba(255, 252, 242, 0.88), 0 -0.5px 0 rgba(62, 42, 14, 0.22);
+  line-height: 1.25;
+}
+.ticketWish {
+  margin-top: 0.6cqi;
+  font-family: var(--font-fraunces), var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(13px, 3.85cqi, 21px);
+  color: #846534;
+  text-shadow: 0 1px 0 rgba(255, 252, 242, 0.85);
+  line-height: 1.15;
+}
+
+.ticketBottomCopy {
+  position: absolute;
+  left: 50%;
+  top: 68.5%;
+  transform: translateX(-50%);
+  width: 48%;
+  z-index: 8;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.open .ticketBottomCopy { opacity: 0; }
+.ticketPrompt {
+  display: inline-block;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(10.5px, 2.85cqi, 15.5px);
+  letter-spacing: 0.04em;
+  color: #765d38;
+  text-shadow: 0 1px 0 rgba(255, 252, 242, 0.84);
+}
+
+.ticketSealSlot {
+  position: absolute;
+  left: 50%;
+  top: 50.2%;
+  width: 31.2%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  z-index: 14;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 5px rgba(72, 52, 24, 0.24),
+    0 1px 0 rgba(255, 252, 244, 0.8);
+  transition: opacity 0.45s ease;
+}
+.open .ticketSealSlot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ticketSealUnder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12%;
+  text-align: center;
+  background: radial-gradient(circle at 50% 42%, #fdfaf0 0%, #f4ebd8 74%, #e8dcc2 100%);
+  box-shadow: inset 0 2px 8px rgba(84, 62, 28, 0.18);
+  pointer-events: none;
+}
+.ticketSealStar {
+  font-size: clamp(8px, 1.9cqi, 11px);
+  color: #b58d3e;
+  line-height: 1;
+}
+.ticketSealWords {
+  font-family: var(--font-fraunces), var(--font-sunshine-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(11px, 3.25cqi, 18px);
+  line-height: 1.14;
+  color: #795823;
+  text-shadow: 0 1px 0 rgba(255, 252, 242, 0.84);
+}
+
+.ticketFoilCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
+}
+.ticketRevealed .ticketFoilCanvas {
+  opacity: 0;
+}
+
+.ticketFoilSheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--sheen-x, 34%) var(--sheen-y, 28%),
+    rgba(255, 252, 232, 0.65) 0%,
+    rgba(255, 238, 178, 0.24) 28%,
+    transparent 64%
+  );
+  mix-blend-mode: overlay;
+  transition: opacity 0.25s ease;
+}
+
+.ticketSealBtn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ticketSealBtn:active { cursor: grabbing; }
+.ticketSealBtn:focus-visible { outline: 3px solid #fae3b0; outline-offset: -4px; }
+
+.ticketFxCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.ticketFor {
+  color: #f8ecd0;
+  background: rgba(10, 42, 32, 0.74);
+  border: 1px solid rgba(214, 178, 96, 0.36);
+  bottom: 4.5%;
+}
+
+.ticketInterior {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 11.5%;
+  max-height: 77%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.open .ticketInterior { pointer-events: auto; }
+.ticketNoteCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 24%, #fdfaf0 0%, #f5ecda 74%, #eae0c9 100%);
+  border: 1px solid rgba(188, 150, 74, 0.6);
+  box-shadow:
+    0 24px 46px rgba(4, 24, 18, 0.48),
+    inset 0 0 0 6px #f9f2e3,
+    inset 0 0 0 7.5px rgba(184, 146, 70, 0.62),
+    inset 0 0 0 11px #fdfaf0,
+    inset 0 0 0 12px rgba(184, 146, 70, 0.34);
+  opacity: 0;
+  transform: translateY(18px) scale(0.92);
+  transition: opacity 0.56s ease 0.14s, transform 0.68s cubic-bezier(.22, 1, .36, 1) 0.12s;
+}
+.open .ticketNoteCard {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.ticketNoteInner {
+  padding: clamp(22px, 4.4cqi, 30px) clamp(20px, 4.2cqi, 28px);
+  text-align: center;
+  color: #1a382e;
+}
+.ticketNoteBanner {
+  margin: 0 0 8px;
+  padding-left: 24px;
+  padding-right: 24px;
+  font-family: var(--font-sunshine-display), Georgia, serif;
+  font-size: clamp(11px, 2.55cqi, 14px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8a672a;
+}
+.ticketNoteInner .noteHeading {
+  color: #153c2f;
+  padding-left: 22px;
+  padding-right: 22px;
+}
+.ticketNoteInner .signature {
+  color: #7c5c26;
+  text-align: center;
+}
+.ticketClose {
+  color: #7c5c26;
+  top: 14px;
+  right: 14px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .patisserieLid,
   .patisserieNoteInner,
@@ -850,6 +1582,23 @@
   .balloonsSpriteWrap,
   .balloonsVellum,
   .globeInterior,
+  .pinataArtLayer,
+  .pinataGlow,
+  .pinataPips,
+  .pinataPip,
+  .pinataDeckleNote,
+  .cakeFlameHalo,
+  .cakeFlameOuter,
+  .cakeRibbonBtn,
+  .cakeCharmSwing,
+  .cakeCharmPillWrap,
+  .cakeNoteCard,
+  .ticketTopCopy,
+  .ticketBottomCopy,
+  .ticketSealSlot,
+  .ticketFoilCanvas,
+  .ticketFoilSheen,
+  .ticketNoteCard,
   .coverFor,
   .closeDisc {
     transition: none;
@@ -860,7 +1609,11 @@
   .open .mbMusicNote1,
   .open .mbMusicNote2,
   .open .mbMusicNote3,
-  .open .globeScene {
+  .open .globeScene,
+  .pinataTap1 .pinataArtLayer,
+  .pinataTap2 .pinataArtLayer,
+  .pinataBurst .pinataArtLayer,
+  .pinataTap2 .pinataGlow {
     animation: none;
   }
   .open .polaroidPrint {
@@ -894,6 +1647,28 @@
 :global([data-keepsake-frame]) .polaroidFrame {
   max-height: 146px;
   max-height: min(146px, 38cqi);
+}
+
+:global([data-keepsake-frame]) .pinataInterior,
+:global([data-keepsake-frame]) .cakeInterior,
+:global([data-keepsake-frame]) .ticketInterior {
+  left: 6%;
+  right: 6%;
+}
+
+:global([data-keepsake-frame]) .pinataInterior {
+  top: 10%;
+  max-height: 80%;
+}
+
+:global([data-keepsake-frame]) .cakeInterior {
+  top: 15%;
+  max-height: 76%;
+}
+
+:global([data-keepsake-frame]) .ticketInterior {
+  top: 9%;
+  max-height: 82%;
 }
 
 @media (prefers-reduced-motion: reduce) {

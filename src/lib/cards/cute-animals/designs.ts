@@ -10,6 +10,9 @@ export const animalArtSlugs = [
   "baker-bunny",
   "pigeon-post",
   "penguin-slide",
+  "hedgehog-hug",
+  "hamster-stash",
+  "snail-mail",
 ] as const;
 
 export type AnimalArtSlug = (typeof animalArtSlugs)[number];
@@ -87,6 +90,27 @@ const details: Readonly<Record<AnimalArtSlug, {
     description: "Launch a baby emperor penguin into a belly-slide across a snowy hilltop to reveal a cozy winter postcard.",
     occasions: ["friendship", "everyday"],
     message: "Wrapped up a scarf-warm wish and belly-slid all the way down this snowy hill just to brighten your winter afternoon.",
+  },
+  "hedgehog-hug": {
+    title: "Sleepy Hedgehog",
+    coverTitle: "Big hugs",
+    description: "Wake a snoozing baby hedgehog in a mossy chamomile nest to uncurl a warm hug and note.",
+    occasions: ["encouragement", "everyday"],
+    message: "Sending the softest, uncurled-hedgehog hug your way today. Hope you get to slow down, rest, and feel deeply cared for.",
+  },
+  "hamster-stash": {
+    title: "Chubby Hamster",
+    coverTitle: "Sweet treats",
+    description: "Press and squish a rosy-cheeked picnic hamster to pop out painted blossoms and a sweet note.",
+    occasions: ["friendship", "celebration"],
+    message: "Saved the very sweetest picnic treats in my cheeks just for you! Hope today brings sunshine, good snacks, and something joyful.",
+  },
+  "snail-mail": {
+    title: "Garden Snail Mail",
+    coverTitle: "Worth the wait",
+    description: "Tap along mossy garden stepping stones to deliver a garden snail's wax-sealed envelope to the cottage mailbox.",
+    occasions: ["friendship", "everyday"],
+    message: "Sorry this took a scenic detour across the garden—just wanted you to know I'm thinking of you and can't wait to catch up soon.",
   },
 };
 

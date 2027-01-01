@@ -73,6 +73,24 @@ const approvedCardArtwork = [
     sha256: "711d5f836cbac5508839bd036c8590a3247734fb53d2a81acfbcf1340724ab68",
   },
   {
+    collection: "general",
+    slug: "between-the-pages",
+    url: GENERAL_ARTWORK_SRCS["between-the-pages"],
+    sha256: "f8155c3f3edf95f228fcb954aab958f3518af288f1900161f72cc46418c40a4e",
+  },
+  {
+    collection: "general",
+    slug: "morning-pour",
+    url: GENERAL_ARTWORK_SRCS["morning-pour"],
+    sha256: "7ea673852a0d897e268c0beb179f78d7ea03932efc0f95d24a6fa081496dfbcc",
+  },
+  {
+    collection: "general",
+    slug: "sun-prism",
+    url: GENERAL_ARTWORK_SRCS["sun-prism"],
+    sha256: "88186b28380d72414127a0491ff7edf0bf9ee138661f7813f6586ac85902a431",
+  },
+  {
     collection: "birthday",
     slug: "make-a-wish",
     url: WISH_ARTWORK_SRC,
@@ -151,6 +169,24 @@ const approvedCardArtwork = [
     sha256: "91d8d87116b448cbc19d4dc634e7b7e4b18fb33a6f5231eadf6a6cd40d5141bf",
   },
   {
+    collection: "birthday",
+    slug: "birthday-pinata",
+    url: BIRTHDAY_ARTWORK_SRCS["birthday-pinata"],
+    sha256: "936e418ee833a3ee5c5ad53d537b63b3bb07a3adf6292e9f47753f7831ea401c",
+  },
+  {
+    collection: "birthday",
+    slug: "cake-ribbon-pull",
+    url: BIRTHDAY_ARTWORK_SRCS["cake-ribbon-pull"],
+    sha256: "bfe4ad3cfa65cc9d9fb8f55a1cbb87e176785730ca084a6cbf2df0a7fbec5417",
+  },
+  {
+    collection: "birthday",
+    slug: "lucky-year-ticket",
+    url: BIRTHDAY_ARTWORK_SRCS["lucky-year-ticket"],
+    sha256: "1c6116bdb41b74ee01880c10af1e6c99494a0c9e757a7ef88d266f74eb9e5d70",
+  },
+  {
     collection: "cute-animals",
     slug: "peek-a-boo-cat",
     url: ANIMAL_ARTWORK_SRCS["peek-a-boo-cat"],
@@ -203,6 +239,24 @@ const approvedCardArtwork = [
     slug: "penguin-slide",
     url: ANIMAL_ARTWORK_SRCS["penguin-slide"],
     sha256: "1bf88aae05e227cbf9bd67b4ea0c8eca0304f339b5a7333710519dc31915cf03",
+  },
+  {
+    collection: "cute-animals",
+    slug: "hedgehog-hug",
+    url: ANIMAL_ARTWORK_SRCS["hedgehog-hug"],
+    sha256: "e6ec775af9c606a2da5d95ecaf6f8901a1a04cc912f31e80ecb01bcb332caf54",
+  },
+  {
+    collection: "cute-animals",
+    slug: "hamster-stash",
+    url: ANIMAL_ARTWORK_SRCS["hamster-stash"],
+    sha256: "0c937fed43e1bc71f356fabb598a9d9480487f5e01463e26242bb8e8a7a37321",
+  },
+  {
+    collection: "cute-animals",
+    slug: "snail-mail",
+    url: ANIMAL_ARTWORK_SRCS["snail-mail"],
+    sha256: "56a1c7b79fe203880d52a59640d90c3c631163707c65b8fc64ce35d9c80d7f4b",
   },
 ] as const;
 
@@ -307,6 +361,16 @@ const approvedForegroundSprites = [
     name: "brass-compass-dial",
     url: GENERAL_SPRITE_SRCS.brassCompassDial,
     sha256: "b306355a71cc7cf16c9e367132a0df042be9ec62531dfbccf0fc1c070eb85219",
+  },
+  {
+    name: "between-the-pages-open",
+    url: GENERAL_SPRITE_SRCS.betweenThePagesOpen,
+    sha256: "5ac30aed90dda44e6f3ed5eed66ab68325c386bb815a34e8370259dc47457d1b",
+  },
+  {
+    name: "morning-pour-teapot",
+    url: GENERAL_SPRITE_SRCS.morningPourTeapot,
+    sha256: "139c4548be481c90eb9c9fc10636bf0327754d44d3a231818a7dc92c895380ce",
   },
   {
     name: "patisserie-box-lid",
@@ -452,6 +516,11 @@ const approvedForegroundSprites = [
     name: "penguin-slide-sliding",
     url: ANIMAL_SPRITE_SRCS.penguinSlideSliding,
     sha256: "a35d36fbbeb4615b4f1c7cc8a54ecd64e9d54ee7ec47e1897f427291dddfa241",
+  },
+  {
+    name: "hedgehog-hug-awake",
+    url: ANIMAL_SPRITE_SRCS.hedgehogHugAwake,
+    sha256: "8fe95b15e8be4398f90fea9caa37c89b90cb2af0740ac7bb0d0549e2d21b9066",
   },
 ] as const;
 

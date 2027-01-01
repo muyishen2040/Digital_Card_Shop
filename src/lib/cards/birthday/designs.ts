@@ -13,6 +13,9 @@ export const birthdayArtSlugs = [
   "music-box",
   "wish-balloons",
   "starlight-globe",
+  "birthday-pinata",
+  "cake-ribbon-pull",
+  "lucky-year-ticket",
 ] as const;
 
 export type BirthdayArtSlug = (typeof birthdayArtSlugs)[number];
@@ -83,6 +86,21 @@ const details: Readonly<Record<BirthdayArtSlug, {
     title: "Starlight Globe",
     description: "Shake an antique glass starlight dome to swirl golden dust and light up a birthday wish.",
     message: "Wishing you a whole little world of quiet magic, bright candles, and wishes that come true all year long. Happy birthday!",
+  },
+  "birthday-pinata": {
+    title: "Star Piñata",
+    description: "Swing a hand-painted star piñata three times to burst open confetti and reveal a birthday note.",
+    message: "Wishing you a year bursting with loud laughs, sunlit afternoons, and every sweet surprise you've been hoping for. Happy birthday!",
+  },
+  "cake-ribbon-pull": {
+    title: "Cake Ribbon Pull",
+    description: "Pull one of three silk ribbons tucked beneath a frosted celebration cake to draw out a lucky gold charm.",
+    message: "You drew a lucky birthday charm! May this next year bring sweet treats, warm coffee, and wonderful surprises. Happy birthday!",
+  },
+  "lucky-year-ticket": {
+    title: "Lucky Year Ticket",
+    description: "Scratch the brushed gold-leaf seal on a letterpress birthday ticket to reveal your birthday message.",
+    message: "No luck needed—you already make every year brighter just by being in it. Wishing you the happiest day and year ahead!",
   },
 };
 

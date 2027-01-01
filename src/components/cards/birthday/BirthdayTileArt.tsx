@@ -98,7 +98,31 @@ export function BirthdayTileArt({ slug }: { slug: BirthdayArtSlug }) {
     );
   }
 
-  /* Full-bleed Atelier Gouache birthday covers (Velvet Encore, Birthday Bloom, & 7 scene cards) */
+  if (slug === "lucky-year-ticket") {
+    return (
+      <div className={`${styles.tile} ${styles.luckyTicket}`} aria-hidden="true">
+        <Image src={src} alt="" fill sizes="(max-width: 560px) 90vw, 350px" className={styles.cover} unoptimized />
+        <span className={styles.ticketGoldSeal}>
+          <svg className={styles.ticketSealSvg} viewBox="0 0 100 100" fill="none" focusable="false">
+            <circle cx="50" cy="50" r="42" stroke="rgba(104, 70, 20, 0.36)" strokeWidth="1.2" />
+            <circle cx="50" cy="50" r="36" stroke="rgba(255, 248, 218, 0.5)" strokeWidth="1" strokeDasharray="2 4" />
+            <path
+              d="M50 22 L50 78 M22 50 L78 50 M34 34 L66 66 M66 34 L34 66"
+              stroke="rgba(104, 70, 20, 0.38)"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M50 38 L53.5 46.5 L62 50 L53.5 53.5 L50 62 L46.5 53.5 L38 50 L46.5 46.5 Z"
+              fill="rgba(104, 70, 20, 0.4)"
+            />
+          </svg>
+        </span>
+      </div>
+    );
+  }
+
+  /* Full-bleed Atelier Gouache birthday covers (Velvet Encore, Birthday Bloom, & scene cards) */
   const toneClass =
     slug === "velvet-encore"
       ? styles.velvet
@@ -116,7 +140,11 @@ export function BirthdayTileArt({ slug }: { slug: BirthdayArtSlug }) {
                   ? styles.musicBox
                   : slug === "wish-balloons"
                     ? styles.balloons
-                    : styles.globe;
+                    : slug === "birthday-pinata"
+                      ? styles.pinata
+                      : slug === "cake-ribbon-pull"
+                        ? styles.cakeRibbon
+                        : styles.globe;
 
   return (
     <div className={`${styles.tile} ${toneClass}`} aria-hidden="true">

@@ -13,6 +13,9 @@ const TONE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "baker-bunny": styles.bunny,
   "pigeon-post": styles.pigeon,
   "penguin-slide": styles.penguin,
+  "hedgehog-hug": styles.hedgehog,
+  "hamster-stash": styles.hamster,
+  "snail-mail": styles.snail,
 };
 
 /** Full-bleed Atelier Gouache gallery thumbnail with minimalist cover blessing title. */

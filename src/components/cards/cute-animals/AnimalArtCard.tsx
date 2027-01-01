@@ -22,6 +22,9 @@ export const ANIMAL_ARTWORK_SRCS: Readonly<Record<AnimalArtSlug, string>> = {
   "baker-bunny": "/cards/cute-animals/baker-bunny.webp",
   "pigeon-post": "/cards/cute-animals/pigeon-post.webp",
   "penguin-slide": "/cards/cute-animals/penguin-slide.webp",
+  "hedgehog-hug": "/cards/cute-animals/hedgehog-hug.webp",
+  "hamster-stash": "/cards/cute-animals/hamster-stash.webp",
+  "snail-mail": "/cards/cute-animals/snail-mail.webp",
 };
 
 export const ANIMAL_SPRITE_SRCS = {
@@ -44,6 +47,7 @@ export const ANIMAL_SPRITE_SRCS = {
   pigeonPostFlying: "/cards/cute-animals/pigeon-post-flying.webp",
   penguinSlideBg: "/cards/cute-animals/penguin-slide-bg.webp",
   penguinSlideSliding: "/cards/cute-animals/penguin-slide-sliding.webp",
+  hedgehogHugAwake: "/cards/cute-animals/hedgehog-hug-awake.webp",
 } as const;
 
 const LABELS: Readonly<Record<AnimalArtSlug, { card: string; open: string; close: string; status: string }>> = {
@@ -101,6 +105,24 @@ const LABELS: Readonly<Record<AnimalArtSlug, { card: string; open: string; close
     close: "Tuck the winter postcard away",
     status: "Baby penguin waddled in a snow flurry. Winter postcard revealed.",
   },
+  "hedgehog-hug": {
+    card: "Sleepy Hedgehog greeting card",
+    open: "Wake the sleeping baby hedgehog to read the note",
+    close: "Tuck the baby hedgehog back into its nest",
+    status: "Baby hedgehog woke up holding a chamomile flower. Message revealed.",
+  },
+  "hamster-stash": {
+    card: "Chubby Hamster greeting card",
+    open: "Press and squish the chubby hamster to pop out blossoms and read the note",
+    close: "Tuck the picnic note away",
+    status: "Chubby hamster popped painted blossoms from its cheeks. Message revealed.",
+  },
+  "snail-mail": {
+    card: "Garden Snail Mail greeting card",
+    open: "Tap along the garden stepping stones to deliver the wax-sealed letter",
+    close: "Return to the garden snail path",
+    status: "Wax-sealed letter arrived at the cottage mailbox. Message revealed.",
+  },
 };
 
 type BurstParticle = {
@@ -113,7 +135,7 @@ type BurstParticle = {
   color?: string;
   rot?: number;
   vrot?: number;
-  kind?: "feather" | "lavender" | "wax";
+  kind?: "feather" | "lavender" | "wax" | "petal" | "sparkle" | "chamomile" | "dew";
   gold?: boolean;
 };
 
@@ -145,6 +167,67 @@ function drawHeart(
   ctx.restore();
 }
 
+function drawSparkle(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+  alpha: number,
+  rot = 0,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.globalAlpha = Math.max(0, alpha);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, -r);
+  ctx.quadraticCurveTo(r * 0.16, -r * 0.16, r, 0);
+  ctx.quadraticCurveTo(r * 0.16, r * 0.16, 0, r);
+  ctx.quadraticCurveTo(-r * 0.16, r * 0.16, -r, 0);
+  ctx.quadraticCurveTo(-r * 0.16, -r * 0.16, 0, -r);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawDandelionSeed(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  rot: number,
+  alpha: number,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.globalAlpha = Math.max(0, alpha);
+  ctx.strokeStyle = "rgba(128, 108, 78, 0.72)";
+  ctx.lineWidth = 0.9 * scale;
+  ctx.beginPath();
+  ctx.moveTo(0, 4.2 * scale);
+  ctx.lineTo(0, -3.5 * scale);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(116, 92, 60, 0.85)";
+  ctx.beginPath();
+  ctx.ellipse(0, 4.8 * scale, 1.15 * scale, 2.2 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(255, 250, 236, 0.92)";
+  ctx.lineWidth = 0.85 * scale;
+  for (let i = -2; i <= 2; i += 1) {
+    const a = -Math.PI * 0.5 + i * 0.36;
+    ctx.beginPath();
+    ctx.moveTo(0, -3.5 * scale);
+    ctx.lineTo(Math.cos(a) * 5.2 * scale, -3.5 * scale + Math.sin(a) * 5.2 * scale);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 const ROOT_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "peek-a-boo-cat": styles.catRoot,
   "otters-pearl": styles.otterRoot,
@@ -155,6 +238,9 @@ const ROOT_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "baker-bunny": styles.bunnyRoot,
   "pigeon-post": styles.pigeonRoot,
   "penguin-slide": styles.penguinRoot,
+  "hedgehog-hug": styles.hedgehogRoot,
+  "hamster-stash": styles.hamsterRoot,
+  "snail-mail": styles.snailRoot,
 };
 
 const STAGE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
@@ -167,6 +253,9 @@ const STAGE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "baker-bunny": styles.bunnyStage,
   "pigeon-post": styles.pigeonStage,
   "penguin-slide": styles.penguinStage,
+  "hedgehog-hug": styles.hedgehogStage,
+  "hamster-stash": styles.hamsterStage,
+  "snail-mail": styles.snailStage,
 };
 
 const PILL_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
@@ -179,6 +268,9 @@ const PILL_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "baker-bunny": styles.bunnyPill,
   "pigeon-post": styles.pigeonPill,
   "penguin-slide": styles.penguinPill,
+  "hedgehog-hug": "",
+  "hamster-stash": "",
+  "snail-mail": "",
 };
 
 const HEADER_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
@@ -191,6 +283,9 @@ const HEADER_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "baker-bunny": styles.hdrBunny,
   "pigeon-post": styles.hdrPigeon,
   "penguin-slide": styles.hdrPenguin,
+  "hedgehog-hug": styles.hdrHedgehog,
+  "hamster-stash": styles.hdrHamster,
+  "snail-mail": styles.hdrSnail,
 };
 
 const NOTE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
@@ -203,9 +298,12 @@ const NOTE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "baker-bunny": styles.bunnyNote,
   "pigeon-post": styles.pigeonNote,
   "penguin-slide": styles.penguinNote,
+  "hedgehog-hug": styles.hedgehogNote,
+  "hamster-stash": styles.hamsterNote,
+  "snail-mail": styles.snailNote,
 };
 
-/** Shared interactive Atelier Gouache renderer for all 9 Cute Animal cards. */
+/** Shared interactive Atelier Gouache renderer for all 12 Cute Animal cards. */
 export function AnimalArtCard({
   design,
   content,
@@ -220,6 +318,9 @@ export function AnimalArtCard({
   const [pandaPull, setPandaPull] = useState(0);
   const [yuzuCount, setYuzuCount] = useState(0);
   const [yuzuTumbling, setYuzuTumbling] = useState(false);
+  const [hedgehogWaking, setHedgehogWaking] = useState(false);
+  const [hamsterSquishing, setHamsterSquishing] = useState(false);
+  const [snailStep, setSnailStep] = useState(0);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -239,6 +340,12 @@ export function AnimalArtCard({
   const shibaTimerRef = useRef<number | null>(null);
   const playTimerRef = useRef<number | null>(null);
   const tumbleTimerRef = useRef<number | null>(null);
+  const hedgehogTimerRef = useRef<number | null>(null);
+  const hedgehogWakingRef = useRef(false);
+  const hamsterTimerRef = useRef<number | null>(null);
+  const hamsterSquishingRef = useRef(false);
+  const hamsterPointerHandledRef = useRef(false);
+  const snailStepRef = useRef(0);
 
   const pigeonModeRef = useRef<"perched" | "takeoff" | "hover" | "flyby">("perched");
   const pigeonT0Ref = useRef(0);
@@ -278,6 +385,18 @@ export function AnimalArtCard({
   }, [yuzuCount]);
 
   useEffect(() => {
+    hedgehogWakingRef.current = hedgehogWaking;
+  }, [hedgehogWaking]);
+
+  useEffect(() => {
+    hamsterSquishingRef.current = hamsterSquishing;
+  }, [hamsterSquishing]);
+
+  useEffect(() => {
+    snailStepRef.current = snailStep;
+  }, [snailStep]);
+
+  useEffect(() => {
     if (!hasInteracted.current) return;
     const reduced =
       typeof window !== "undefined" &&
@@ -297,6 +416,8 @@ export function AnimalArtCard({
       if (shibaTimerRef.current) window.clearTimeout(shibaTimerRef.current);
       if (playTimerRef.current) window.clearTimeout(playTimerRef.current);
       if (tumbleTimerRef.current) window.clearTimeout(tumbleTimerRef.current);
+      if (hedgehogTimerRef.current) window.clearTimeout(hedgehogTimerRef.current);
+      if (hamsterTimerRef.current) window.clearTimeout(hamsterTimerRef.current);
     };
   }, []);
 
@@ -412,12 +533,66 @@ export function AnimalArtCard({
             gold: Math.random() < 0.18,
           });
         }
+      } else if (kind === "hedgehog-hug") {
+        const palette = ["#fffdf5", "#f8ecc2", "#f2c85b", "#a8bc86"];
+        for (let i = 0; i < count; i += 1) {
+          const a = -Math.PI * (0.06 + Math.random() * 0.88);
+          const sp = 0.0024 + Math.random() * 0.0056;
+          burstsRef.current.push({
+            x: cx + (Math.random() - 0.5) * 0.24,
+            y: cy + (Math.random() - 0.5) * 0.14,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 0.0012,
+            r: 3.2 + Math.random() * 3.4,
+            life: 1,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.09,
+            color: palette[i % palette.length],
+            kind: i % 4 === 2 ? "dew" : "chamomile",
+          });
+        }
+      } else if (kind === "hamster-stash") {
+        const palette = ["#d94b54", "#f4bf59", "#f5a0a8", "#84a67e"];
+        for (let i = 0; i < count; i += 1) {
+          const a = -Math.PI * (0.04 + Math.random() * 0.92);
+          const sp = 0.0032 + Math.random() * 0.0074;
+          burstsRef.current.push({
+            x: cx + (Math.random() - 0.5) * 0.05,
+            y: cy + (Math.random() - 0.5) * 0.04,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 0.0018,
+            r: 3.4 + Math.random() * 3.8,
+            life: 1,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.11,
+            color: palette[i % palette.length],
+            kind: i % 3 === 0 ? "sparkle" : "petal",
+          });
+        }
+      } else if (kind === "snail-mail") {
+        const palette = ["#ffe382", "#f6c14c", "#fff8dc", "#bdd49c"];
+        for (let i = 0; i < count; i += 1) {
+          const a = -Math.PI * (0.08 + Math.random() * 0.84);
+          const sp = 0.002 + Math.random() * 0.0054;
+          burstsRef.current.push({
+            x: cx + (Math.random() - 0.5) * 0.12,
+            y: cy + (Math.random() - 0.5) * 0.08,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 0.0016,
+            r: 3.2 + Math.random() * 3.6,
+            life: 1,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.08,
+            color: palette[i % palette.length],
+            kind: i % 2 === 0 ? "dew" : "petal",
+          });
+        }
       }
     },
     [],
   );
 
-  // Live canvas ambience + burst physics for all 9 animals
+  // Live canvas ambience + burst physics for all 12 animals
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -488,6 +663,26 @@ export function AnimalArtCard({
       vy: 0.0012 + (i % 6) * 0.0003,
       r: 1.4 + (i % 5) * 0.55,
       ph: i,
+    }));
+    const dandelionSeeds = Array.from({ length: 16 }, (_, i) => ({
+      x: ((i * 37 + 11) % 100) / 100,
+      y: (((i * 53 + 7) % 100) / 100) * 0.62,
+      vx: 0.00032 + (i % 4) * 0.00009,
+      vy: -0.00035 - (i % 3) * 0.00008,
+      scale: 0.78 + (i % 4) * 0.16,
+      ph: i * 0.85,
+    }));
+    const hamsterMotes = Array.from({ length: 12 }, (_, i) => ({
+      x: ((i * 43 + 9) % 100) / 100,
+      y: (((i * 59 + 5) % 100) / 100) * 0.54,
+      r: 2 + (i % 3) * 0.9,
+      ph: i * 1.1,
+    }));
+    const snailDew = Array.from({ length: 14 }, (_, i) => ({
+      x: 0.14 + ((i * 37) % 76) / 100,
+      y: 0.42 + ((i * 47) % 48) / 100,
+      r: 1.8 + (i % 3) * 0.9,
+      ph: i * 0.95,
     }));
 
     function drawStaticPandaString() {
@@ -915,6 +1110,112 @@ export function AnimalArtCard({
           ctx.globalAlpha = 1;
           return true;
         });
+      } else if (design === "hedgehog-hug") {
+        if (isOpen) {
+          for (const d of dandelionSeeds) {
+            d.x = (d.x + d.vx + Math.sin(now * 0.0012 + d.ph) * 0.00025 + 1.08) % 1.08;
+            d.y += d.vy;
+            if (d.y < -0.06) {
+              d.y = 0.62;
+              d.x = (d.x + 0.27) % 1;
+            }
+            const rot = 0.25 + Math.sin(now * 0.0018 + d.ph) * 0.22;
+            const alpha = 0.42 + 0.4 * (0.5 + 0.5 * Math.sin(now * 0.002 + d.ph));
+            drawDandelionSeed(ctx, d.x * canvas.width, d.y * canvas.height, d.scale * dpr, rot, alpha);
+          }
+        }
+        burstsRef.current = burstsRef.current.filter((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.0001;
+          p.vx *= 0.985;
+          p.rot = (p.rot ?? 0) + (p.vrot ?? 0);
+          p.life -= 0.015;
+          if (p.life <= 0) return false;
+          if (p.kind === "dew") {
+            drawSparkle(ctx, p.x * canvas.width, p.y * canvas.height, p.r * dpr, p.color ?? "#f2c85b", p.life, p.rot ?? 0);
+          } else {
+            ctx.save();
+            ctx.translate(p.x * canvas.width, p.y * canvas.height);
+            ctx.rotate(p.rot ?? 0);
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color ?? "#fffdf5";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.35 * dpr, p.r * 0.52 * dpr, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          return true;
+        });
+      } else if (design === "hamster-stash") {
+        if (isOpen) {
+          for (const m of hamsterMotes) {
+            const a = 0.22 + 0.42 * (0.5 + 0.5 * Math.sin(now * 0.0024 + m.ph));
+            const y = m.y + Math.sin(now * 0.0014 + m.ph) * 0.014;
+            drawSparkle(
+              ctx,
+              m.x * canvas.width,
+              y * canvas.height,
+              m.r * 1.35 * dpr,
+              m.ph % 2 < 1 ? "#f4bf59" : "#f5a0a8",
+              a,
+              now * 0.0008 + m.ph,
+            );
+          }
+        }
+        burstsRef.current = burstsRef.current.filter((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.00018;
+          p.vx *= 0.985;
+          p.rot = (p.rot ?? 0) + (p.vrot ?? 0);
+          p.life -= 0.015;
+          if (p.life <= 0) return false;
+          if (p.kind === "sparkle") {
+            drawSparkle(ctx, p.x * canvas.width, p.y * canvas.height, p.r * 1.25 * dpr, p.color ?? "#f4bf59", p.life, p.rot ?? 0);
+          } else {
+            ctx.save();
+            ctx.translate(p.x * canvas.width, p.y * canvas.height);
+            ctx.rotate(p.rot ?? 0);
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color ?? "#d94b54";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.25 * dpr, p.r * 0.68 * dpr, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          return true;
+        });
+      } else if (design === "snail-mail") {
+        for (const m of snailDew) {
+          const a = 0.24 + 0.56 * (0.5 + 0.5 * Math.sin(now * 0.0026 + m.ph));
+          const x = m.x + Math.sin(now * 0.001 + m.ph) * 0.012;
+          const y = m.y + Math.cos(now * 0.0013 + m.ph) * 0.01;
+          drawSparkle(ctx, x * canvas.width, y * canvas.height, m.r * 1.45 * dpr, "#ffe382", a * (isOpen ? 0.95 : 0.72), m.ph);
+        }
+        burstsRef.current = burstsRef.current.filter((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.0001;
+          p.vx *= 0.985;
+          p.rot = (p.rot ?? 0) + (p.vrot ?? 0);
+          p.life -= 0.015;
+          if (p.life <= 0) return false;
+          if (p.kind === "dew") {
+            drawSparkle(ctx, p.x * canvas.width, p.y * canvas.height, p.r * 1.35 * dpr, p.color ?? "#ffe382", p.life, p.rot ?? 0);
+          } else {
+            ctx.save();
+            ctx.translate(p.x * canvas.width, p.y * canvas.height);
+            ctx.rotate(p.rot ?? 0);
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color ?? "#fff8dc";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.15 * dpr, p.r * 0.6 * dpr, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          return true;
+        });
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -946,7 +1247,74 @@ export function AnimalArtCard({
     }
   }, [design, opened]);
 
+  const popHamsterOpen = useCallback(() => {
+    if (hamsterTimerRef.current) {
+      window.clearTimeout(hamsterTimerRef.current);
+      hamsterTimerRef.current = null;
+    }
+    hamsterPointerHandledRef.current = false;
+    setHamsterSquishing(false);
+    hasInteracted.current = true;
+    setOpened(true);
+    triggerPlayPulse(520);
+    spawnBurst("hamster-stash", 0.38, 0.5, 18);
+    spawnBurst("hamster-stash", 0.61, 0.5, 18);
+  }, [spawnBurst, triggerPlayPulse]);
+
   const handleOpen = useCallback(() => {
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (design === "hedgehog-hug") {
+      if (openedRef.current || hedgehogWakingRef.current) return;
+      hasInteracted.current = true;
+      if (reduced) {
+        setOpened(true);
+        return;
+      }
+      setHedgehogWaking(true);
+      spawnBurst("hedgehog-hug", 0.5, 0.54, 24);
+      if (hedgehogTimerRef.current) window.clearTimeout(hedgehogTimerRef.current);
+      hedgehogTimerRef.current = window.setTimeout(() => {
+        hedgehogTimerRef.current = null;
+        setHedgehogWaking(false);
+        setOpened(true);
+        spawnBurst("hedgehog-hug", 0.5, 0.34, 16);
+      }, 380);
+      return;
+    }
+
+    if (design === "hamster-stash") {
+      if (openedRef.current || hamsterPointerHandledRef.current) return;
+      if (reduced) {
+        popHamsterOpen();
+        return;
+      }
+      setHamsterSquishing(true);
+      if (hamsterTimerRef.current) window.clearTimeout(hamsterTimerRef.current);
+      hamsterTimerRef.current = window.setTimeout(() => popHamsterOpen(), 210);
+      return;
+    }
+
+    if (design === "snail-mail") {
+      if (openedRef.current) return;
+      hasInteracted.current = true;
+      const next = snailStepRef.current + 1;
+      if (next === 1) {
+        setSnailStep(1);
+        spawnBurst("snail-mail", 0.48, 0.78, 16);
+      } else if (next === 2) {
+        setSnailStep(2);
+        spawnBurst("snail-mail", 0.62, 0.71, 18);
+      } else {
+        setSnailStep(3);
+        setOpened(true);
+        spawnBurst("snail-mail", 0.75, 0.45, 28);
+      }
+      return;
+    }
+
     hasInteracted.current = true;
     setOpened(true);
 
@@ -985,10 +1353,19 @@ export function AnimalArtCard({
       slideT0Ref.current = performance.now();
       spawnBurst("penguin-slide", 0.25, 0.7, 18);
     }
-  }, [design, spawnBurst, triggerPlayPulse]);
+  }, [design, popHamsterOpen, spawnBurst, triggerPlayPulse]);
 
   const handleClose = useCallback(() => {
     hasInteracted.current = true;
+    if (hedgehogTimerRef.current) {
+      window.clearTimeout(hedgehogTimerRef.current);
+      hedgehogTimerRef.current = null;
+    }
+    if (hamsterTimerRef.current) {
+      window.clearTimeout(hamsterTimerRef.current);
+      hamsterTimerRef.current = null;
+    }
+    hamsterPointerHandledRef.current = false;
     setOpened(false);
     setPlayAnim(false);
     setShibaPetting(false);
@@ -996,6 +1373,9 @@ export function AnimalArtCard({
     setPandaPull(0);
     setYuzuCount(0);
     setYuzuTumbling(false);
+    setHedgehogWaking(false);
+    setHamsterSquishing(false);
+    setSnailStep(0);
     pigeonModeRef.current = "perched";
     slideModeRef.current = "standing";
     shibaRubDistRef.current = 0;
@@ -1050,12 +1430,37 @@ export function AnimalArtCard({
       slideModeRef.current = "sliding";
       slideT0Ref.current = performance.now();
       spawnBurst("penguin-slide", slideDirRef.current > 0 ? 0.25 : 0.75, 0.7, 18);
+    } else if (design === "hedgehog-hug") {
+      triggerPlayPulse(480);
+      spawnBurst("hedgehog-hug", 0.5, 0.34, 18);
+    } else if (design === "hamster-stash") {
+      triggerPlayPulse(520);
+      spawnBurst("hamster-stash", 0.38, 0.31, 14);
+      spawnBurst("hamster-stash", 0.61, 0.31, 14);
+    } else if (design === "snail-mail") {
+      triggerPlayPulse(520);
+      spawnBurst("snail-mail", 0.56, 0.72, 12);
+      spawnBurst("snail-mail", 0.75, 0.45, 18);
     }
   }, [design, opened, spawnBurst, triggerPlayPulse, yuzuTumbling]);
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     if (design === "penguin-slide") {
       penguinSwipeXRef.current = e.clientX;
+      return;
+    }
+    if (design === "hamster-stash" && !openedRef.current) {
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      hamsterPointerHandledRef.current = true;
+      if (reduced) {
+        popHamsterOpen();
+        return;
+      }
+      setHamsterSquishing(true);
+      if (hamsterTimerRef.current) window.clearTimeout(hamsterTimerRef.current);
+      hamsterTimerRef.current = window.setTimeout(() => popHamsterOpen(), 420);
       return;
     }
     if (design !== "teacup-red-panda" || opened) return;
@@ -1130,6 +1535,11 @@ export function AnimalArtCard({
       }
       return;
     }
+    if (design === "hamster-stash" && hamsterSquishingRef.current && !openedRef.current) {
+      if (hamsterTimerRef.current) window.clearTimeout(hamsterTimerRef.current);
+      hamsterTimerRef.current = window.setTimeout(() => popHamsterOpen(), 150);
+      return;
+    }
     if (design !== "teacup-red-panda" || !pandaDraggingRef.current) return;
     setPandaDragging(false);
     if (!openedRef.current) {
@@ -1139,6 +1549,17 @@ export function AnimalArtCard({
       } else {
         setPandaPull(0);
       }
+    }
+  }
+
+  function handlePointerCancel() {
+    if (design === "hamster-stash" && hamsterSquishingRef.current && !openedRef.current) {
+      if (hamsterTimerRef.current) {
+        window.clearTimeout(hamsterTimerRef.current);
+        hamsterTimerRef.current = null;
+      }
+      hamsterPointerHandledRef.current = false;
+      setHamsterSquishing(false);
     }
   }
 
@@ -1160,7 +1581,13 @@ export function AnimalArtCard({
             ? styles.shibaHop
             : playAnim && design === "lily-pad-frog"
               ? styles.frogHopping
-              : "";
+              : playAnim && design === "hedgehog-hug"
+                ? styles.hedgehogHugBounce
+                : playAnim && design === "hamster-stash"
+                  ? styles.hamsterPop
+                  : playAnim && design === "snail-mail"
+                    ? styles.snailMailboxPulse
+                    : "";
 
   const stageClassName = [
     styles.sceneStage,
@@ -1169,6 +1596,10 @@ export function AnimalArtCard({
     playStateClass,
     design === "shiba-mailman" && shibaPetting ? styles.shibaPetting : "",
     design === "teacup-red-panda" && pandaDragging ? styles.pandaDragging : "",
+    design === "hedgehog-hug" && hedgehogWaking ? styles.hedgehogWaking : "",
+    design === "hamster-stash" && hamsterSquishing ? styles.hamsterSquishing : "",
+    design === "snail-mail" && snailStep === 1 ? styles.snailStep1 : "",
+    design === "snail-mail" && snailStep === 2 ? styles.snailStep2 : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -1185,6 +1616,7 @@ export function AnimalArtCard({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
       >
         {design === "peek-a-boo-cat" && (
           <div className={styles.catScene} aria-hidden="true">
@@ -1489,6 +1921,87 @@ export function AnimalArtCard({
           </>
         )}
 
+        {design === "hedgehog-hug" && (
+          <>
+            <div className={styles.hedgehogSleepWrap} aria-hidden="true">
+              <Image
+                src={ANIMAL_ARTWORK_SRCS["hedgehog-hug"]}
+                alt=""
+                fill
+                sizes="(max-width: 600px) 100vw, 75vh"
+                className={styles.stageImg}
+                priority
+                unoptimized
+              />
+            </div>
+            <div className={styles.hedgehogAwakeWrap} aria-hidden="true">
+              <Image
+                src={ANIMAL_SPRITE_SRCS.hedgehogHugAwake}
+                alt=""
+                fill
+                sizes="(max-width: 600px) 100vw, 75vh"
+                className={styles.stageImg}
+                priority
+                unoptimized
+              />
+            </div>
+          </>
+        )}
+
+        {design === "hamster-stash" && (
+          <div className={styles.hamsterScene} aria-hidden="true">
+            <Image
+              src={ANIMAL_ARTWORK_SRCS["hamster-stash"]}
+              alt=""
+              fill
+              sizes="(max-width: 600px) 100vw, 75vh"
+              className={styles.stageImg}
+              priority
+              unoptimized
+            />
+            <span className={`${styles.hamsterBlush} ${styles.hamsterBlushLeft}`} />
+            <span className={`${styles.hamsterBlush} ${styles.hamsterBlushRight}`} />
+          </div>
+        )}
+
+        {design === "snail-mail" && (
+          <>
+            <div className={styles.snailScene} aria-hidden="true">
+              <Image
+                src={ANIMAL_ARTWORK_SRCS["snail-mail"]}
+                alt=""
+                fill
+                sizes="(max-width: 600px) 100vw, 75vh"
+                className={styles.stageImg}
+                priority
+                unoptimized
+              />
+            </div>
+            <span className={styles.snailMailboxGlow} aria-hidden="true" />
+            <div className={styles.snailPips} aria-hidden="true">
+              {[1, 2, 3].map((step) => (
+                <span
+                  key={step}
+                  className={`${styles.snailPip} ${snailStep >= step ? styles.snailPipLit : ""}`}
+                />
+              ))}
+            </div>
+            <svg
+              className={styles.snailEnvelope}
+              viewBox="0 0 64 48"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="3" y="4" width="58" height="40" rx="4" fill="#fbf5e4" stroke="#8f7454" strokeWidth="2" />
+              <path d="M5 6 L32 27 L59 6" stroke="#9e8260" strokeWidth="2" strokeLinejoin="round" fill="#f3e8ce" />
+              <path d="M5 42 L24 23 M59 42 L40 23" stroke="#b69c78" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="32" cy="25" r="6" fill="#b93e38" stroke="#8b2824" strokeWidth="1.2" />
+              <circle cx="30.5" cy="23.5" r="1.8" fill="rgba(255, 224, 214, 0.55)" />
+            </svg>
+          </>
+        )}
+
         <span className={`${styles.coverHeader} ${HEADER_CLASS[design]}`} aria-hidden="true">
           {coverTitle}
         </span>
@@ -1507,7 +2020,7 @@ export function AnimalArtCard({
           onClick={handleOpen}
         />
 
-        {design !== "teacup-red-panda" && (
+        {PILL_CLASS[design] && (
           <span className={`${styles.coverPill} ${PILL_CLASS[design]}`} aria-hidden="true">
             {note.recipientName}
           </span>
@@ -1544,7 +2057,11 @@ export function AnimalArtCard({
       </div>
 
       <span className={styles.srOnly} role="status" aria-live="polite">
-        {opened ? label.status : ""}
+        {opened
+          ? label.status
+          : design === "snail-mail" && snailStep > 0
+            ? `Stepping stone ${snailStep} of 3 tapped.`
+            : ""}
       </span>
     </main>
   );
