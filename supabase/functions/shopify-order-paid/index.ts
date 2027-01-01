@@ -6,7 +6,8 @@ const MAX_PG_BIGINT_STR = "9223372036854775807";
 const MAX_QUANTITY_PER_LINE = 25;
 const FREE_RETENTION_MAX_DAYS = 7;
 const PAID_RETENTION_DEFAULT_DAYS = 365;
-const DEFAULT_STOREFRONT_BASE_URL = "https://tpe8yv-se.myshopify.com";
+const DEFAULT_STOREFRONT_BASE_URL = "https://littlemomentscards.me";
+const DEFAULT_EMAIL_ASSET_BASE_URL = "https://cards.littlemomentscards.me/email";
 const FROM_SIGNOFF_PREFIX_PATTERN =
   /^(?:(?:with\s+love|love\s+always|god\s+bless|love|from|warmly|cheers|best|sincerely|yours)(?:\s*[,:!-]\s*|\s+)|(?:[—–]|--)\s*|-\s+)+/i;
 const RECIPIENT_SALUTATION_PREFIX_PATTERN =
@@ -46,6 +47,7 @@ interface ShopifyOrderPayload {
 }
 
 interface CreatedKeepsakeLink {
+  templateSlug: string;
   title: string;
   recipientName: string;
   senderName: string;
@@ -317,12 +319,52 @@ function readPropertiesMap(raw: unknown): Map<string, string> {
   return map;
 }
 
+function resolveEmailAssetBaseUrl(): string {
+  const override = (Deno.env.get("EMAIL_ASSET_BASE_URL") ?? "").trim().replace(/\/+$/, "");
+  if (override && /^https?:\/\//i.test(override)) return override;
+  return DEFAULT_EMAIL_ASSET_BASE_URL;
+}
+
 function escapeHtml(text: string): string {
   return text
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function buildPreheaderHtml(text: string): string {
+  return `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#F3ECE4;">${escapeHtml(text)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>`;
+}
+
+function buildBoutiqueHeaderRow(assetBaseUrl: string): string {
+  return `
+    <tr>
+      <td align="center" style="padding:28px 28px 18px;border-bottom:1px solid #EFE5DA;">
+        <img src="${escapeHtml(`${assetBaseUrl}/brand-seal.png`)}" alt="little moments" width="46" height="46" style="display:block;border:0;outline:none;margin:0 auto 10px;" />
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.1;letter-spacing:-0.01em;color:#29211D;">
+          little <span style="font-style:italic;color:#B0644B;">moments</span>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function buildBoutiqueFooterRow(shopUrl: string): string {
+  const linkText = shopUrl.replace(/^https?:\/\//i, "");
+  return `
+    <tr>
+      <td align="center" style="padding:20px 28px 24px;background-color:#F6EFE7;border-top:1px solid #EAE0D5;">
+        <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:13.5px;color:#5B4D44;">
+          little <span style="font-style:italic;color:#B0644B;">moments</span> &nbsp;&middot;&nbsp; Hand-illustrated interactive cards
+        </p>
+        <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#8A7A70;">
+          <a href="${escapeHtml(shopUrl)}" target="_blank" style="color:#8F523C;text-decoration:underline;">${escapeHtml(linkText)}</a>
+        </p>
+      </td>
+    </tr>
+  `;
 }
 
 async function sendResendEmail(
@@ -351,34 +393,68 @@ async function sendResendEmail(
 }
 
 /**
- * Option B Gift Email — sent directly to the recipient with no visible CC header
+ * Direct Gift Email — sent to the recipient with no visible CC header
  * and `Reply-To` pointed at the buyer so thank-you replies land in the buyer's inbox.
  */
 async function sendRecipientGiftEmail(
   apiKey: string,
   fromAddress: string,
   buyerEmail: string,
+  shopUrl: string,
+  assetBaseUrl: string,
   card: CreatedKeepsakeLink,
 ): Promise<boolean> {
   if (!card.recipientEmail) return false;
   const displaySender = sanitizeFromDisplayName(card.senderName);
   const displayRecipient = sanitizeRecipientDisplayName(card.recipientName, "Friend");
   const fromHeader = `${displaySender} via little moments <${fromAddress}>`;
+  const preheader = `Open your interactive ${card.title} card from ${displaySender} — no sign-in needed.`;
+  const replyNote = buyerEmail
+    ? `Hit reply anytime to send a thank-you note directly to ${escapeHtml(displaySender)}.`
+    : "Open on mobile or desktop for the full interactive experience.";
 
   const html = `
-    <div style="font-family:Georgia,serif;max-width:540px;margin:0 auto;padding:36px 28px;background:#f6efe7;color:#29211d;border-radius:14px;text-align:center;">
-      <p style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#b86b53;margin:0 0 10px;">little moments</p>
-      <h1 style="font-size:28px;font-weight:500;line-height:1.2;margin:0 0 14px;">${escapeHtml(displaySender)} sent you a card</h1>
-      <p style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.65;color:#5a4d45;margin:0 0 26px;">
-        Hi ${escapeHtml(displayRecipient)}, there&apos;s an interactive <strong>${escapeHtml(card.title)}</strong> card waiting for you.
-      </p>
-      <a href="${escapeHtml(card.keepsakeUrl)}" style="display:inline-block;padding:13px 28px;border-radius:999px;background:#29211d;color:#fdf9f4;font-family:system-ui,sans-serif;font-size:15px;font-weight:600;text-decoration:none;">
-        Open your card
-      </a>
-      <p style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.6;color:#7b6c63;margin:26px 0 0;">
-        ${buyerEmail ? `Hit reply anytime to send a thank-you note directly to ${escapeHtml(displaySender)}.` : "Open on mobile or desktop for the full interactive experience."}
-      </p>
-    </div>
+    ${buildPreheaderHtml(preheader)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3ECE4;margin:0;padding:0;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#FCF9F4;border:1px solid #E6D9CB;border-radius:18px;overflow:hidden;">
+            ${buildBoutiqueHeaderRow(assetBaseUrl)}
+            <tr>
+              <td align="center" style="padding:28px 28px 10px;">
+                <img src="${escapeHtml(`${assetBaseUrl}/envelope-sealed.jpg`)}" alt="A sealed little moments card waiting for you" width="268" style="display:block;max-width:100%;height:auto;border:0;margin:0 auto;" />
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:12px 34px 34px;">
+                <p style="margin:0 0 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#A85F47;">
+                  A Personal Card For ${escapeHtml(displayRecipient)}
+                </p>
+                <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:400;line-height:1.18;letter-spacing:-0.015em;color:#29211D;">
+                  ${escapeHtml(displaySender)} sent you a card
+                </h1>
+                <p style="margin:0 0 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.68;color:#5B4D44;max-width:400px;">
+                  Hi ${escapeHtml(displayRecipient)}, there&rsquo;s an interactive <strong style="color:#29211D;font-weight:600;">${escapeHtml(card.title)}</strong> card waiting for you. Tap below to open it full-screen.
+                </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                  <tr>
+                    <td align="center" bgcolor="#29211D" style="border-radius:999px;">
+                      <a href="${escapeHtml(card.keepsakeUrl)}" target="_blank" style="display:inline-block;padding:15px 34px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#FCF9F4;text-decoration:none;letter-spacing:0.01em;">
+                        Open your card &rarr;
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:24px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#827268;">
+                  ${replyNote}
+                </p>
+              </td>
+            </tr>
+            ${buildBoutiqueFooterRow(shopUrl)}
+          </table>
+        </td>
+      </tr>
+    </table>
   `;
 
   return await sendResendEmail(apiKey, {
@@ -391,14 +467,16 @@ async function sendRecipientGiftEmail(
 }
 
 /**
- * Option B Buyer Confirmation Email — always sent to the buyer with delivery status
- * plus their own copy of every private link in case they also want to share via text/DM.
+ * Buyer Confirmation Email — always sent to the buyer with card thumbnails, delivery status,
+ * and their own copy of every private link in case they also want to share via text/DM.
  */
 async function sendBuyerConfirmationEmail(
   apiKey: string,
   fromAddress: string,
   buyerEmail: string,
   orderName: string,
+  shopUrl: string,
+  assetBaseUrl: string,
   links: CreatedKeepsakeLink[],
 ): Promise<boolean> {
   if (!buyerEmail || links.length === 0) return false;
@@ -406,41 +484,100 @@ async function sendBuyerConfirmationEmail(
   const uniqueDurations = Array.from(new Set(links.map((link) => link.retentionDays)));
   const hasMixedDurations = uniqueDurations.length > 1;
   const footerRetentionCopy = hasMixedDurations
-    ? "Keep these links private; anyone with a link can view each card for the duration listed above."
-    : `Keep these links private; anyone with a link can view the card for the next ${escapeHtml(formatRetentionLabel(uniqueDurations[0]))}.`;
+    ? "Keep these links private — anyone with a link can view each card for the duration listed above."
+    : `Keep these links private — anyone with a link can view the card for the next ${formatRetentionLabel(uniqueDurations[0])}.`;
 
-  const listHtml = links
+  const firstLink = links[0];
+  const firstRecipient = sanitizeRecipientDisplayName(firstLink.recipientName, "your recipient");
+  const preheader = `${firstLink.title} for ${firstRecipient} is ready — private link and delivery details inside.`;
+
+  const cardsHtml = links
     .map((link) => {
       const displayRecipient = sanitizeRecipientDisplayName(link.recipientName, "your recipient");
-      const deliveryNote = link.deliveredToRecipient && link.recipientEmail
-        ? `<span style="color:#4b6b52;font-weight:600;">Sent directly to ${escapeHtml(link.recipientEmail)}</span> (with you as Reply-To). Here&apos;s your copy too:`
-        : `Ready to share with <strong>${escapeHtml(displayRecipient)}</strong>:`;
-      const durationSuffix = hasMixedDurations
-        ? ` <span style="font-size:13px;color:#7b6c63;">(active for ${escapeHtml(formatRetentionLabel(link.retentionDays))})</span>`
+      const thumbUrl = SLUG_PATTERN.test(link.templateSlug)
+        ? `${assetBaseUrl}/cards/${link.templateSlug}.jpg`
+        : null;
+      const thumbCell = thumbUrl
+        ? `<td width="76" valign="top" style="padding-right:16px;"><img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(link.title)}" width="76" height="101" style="display:block;border-radius:8px;border:1px solid #E2D5C7;" /></td>`
+        : "";
+      const statusPill = link.deliveredToRecipient && link.recipientEmail
+        ? `<div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#E7F1E5;color:#385E3F;font-size:12px;font-weight:600;margin:0 0 12px;">&#10003; Sent directly to ${escapeHtml(link.recipientEmail)}</div>`
+        : `<div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#EFE4D8;color:#7C4A36;font-size:12px;font-weight:600;margin:0 0 12px;">Ready to share with ${escapeHtml(displayRecipient)}</div>`;
+      const durationMeta = hasMixedDurations || links.length === 1
+        ? ` &nbsp;&middot;&nbsp; Active for ${escapeHtml(formatRetentionLabel(link.retentionDays))}`
         : "";
 
-      return `<li style="margin:0 0 18px;">
-        <strong>${escapeHtml(link.title)}</strong> for ${escapeHtml(displayRecipient)}${durationSuffix}<br />
-        <span style="font-size:13.5px;color:#63544c;">${deliveryNote}</span><br />
-        <a href="${escapeHtml(link.keepsakeUrl)}" style="color:#b86b53;word-break:break-all;">${escapeHtml(link.keepsakeUrl)}</a>
-      </li>`;
+      return `
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F6EFE7;border:1px solid #E5D9CC;border-radius:14px;margin-bottom:14px;">
+          <tr>
+            <td style="padding:18px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  ${thumbCell}
+                  <td valign="top" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                    <div style="font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#29211D;margin:0 0 3px;">
+                      ${escapeHtml(link.title)}
+                    </div>
+                    <div style="font-size:13.5px;color:#6A5B52;margin:0 0 10px;">
+                      For <strong style="color:#29211D;font-weight:600;">${escapeHtml(displayRecipient)}</strong>${durationMeta}
+                    </div>
+                    ${statusPill}
+                    <div>
+                      <a href="${escapeHtml(link.keepsakeUrl)}" target="_blank" style="display:inline-block;padding:8px 16px;border-radius:999px;background-color:#29211D;color:#FCF9F4;font-size:12.5px;font-weight:600;text-decoration:none;">
+                        Preview card &rarr;
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;padding-top:12px;border-top:1px solid #E6D9CB;">
+                <tr>
+                  <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#7A6A60;">
+                    <span style="font-weight:600;color:#5B4D44;">Private link:</span><br />
+                    <a href="${escapeHtml(link.keepsakeUrl)}" target="_blank" style="color:#9F533B;word-break:break-all;text-decoration:underline;">${escapeHtml(link.keepsakeUrl)}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      `;
     })
     .join("");
 
   const html = `
-    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:32px 24px;background:#f6efe7;color:#29211d;border-radius:14px;">
-      <p style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#b86b53;margin:0 0 8px;">little moments</p>
-      <h1 style="font-size:26px;font-weight:500;margin:0 0 14px;">Your keepsake card is ready</h1>
-      <p style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#5a4d45;margin:0 0 20px;">
-        Thank you for your order (${escapeHtml(orderName)}). Each private link below opens directly into the full-screen interactive card with no store clutter.
-      </p>
-      <ul style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.55;padding-left:20px;margin:0 0 24px;">
-        ${listHtml}
-      </ul>
-      <p style="font-family:system-ui,sans-serif;font-size:13px;color:#7b6c63;margin:0;">
-        ${footerRetentionCopy}
-      </p>
-    </div>
+    ${buildPreheaderHtml(preheader)}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3ECE4;margin:0;padding:0;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#FCF9F4;border:1px solid #E6D9CB;border-radius:18px;overflow:hidden;">
+            ${buildBoutiqueHeaderRow(assetBaseUrl)}
+            <tr>
+              <td style="padding:28px 30px 18px;text-align:center;">
+                <p style="margin:0 0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#A85F47;">
+                  Order ${escapeHtml(orderName)} &nbsp;&middot;&nbsp; Keepsake Ready
+                </p>
+                <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:400;line-height:1.2;color:#29211D;">
+                  Your keepsake card is ready
+                </h1>
+                <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.65;color:#5B4D44;">
+                  Here&rsquo;s your private copy in case you&rsquo;d also like to text or DM the link. We&rsquo;ll send one quiet alert the moment it&rsquo;s opened.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:4px 26px 24px;">
+                ${cardsHtml}
+                <p style="margin:6px 4px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.6;color:#827268;text-align:center;">
+                  ${escapeHtml(footerRetentionCopy)}
+                </p>
+              </td>
+            </tr>
+            ${buildBoutiqueFooterRow(shopUrl)}
+          </table>
+        </td>
+      </tr>
+    </table>
   `;
 
   return await sendResendEmail(apiKey, {
@@ -636,6 +773,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
       created += 1;
       createdLinks.push({
+        templateSlug,
         title,
         recipientName,
         senderName,
@@ -649,6 +787,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const resendApiKey = (Deno.env.get("RESEND_API_KEY") ?? "").trim();
   const fromAddress = (Deno.env.get("KEEPSAKE_FROM_EMAIL") ?? "").trim();
+  const emailAssetBaseUrl = resolveEmailAssetBaseUrl();
   let recipientEmailsSent = 0;
   let buyerEmailSent = false;
 
@@ -662,7 +801,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
           allowFreeRecipientEmail,
         )
       ) {
-        const sent = await sendRecipientGiftEmail(resendApiKey, fromAddress, buyerEmail, card);
+        const sent = await sendRecipientGiftEmail(
+          resendApiKey,
+          fromAddress,
+          buyerEmail,
+          storefrontBase,
+          emailAssetBaseUrl,
+          card,
+        );
         if (sent) {
           card.deliveredToRecipient = true;
           recipientEmailsSent += 1;
@@ -674,6 +820,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       fromAddress,
       buyerEmail,
       orderName,
+      storefrontBase,
+      emailAssetBaseUrl,
       createdLinks,
     );
   }
