@@ -209,38 +209,22 @@
             {%- endif -%}
           </div>
 
-          <details class="lm-optional-email" data-lm-email-details>
-            <summary class="lm-optional-email__summary">
-              {%- if product.price == 0 -%}
-                Send yourself a test gift email (optional)
-              {%- else -%}
-                Recipient&apos;s email (optional)
-              {%- endif -%}
-            </summary>
-            <div class="lm-optional-email__body">
-              <label for="lm-input-recipient-email" class="lm-sr-only">Recipient&apos;s email</label>
-              <input
-                id="lm-input-recipient-email"
-                type="email"
-                name="properties[Recipient Email]"
-                maxlength="120"
-                autocomplete="off"
-                placeholder="name@example.com"
-                data-lm-recipient-email
-              >
-              <p class="lm-field__help">
-                {%- if product.price == 0 -%}
-                  Optional — for free beta cards, enter your own email to preview the gift invite, or leave blank to get the link at checkout.
-                {%- else -%}
-                  Optional — enter their email to send a private invite with you as Reply-To, or leave blank to share the link yourself.
-                {%- endif -%}
-              </p>
-            </div>
-          </details>
-
-          <p class="lm-delivery-note">
-            After checkout, we&apos;ll email the private link to you to share — and send one quick alert when your friend opens it.
-          </p>
+          <div class="lm-field">
+            <label for="lm-input-recipient-email">Recipient&apos;s email</label>
+            <input
+              id="lm-input-recipient-email"
+              type="email"
+              name="properties[Recipient Email]"
+              required
+              maxlength="120"
+              autocomplete="off"
+              placeholder="friend@example.com"
+              data-lm-recipient-email
+            >
+            <p class="lm-field__help">
+              We&apos;ll email your interactive card directly to them (with you as Reply-To), and send you a copy plus one quick alert when they open it.
+            </p>
+          </div>
 
           <div class="lm-form-error" data-lm-error role="alert" aria-live="assertive" hidden></div>
 
@@ -257,7 +241,7 @@
             </summary>
             <div class="lm-staging-send__body">
               <p class="lm-staging-send__note">
-                Temporary staging tool to bypass Shopify trial checkout. Uses the To, From, Message, Text size, Keep active, and optional Recipient email above.
+                Temporary staging tool to bypass Shopify trial checkout. Uses the To, From, Message, Text size, Keep active, and Recipient&apos;s email above.
               </p>
 
               <div class="lm-field">
@@ -414,7 +398,6 @@
     const fromInput = studio.querySelector('#lm-input-from');
     const msgInput = studio.querySelector('#lm-input-message');
     const emailInput = studio.querySelector('[data-lm-recipient-email]');
-    const emailDetails = studio.querySelector('[data-lm-email-details]');
     const starterBtns = Array.from(studio.querySelectorAll('[data-lm-starter]'));
 
     function sliceChars(str, max) {
@@ -630,7 +613,7 @@
     if (emailInput) {
       emailInput.addEventListener('input', function () {
         const val = emailInput.value.trim();
-        if (emailInput.classList.contains('is-invalid') && (!val || EMAIL_RE.test(val))) {
+        if (emailInput.classList.contains('is-invalid') && val && EMAIL_RE.test(val)) {
           clearError();
         }
       });
@@ -893,9 +876,8 @@
           showFieldError(msgInput, 'Please write a short message for your card.');
           return;
         }
-        if (emailVal && !EMAIL_RE.test(emailVal)) {
-          if (emailDetails) emailDetails.open = true;
-          showFieldError(emailInput, 'Please enter a valid email address, or leave it blank.');
+        if (!emailVal || !EMAIL_RE.test(emailVal)) {
+          showFieldError(emailInput, "Please enter a valid recipient email address.");
           return;
         }
 
@@ -909,11 +891,7 @@
           fd.set('properties[To]', toVal);
           fd.set('properties[From]', fromVal);
           fd.set('properties[Message]', msgVal);
-          if (emailVal) {
-            fd.set('properties[Recipient Email]', emailVal);
-          } else {
-            fd.delete('properties[Recipient Email]');
-          }
+          fd.set('properties[Recipient Email]', emailVal);
 
           const sectionIds = discoverCartSectionIds();
           fd.append('sections', sectionIds.join(','));
@@ -1069,9 +1047,8 @@
             showFieldError(msgInput, 'Please write a short message for your card.');
             return;
           }
-          if (recipientVal && !EMAIL_RE.test(recipientVal)) {
-            if (emailDetails) emailDetails.open = true;
-            showFieldError(emailInput, 'Please enter a valid recipient email address, or leave it blank.');
+          if (!recipientVal || !EMAIL_RE.test(recipientVal)) {
+            showFieldError(emailInput, "Please enter a valid recipient email address.");
             return;
           }
           if (buyerVal && !EMAIL_RE.test(buyerVal)) {
