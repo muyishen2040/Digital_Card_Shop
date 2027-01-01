@@ -2,17 +2,21 @@
 <html lang="{{ request.locale.iso_code }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c1816">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
-  <title>A keepsake for you — {{ shop.name }}</title>
+  <meta property="og:title" content="Someone sent you a card — Little Moments">
+  <meta property="og:description" content="Tap to open your interactive digital card.">
+  <meta property="og:type" content="website">
+  <title>Someone sent you a card — {{ shop.name }}</title>
   <link rel="icon" type="image/svg+xml" href="{{ 'lm-favicon.svg' | asset_url }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500&family=Fraunces:ital,opsz,SOFT,wght@0,9..144,100,400;0,9..144,100,500;1,9..144,100,400&family=Italiana&family=Lora:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
   {{ 'little-moments-cards.css' | asset_url | stylesheet_tag }}
   {% render 'lm-card-asset-map' %}
-  <script src="{{ 'little-moments-cards.js' | asset_url }}" defer></script>
+  <script id="lm-card-engine-script" src="{{ 'little-moments-cards.js' | asset_url }}" defer></script>
   {{ content_for_header }}
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -21,24 +25,32 @@
       padding: 0;
       width: 100%;
       min-height: 100svh;
-      background: #f6efe7;
-      color: #29211d;
+      min-height: 100dvh;
+      background: #1c1816;
+      color: #f6efe7;
       font-family: 'Nunito', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    /* Hide Shopify preview bar overlap if someone tests on an unpublished preview theme */
     .lm-keepsake-root {
       position: relative;
       width: 100%;
       min-height: 100svh;
+      min-height: 100dvh;
+      background: #1c1816;
+      transition: opacity 220ms ease;
     }
     .lm-keepsake-state {
       min-height: 100svh;
+      min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 32px 24px;
+      padding:
+        calc(32px + env(safe-area-inset-top, 0px))
+        calc(24px + env(safe-area-inset-right, 0px))
+        calc(32px + env(safe-area-inset-bottom, 0px))
+        calc(24px + env(safe-area-inset-left, 0px));
       text-align: center;
-      background: radial-gradient(ellipse 75% 65% at 50% 38%, #fbf5ee 0%, #f6efe7 62%, #ede3d8 100%);
+      background: radial-gradient(ellipse 75% 65% at 50% 42%, #2b2420 0%, #1c1816 62%, #141110 100%);
     }
     .lm-keepsake-panel {
       max-width: 420px;
@@ -47,39 +59,68 @@
       font-family: 'Fraunces', Georgia, serif;
       font-style: italic;
       font-size: 1.05rem;
-      color: #b86b53;
+      color: rgba(246, 239, 231, 0.72);
       margin: 0 0 12px;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.015em;
     }
     .lm-keepsake-title {
       font-family: 'Fraunces', Georgia, serif;
-      font-weight: 500;
-      font-size: clamp(1.55rem, 4vw, 2rem);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 4vw, 1.95rem);
       line-height: 1.2;
       margin: 0 0 12px;
-      color: #29211d;
+      color: #fbf6f0;
     }
     .lm-keepsake-copy {
       font-size: 0.98rem;
       line-height: 1.65;
-      color: #63544c;
+      color: rgba(246, 239, 231, 0.74);
       margin: 0 0 24px;
     }
+    .lm-keepsake-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .lm-keepsake-btn,
     .lm-keepsake-link {
-      display: inline-block;
-      padding: 11px 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 10px 22px;
       border-radius: 999px;
-      border: 1px solid rgba(41, 33, 29, 0.16);
-      background: #fffcf8;
-      color: #29211d;
-      text-decoration: none;
+      font-family: inherit;
       font-size: 0.92rem;
       font-weight: 600;
-      transition: border-color 180ms ease, background 180ms ease;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease, opacity 180ms ease;
+    }
+    .lm-keepsake-btn {
+      border: 1px solid rgba(255, 250, 244, 0.34);
+      background: rgba(255, 250, 244, 0.14);
+      color: #fbf6f0;
+    }
+    .lm-keepsake-btn:hover {
+      border-color: rgba(255, 250, 244, 0.54);
+      background: rgba(255, 250, 244, 0.22);
+    }
+    .lm-keepsake-link {
+      border: 1px solid rgba(255, 250, 244, 0.22);
+      background: transparent;
+      color: rgba(251, 246, 240, 0.88);
     }
     .lm-keepsake-link:hover {
-      border-color: #b86b53;
-      background: #fff6f0;
+      border-color: rgba(255, 250, 244, 0.44);
+      background: rgba(255, 250, 244, 0.08);
+    }
+    .lm-keepsake-btn:focus-visible,
+    .lm-keepsake-link:focus-visible {
+      outline: 2px solid rgba(255, 248, 236, 0.9);
+      outline-offset: 2px;
     }
   </style>
 </head>

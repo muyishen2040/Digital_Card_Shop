@@ -1,92 +1,180 @@
-{% assign template_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
-{% assign primary_collection = product.collections.first %}
-{% assign default_variant = product.selected_or_first_available_variant %}
+{%- assign template_slug = product.metafields.little_moments.template_slug.value | default: product.handle -%}
+{%- assign primary_collection = product.collections.first -%}
+{%- assign default_variant = product.selected_or_first_available_variant -%}
+
+{%- assign primary_col_label = '' -%}
+{%- if primary_collection -%}
+  {%- assign primary_col_label = primary_collection.title -%}
+  {%- if primary_collection.handle == 'cute-animals' -%}
+    {%- assign primary_col_label = 'Cute Animals' -%}
+  {%- elsif primary_collection.handle == 'birthday' -%}
+    {%- assign primary_col_label = 'Birthday' -%}
+  {%- elsif primary_collection.handle == 'city-postcards' -%}
+    {%- assign primary_col_label = 'City Postcards' -%}
+  {%- elsif primary_collection.handle == 'general' -%}
+    {%- assign primary_col_label = 'Everyday' -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign raw_prod_desc = product.description | split: '</p>' | first | strip_html | strip -%}
+{%- assign clean_prod_desc = raw_prod_desc -%}
+{%- assign prod_last_char = clean_prod_desc | slice: -1 -%}
+{%- if prod_last_char == '.' -%}
+  {%- assign prod_desc_len = clean_prod_desc.size | minus: 1 -%}
+  {%- assign clean_prod_desc = clean_prod_desc | slice: 0, prod_desc_len -%}
+{%- endif -%}
+
+{%- if product.price == 0 -%}
+  {%- assign price_label = 'Free' -%}
+  {%- assign cta_label = 'Add to bag · Free' -%}
+  {%- assign default_keep_active = '7 days' -%}
+{%- else -%}
+  {%- assign price_label = product.price | money -%}
+  {%- assign cta_label = 'Add to bag · ' | append: price_label -%}
+  {%- assign default_keep_active = '1 year' -%}
+{%- endif -%}
 
 {% render 'lm-card-asset-map' %}
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500&family=Italiana&family=Lora:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
 {{ 'little-moments-cards.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'little-moments-cards.js' | asset_url }}" defer></script>
 
-<section class="lm-studio" data-lm-studio data-lm-slug="{{ template_slug | escape }}">
+<section
+  class="lm-studio"
+  data-lm-studio
+  data-lm-slug="{{ template_slug | escape }}"
+  data-lm-cta-label="{{ cta_label | escape }}"
+  data-lm-is-free="{% if product.price == 0 %}true{% else %}false{% endif %}"
+>
   <div class="lm-studio__inner">
     <nav class="lm-studio__crumb" aria-label="Breadcrumb">
       <a href="/">Home</a>
-      <span>/</span>
-      {% if primary_collection %}
-        <a href="{{ primary_collection.url }}">{{ primary_collection.title }}</a>
-        <span>/</span>
-      {% endif %}
+      <span aria-hidden="true">/</span>
+      {%- if primary_collection -%}
+        <a href="{{ primary_collection.url }}">{{ primary_col_label }}</a>
+        <span aria-hidden="true">/</span>
+      {%- endif -%}
       <span>{{ product.title }}</span>
     </nav>
 
-    <div class="lm-studio__grid">
-      <!-- LEFT 50%: REAL 18-CARD INTERACTIVE REACT ENGINE -->
-      <div class="lm-stage">
-        <div class="lm-stage__live-frame" id="lm-card-mount" data-lm-card-mount>
-          {% if product.featured_image %}
-            <img
-              class="lm-stage__fallback"
-              src="{{ product.featured_image | image_url: width: 1080 }}"
-              alt="{{ product.title | escape }}"
-            >
-          {% endif %}
-        </div>
-
-        <div class="lm-stage__bar">
-          <p class="lm-stage__hint">Tap the card to open &amp; interact — your note updates live.</p>
-          <button type="button" class="lm-pill-btn" data-lm-replay>Replay card</button>
-        </div>
+    <div class="lm-studio__mobile-head" aria-hidden="true">
+      <div class="lm-studio-header__row">
+        <span class="lm-studio-header__title">{{ product.title }}</span>
+        <span class="lm-price-pill">{{ price_label }}</span>
       </div>
+    </div>
 
-      <!-- RIGHT 50%: PERSONALIZATION STUDIO & NATIVE SHOPIFY CART FORM -->
-      <div class="lm-form-panel">
-        <div>
-          {% if primary_collection %}
-            <div class="lm-form-panel__collection">{{ primary_collection.title }}</div>
-          {% endif %}
-          <h1 class="lm-form-panel__title">{{ product.title }}</h1>
-          <div class="lm-form-panel__price">
-            <span>{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
-            <span class="lm-form-panel__badge">Interactive Digital Card</span>
+    <div class="lm-studio__grid">
+      <!-- LEFT COLUMN: SNUG LINEN MAT + LIVE 3:4 INTERACTIVE CARD -->
+      <div class="lm-stage">
+        <div class="lm-stage-mat">
+          <div class="lm-stage__live-frame">
+            {%- if product.featured_image -%}
+              <img
+                class="lm-stage__fallback"
+                src="{{ product.featured_image | image_url: width: 1080 }}"
+                alt="{{ product.title | escape }}"
+                width="800"
+                height="1067"
+                loading="eager"
+                fetchpriority="high"
+              >
+            {%- endif -%}
+            <div class="lm-stage__mount" id="lm-card-mount" data-lm-card-mount></div>
           </div>
         </div>
 
-        {% if product.description != blank %}
-          <div class="lm-form-panel__desc">{{ product.description }}</div>
-        {% endif %}
+        <div class="lm-stage__toolbar">
+          <button type="button" class="lm-stage__tool-btn" data-lm-replay>Replay</button>
+          <button type="button" class="lm-stage__tool-btn" data-lm-fullscreen-open>Preview as recipient ↗</button>
+        </div>
+        <p class="lm-stage__hint">Tap the card above to test your note live</p>
+      </div>
 
-        <form class="lm-personalize-box" method="post" action="/cart/add" data-lm-cart-form>
+      <!-- RIGHT COLUMN: BALANCED SINGLE-CARD PERSONALIZATION STUDIO -->
+      <div class="lm-form-panel">
+        <form class="lm-personalize-box" method="post" action="/cart/add" novalidate data-lm-cart-form>
           <input type="hidden" name="id" value="{{ default_variant.id }}">
           <input type="hidden" name="quantity" value="1">
           <input type="hidden" name="properties[_Template]" value="{{ template_slug | escape }}">
           <input type="hidden" name="properties[Text Size]" value="medium" data-lm-size-input>
+          <input type="hidden" name="properties[Keep Active]" value="{{ default_keep_active }}" data-lm-expiry-input>
 
-          <div class="lm-personalize-box__head">
-            <span>Personalize your card</span>
-            <small>Live interactive preview</small>
+          <div class="lm-studio-header">
+            <div class="lm-studio-header__row">
+              <h1 class="lm-studio-header__title">{{ product.title }}</h1>
+              <span class="lm-price-pill">{{ price_label }}</span>
+            </div>
+            {%- if clean_prod_desc != blank -%}
+              <p class="lm-studio-header__desc">{{ clean_prod_desc }}</p>
+            {%- endif -%}
           </div>
 
-          <div class="lm-field">
-            <label for="lm-input-to">To</label>
-            <input
-              id="lm-input-to"
-              type="text"
-              name="properties[To]"
-              maxlength="40"
-              placeholder="Dear Maya,"
-              data-lm-input="recipientName"
-            >
+          <div class="lm-field-pair">
+            <div class="lm-field">
+              <label for="lm-input-to">To</label>
+              <input
+                id="lm-input-to"
+                type="text"
+                name="properties[To]"
+                required
+                maxlength="40"
+                placeholder="Dear Maya,"
+                data-lm-input="recipientName"
+              >
+            </div>
+
+            <div class="lm-field">
+              <label for="lm-input-from">From</label>
+              <input
+                id="lm-input-from"
+                type="text"
+                name="properties[From]"
+                required
+                maxlength="40"
+                placeholder="With love, Alex"
+                data-lm-input="senderName"
+              >
+            </div>
           </div>
 
           <div class="lm-field">
             <div class="lm-field__row">
               <label for="lm-input-message">Message</label>
-              <span style="font-size:0.88rem;color:#8f7e74;" data-lm-char-count>0 / 600</span>
+              <span class="lm-char-count" data-lm-char-count>0 / 600</span>
             </div>
+
+            <div class="lm-starters">
+              <p class="lm-starters__hint">Need a starting point? Tap a starter note to fill and edit:</p>
+              <div class="lm-starters__pills" role="group" aria-label="Starter notes">
+                <button
+                  type="button"
+                  class="lm-starter-pill"
+                  data-lm-starter="Hope your week is going well! Thought this little card would make you smile."
+                >Warm hello</button>
+                <button
+                  type="button"
+                  class="lm-starter-pill"
+                  data-lm-starter="Happy birthday! Wishing you a great year ahead filled with good moments."
+                >Birthday wish</button>
+                <button
+                  type="button"
+                  class="lm-starter-pill"
+                  data-lm-starter="Thank you so much for everything — I really appreciate you."
+                >Thank you</button>
+                <button
+                  type="button"
+                  class="lm-starter-pill"
+                  data-lm-starter="Just wanted to check in and say I'm thinking of you today."
+                >Thinking of you</button>
+              </div>
+            </div>
+
             <textarea
               id="lm-input-message"
               name="properties[Message]"
               rows="4"
+              required
               maxlength="600"
               placeholder="Write your note here..."
               data-lm-input="message"
@@ -94,92 +182,289 @@
           </div>
 
           <div class="lm-field">
-            <label for="lm-input-from">From</label>
-            <input
-              id="lm-input-from"
-              type="text"
-              name="properties[From]"
-              maxlength="40"
-              placeholder="With love, Alex"
-              data-lm-input="senderName"
-            >
-          </div>
-
-          <div class="lm-field">
-            <label>Text size</label>
-            <div class="lm-size-pills" role="group" aria-label="Text size">
-              <button type="button" class="lm-size-pill" data-lm-set-size="small">Small</button>
-              <button type="button" class="lm-size-pill is-active" data-lm-set-size="medium">Medium</button>
-              <button type="button" class="lm-size-pill" data-lm-set-size="large">Large</button>
+            <span class="lm-field__label" id="lm-size-label">Text size</span>
+            <div class="lm-segmented" role="group" aria-labelledby="lm-size-label">
+              <button type="button" class="lm-seg-btn" aria-pressed="false" data-lm-set-size="small">Small</button>
+              <button type="button" class="lm-seg-btn is-active" aria-pressed="true" data-lm-set-size="medium">Medium</button>
+              <button type="button" class="lm-seg-btn" aria-pressed="false" data-lm-set-size="large">Large</button>
             </div>
           </div>
 
           <div class="lm-field">
-            <div class="lm-field__row">
-              <label for="lm-input-recipient-email">Recipient&apos;s email</label>
-              <span style="font-size:0.85rem;color:#8f7e74;">Optional</span>
-            </div>
-            <input
-              id="lm-input-recipient-email"
-              type="email"
-              name="properties[Recipient Email]"
-              maxlength="120"
-              autocomplete="off"
-              placeholder="maya@example.com (leave blank to share the link yourself)"
-            >
-            <span style="font-size:0.84rem;color:#7d6d64;line-height:1.45;">
-              If entered, we&apos;ll email them a private card invitation with you set as Reply-To — and send you a copy of the link too.
-            </span>
+            <span class="lm-field__label" id="lm-expiry-label">Keep link active for</span>
+            {%- if product.price == 0 -%}
+              <div class="lm-segmented" role="group" aria-labelledby="lm-expiry-label">
+                <button type="button" class="lm-seg-btn" aria-pressed="false" data-lm-set-expiry="24 hours">24 hours</button>
+                <button type="button" class="lm-seg-btn" aria-pressed="false" data-lm-set-expiry="3 days">3 days</button>
+                <button type="button" class="lm-seg-btn is-active" aria-pressed="true" data-lm-set-expiry="7 days">7 days</button>
+              </div>
+              <p class="lm-field__help">Free links expire automatically for privacy.</p>
+            {%- else -%}
+              <div class="lm-segmented lm-segmented--single" role="group" aria-labelledby="lm-expiry-label">
+                <span class="lm-seg-btn is-active" aria-current="true">1 year</span>
+              </div>
+              <p class="lm-field__help">Your private link stays active for 1 year.</p>
+            {%- endif -%}
           </div>
+
+          <details class="lm-optional-email" data-lm-email-details>
+            <summary class="lm-optional-email__summary">
+              {%- if product.price == 0 -%}
+                Send yourself a test gift email (optional)
+              {%- else -%}
+                Recipient&apos;s email (optional)
+              {%- endif -%}
+            </summary>
+            <div class="lm-optional-email__body">
+              <label for="lm-input-recipient-email" class="lm-sr-only">Recipient&apos;s email</label>
+              <input
+                id="lm-input-recipient-email"
+                type="email"
+                name="properties[Recipient Email]"
+                maxlength="120"
+                autocomplete="off"
+                placeholder="name@example.com"
+                data-lm-recipient-email
+              >
+              <p class="lm-field__help">
+                {%- if product.price == 0 -%}
+                  Optional — for free beta cards, enter your own email to preview the gift invite, or leave blank to get the link at checkout.
+                {%- else -%}
+                  Optional — enter their email to send a private invite with you as Reply-To, or leave blank to share the link yourself.
+                {%- endif -%}
+              </p>
+            </div>
+          </details>
+
+          <p class="lm-delivery-note">
+            After checkout, we&apos;ll email the private link to you to share — and send one quick alert when your friend opens it.
+          </p>
+
+          <div class="lm-form-error" data-lm-error role="alert" aria-live="assertive" hidden></div>
 
           <button type="submit" class="lm-add-btn" data-lm-submit>
-            Add Personalized Card to Bag
+            {{ cta_label }}
           </button>
           <div class="lm-add-status" data-lm-status aria-live="polite"></div>
         </form>
 
         <div class="lm-details-accordion">
-          <details open>
+          <details>
             <summary>How delivery works</summary>
-            <p>No shipping required. After checkout, you&apos;ll receive a private keepsake link to share by text or email — or add your recipient&apos;s email above and we&apos;ll deliver a personal card invitation directly to their inbox with you as Reply-To.</p>
+            <p>Nothing ships in the mail. After checkout, we email your private link right away so you can send it by text or email — and notify you the first time your friend opens it.</p>
           </details>
           <details>
             <summary>Personalization details</summary>
-            <p>Your recipient name, note, signature, and text size are saved with your order and rendered cleanly on both mobile and desktop screens.</p>
+            <p>Your greeting, note, sign-off, text size, and link duration are saved with your order and render cleanly on both phones and laptops.</p>
           </details>
         </div>
       </div>
     </div>
+
+    <!-- SAME-COLLECTION RELATED CARDS SHELF -->
+    {%- assign related_col = primary_collection | default: collections['cute-animals'] -%}
+    {%- assign related_col_handle = related_col.handle | default: '' -%}
+    {%- assign related_col_name = primary_col_label | default: 'Cute Animals' -%}
+    {%- if related_col and related_col.products_count > 1 -%}
+      <section class="lm-related" aria-labelledby="lm-related-heading">
+        <div class="lm-group__head">
+          <div class="lm-group__title-row">
+            <h2 id="lm-related-heading">More from {{ related_col_name }}</h2>
+            <a href="{{ related_col.url }}" class="lm-see-all">See all {{ related_col.products_count }} →</a>
+          </div>
+        </div>
+        <div class="lm-grid">
+          {%- assign shown_count = 0 -%}
+          {%- for rel_product in related_col.products -%}
+            {%- if rel_product.id != product.id and shown_count < 4 -%}
+              {% render 'lm-card-tile', product: rel_product, collection_handle: related_col_handle, eager: false %}
+              {%- assign shown_count = shown_count | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
   </div>
 </section>
+
+<!-- FULL-SCREEN RECIPIENT PREVIEW OVERLAY (100dvh) -->
+<div class="lm-fullscreen-overlay" id="lm-recipient-overlay" role="dialog" aria-modal="true" aria-label="Full-screen recipient preview" aria-hidden="true" hidden>
+  <div class="lm-fullscreen-stage" data-lm-fullscreen-stage></div>
+</div>
+
+<!-- QUICK PREVIEW MODAL FOR RELATED CARDS SHELF -->
+<div class="lm-modal-backdrop" id="lm-studio-quick-modal" role="dialog" aria-modal="true" aria-labelledby="lm-studio-modal-title" aria-hidden="true">
+  <div class="lm-modal-dialog" tabindex="-1">
+    <div class="lm-modal-head">
+      <h2 class="lm-modal-title" id="lm-studio-modal-title">Card preview</h2>
+      <div class="lm-modal-head-actions">
+        <button type="button" class="lm-pill-btn" id="lm-studio-modal-replay">Replay</button>
+        <button type="button" class="lm-modal-close" id="lm-studio-modal-close" aria-label="Close preview">×</button>
+      </div>
+    </div>
+    <div class="lm-modal-stage" id="lm-studio-modal-stage"></div>
+    <div class="lm-modal-foot">
+      <div class="lm-modal-foot-left">
+        <p class="lm-modal-hint">Tap the card to try it</p>
+        <a href="/pages/card#demo=paper-lantern" class="lm-modal-demo-link" id="lm-studio-modal-fullscreen" target="_blank" rel="noopener">
+          Open full-screen ↗
+        </a>
+      </div>
+      <a href="/collections/all" class="lm-modal-cta" id="lm-studio-modal-cta">Personalize this card →</a>
+    </div>
+  </div>
+</div>
 
 <script>
   (function () {
     const studio = document.querySelector('[data-lm-studio]');
     if (!studio) return;
 
+    const STORAGE_KEY = 'lm_card_draft_v1';
+    const EMAIL_RE = /^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]{2,}$/;
+    const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
     const mountEl = studio.querySelector('[data-lm-card-mount]');
     const slug = studio.getAttribute('data-lm-slug') || '';
+    const ctaDefault = studio.getAttribute('data-lm-cta-label') || 'Add to bag';
+    const isFree = studio.getAttribute('data-lm-is-free') === 'true';
+
     const replayBtn = studio.querySelector('[data-lm-replay]');
-    const sizeBtns = studio.querySelectorAll('[data-lm-set-size]');
+    const sizeBtns = Array.from(studio.querySelectorAll('[data-lm-set-size]'));
     const sizeInput = studio.querySelector('[data-lm-size-input]');
+    const expiryBtns = Array.from(studio.querySelectorAll('[data-lm-set-expiry]'));
+    const expiryInput = studio.querySelector('[data-lm-expiry-input]');
     const charCount = studio.querySelector('[data-lm-char-count]');
+    const toInput = studio.querySelector('#lm-input-to');
+    const fromInput = studio.querySelector('#lm-input-from');
+    const msgInput = studio.querySelector('#lm-input-message');
+    const emailInput = studio.querySelector('[data-lm-recipient-email]');
+    const emailDetails = studio.querySelector('[data-lm-email-details]');
+    const starterBtns = Array.from(studio.querySelectorAll('[data-lm-starter]'));
+
+    function sliceChars(str, max) {
+      return Array.from(str || '').slice(0, max).join('');
+    }
+
+    function trapModalFocus(e, container) {
+      if (e.key !== 'Tab' || !container) return;
+      const focusables = Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(function (el) {
+        return !el.hidden && el.getClientRects().length > 0;
+      });
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !container.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !container.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
 
     const draft = {
       recipientName: '',
       senderName: '',
       message: '',
       textSize: 'medium',
+      keepActive: isFree ? '7 days' : '1 year',
     };
 
+    function saveDraft() {
+      try {
+        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+      } catch (e) {
+        // Ignore storage quota or private-mode errors
+      }
+    }
+
+    function clearDraftStorage() {
+      try {
+        window.sessionStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function updateCharCounter(text) {
+      if (!charCount) return;
+      charCount.textContent = Array.from(text || '').length + ' / 600';
+    }
+
+    function applySizeUi(size) {
+      const valid = size === 'small' || size === 'large' ? size : 'medium';
+      draft.textSize = valid;
+      if (sizeInput) sizeInput.value = valid;
+      sizeBtns.forEach(function (b) {
+        const active = b.getAttribute('data-lm-set-size') === valid;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function applyExpiryUi(val) {
+      if (!isFree) return;
+      const valid = (val === '24 hours' || val === '3 days' || val === '7 days') ? val : '7 days';
+      draft.keepActive = valid;
+      if (expiryInput) expiryInput.value = valid;
+      expiryBtns.forEach(function (b) {
+        const active = b.getAttribute('data-lm-set-expiry') === valid;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    // Restore persisted draft across cards (emoji-safe)
+    try {
+      const raw = window.sessionStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.recipientName === 'string') {
+            draft.recipientName = sliceChars(parsed.recipientName, 40);
+            if (toInput) toInput.value = draft.recipientName;
+          }
+          if (typeof parsed.senderName === 'string') {
+            draft.senderName = sliceChars(parsed.senderName, 40);
+            if (fromInput) fromInput.value = draft.senderName;
+          }
+          if (typeof parsed.message === 'string') {
+            draft.message = sliceChars(parsed.message, 600);
+            if (msgInput) msgInput.value = draft.message;
+          }
+          if (typeof parsed.textSize === 'string') {
+            applySizeUi(parsed.textSize);
+          }
+          if (isFree && typeof parsed.keepActive === 'string') {
+            applyExpiryUi(parsed.keepActive);
+          }
+        }
+      }
+    } catch (e) {
+      // Ignore malformed sessionStorage
+    }
+    updateCharCounter(draft.message);
+
+    // Mount live interactive card cleanly over fallback image
     let cardHandle = null;
 
     function mountInteractiveCard() {
       if (cardHandle || !mountEl || !window.LittleMomentsCards) return;
       cardHandle = window.LittleMomentsCards.mount(mountEl, {
         slug: slug,
-        content: draft,
+        content: {
+          recipientName: draft.recipientName,
+          senderName: draft.senderName,
+          message: draft.message,
+          textSize: draft.textSize,
+        },
         embedded: true,
+      });
+      window.requestAnimationFrame(function () {
+        if (mountEl) mountEl.classList.add('is-mounted');
       });
     }
 
@@ -199,21 +484,66 @@
     sizeBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         const size = btn.getAttribute('data-lm-set-size') || 'medium';
-        draft.textSize = size;
-        if (sizeInput) sizeInput.value = size;
-        sizeBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-        if (cardHandle) cardHandle.update({ textSize: size });
+        applySizeUi(size);
+        saveDraft();
+        if (cardHandle) cardHandle.update({ textSize: draft.textSize });
       });
     });
+
+    expiryBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const val = btn.getAttribute('data-lm-set-expiry') || '7 days';
+        applyExpiryUi(val);
+        saveDraft();
+      });
+    });
+
+    const errorEl = studio.querySelector('[data-lm-error]');
+    function clearError() {
+      if (errorEl) {
+        errorEl.hidden = true;
+        errorEl.textContent = '';
+      }
+      studio.querySelectorAll('.is-invalid').forEach(function (el) {
+        el.classList.remove('is-invalid');
+        el.removeAttribute('aria-invalid');
+      });
+    }
+
+    // Starter-note overwrite guard
+    const starterNotes = starterBtns.map(function (btn) {
+      btn.setAttribute('data-lm-original-label', btn.textContent.trim());
+      return (btn.getAttribute('data-lm-starter') || '').trim();
+    });
+    let confirmingStarterBtn = null;
+    let starterConfirmTimer = null;
+
+    function resetStarterConfirm() {
+      if (starterConfirmTimer) {
+        window.clearTimeout(starterConfirmTimer);
+        starterConfirmTimer = null;
+      }
+      if (confirmingStarterBtn) {
+        const orig = confirmingStarterBtn.getAttribute('data-lm-original-label') || '';
+        confirmingStarterBtn.textContent = orig;
+        confirmingStarterBtn.classList.remove('is-confirming');
+        confirmingStarterBtn = null;
+      }
+    }
 
     studio.querySelectorAll('[data-lm-input]').forEach(function (el) {
       el.addEventListener('input', function () {
         const field = el.getAttribute('data-lm-input');
         if (!field) return;
         draft[field] = el.value;
-        if (field === 'message' && charCount) {
-          charCount.textContent = el.value.length + ' / 600';
+        if (field === 'message') {
+          updateCharCounter(el.value);
+          resetStarterConfirm();
         }
+        if (el.classList.contains('is-invalid') && el.value.trim()) {
+          clearError();
+        }
+        saveDraft();
         if (cardHandle) {
           const patch = {};
           patch[field] = el.value;
@@ -222,71 +552,459 @@
       });
     });
 
-    // Native Shopify AJAX Add to Cart + refresh Horizon Cart Drawer
+    if (emailInput) {
+      emailInput.addEventListener('input', function () {
+        const val = emailInput.value.trim();
+        if (emailInput.classList.contains('is-invalid') && (!val || EMAIL_RE.test(val))) {
+          clearError();
+        }
+      });
+    }
+
+    starterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const note = btn.getAttribute('data-lm-starter') || '';
+        if (!msgInput) return;
+        const current = msgInput.value.trim();
+        const canReplaceImmediately = !current || starterNotes.indexOf(current) !== -1;
+
+        if (!canReplaceImmediately && confirmingStarterBtn !== btn) {
+          resetStarterConfirm();
+          confirmingStarterBtn = btn;
+          btn.classList.add('is-confirming');
+          btn.textContent = 'Tap again to replace your note';
+          starterConfirmTimer = window.setTimeout(resetStarterConfirm, 4500);
+          return;
+        }
+
+        resetStarterConfirm();
+        msgInput.value = note;
+        draft.message = note;
+        updateCharCounter(note);
+        clearError();
+        saveDraft();
+        if (cardHandle) cardHandle.update({ message: note });
+        msgInput.focus();
+      });
+    });
+
+    // Full-screen Recipient Preview Overlay (100dvh, portaled to document.body)
+    const fsOverlay = document.getElementById('lm-recipient-overlay');
+    if (fsOverlay && fsOverlay.parentNode !== document.body) {
+      document.body.appendChild(fsOverlay);
+    }
+    const fsStage = fsOverlay ? fsOverlay.querySelector('[data-lm-fullscreen-stage]') : null;
+    const fsOpenBtn = studio.querySelector('[data-lm-fullscreen-open]');
+    let fsHandle = null;
+    let pendingFullscreen = false;
+    let fsPrevFocus = null;
+
+    function mountFullscreenPreview() {
+      if (!fsOverlay || !fsStage || fsOverlay.hidden) return;
+      if (!window.LittleMomentsCards) {
+        pendingFullscreen = true;
+        return;
+      }
+      pendingFullscreen = false;
+      if (fsHandle) {
+        fsHandle.unmount();
+        fsHandle = null;
+      }
+      fsHandle = window.LittleMomentsCards.mount(fsStage, {
+        slug: slug,
+        content: {
+          recipientName: draft.recipientName,
+          senderName: draft.senderName,
+          message: draft.message,
+          textSize: draft.textSize,
+        },
+        embedded: false,
+        onClose: closeFullscreenPreview,
+        closeLabel: '← Back to editing',
+      });
+      window.requestAnimationFrame(function () {
+        const closeEl = fsStage.querySelector('button');
+        if (closeEl && typeof closeEl.focus === 'function') {
+          closeEl.focus();
+        }
+      });
+    }
+
+    function openFullscreenPreview() {
+      if (!fsOverlay || !fsStage) return;
+      fsPrevFocus = document.activeElement;
+      fsOverlay.hidden = false;
+      fsOverlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      mountFullscreenPreview();
+    }
+
+    function closeFullscreenPreview() {
+      if (!fsOverlay || fsOverlay.hidden) return;
+      pendingFullscreen = false;
+      fsOverlay.hidden = true;
+      fsOverlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (fsHandle) {
+        fsHandle.unmount();
+        fsHandle = null;
+      }
+      if (fsStage) fsStage.innerHTML = '';
+      if (fsPrevFocus && typeof fsPrevFocus.focus === 'function') {
+        fsPrevFocus.focus();
+      }
+      fsPrevFocus = null;
+    }
+
+    if (fsOpenBtn) fsOpenBtn.addEventListener('click', openFullscreenPreview);
+
+    // Native Shopify AJAX Add to Cart + Horizon Cart Drawer refresh & open
     const form = studio.querySelector('[data-lm-cart-form]');
     const submitBtn = studio.querySelector('[data-lm-submit]');
     const statusEl = studio.querySelector('[data-lm-status]');
 
+    function showFieldError(fieldEl, message) {
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+      if (fieldEl) {
+        fieldEl.classList.add('is-invalid');
+        fieldEl.setAttribute('aria-invalid', 'true');
+        fieldEl.focus();
+      }
+    }
+
+    function discoverCartSectionIds() {
+      const ids = new Set();
+      document.querySelectorAll('[id^="shopify-section-"]').forEach(function (el) {
+        const raw = el.id.replace(/^shopify-section-/, '');
+        if (
+          /cart-drawer|cart-icon|header/i.test(raw) ||
+          el.querySelector('cart-drawer-component, #cart-drawer, .cart-drawer, .cart-bubble')
+        ) {
+          ids.add(raw);
+        }
+      });
+      const drawerEl = document.querySelector('cart-drawer-component[data-section-id], #cart-drawer[data-section-id]');
+      if (drawerEl) {
+        const secId = drawerEl.getAttribute('data-section-id');
+        if (secId) ids.add(secId);
+      }
+      if (!ids.size) {
+        ids.add('cart-drawer-section');
+        ids.add('header-section');
+      }
+      return Array.from(ids);
+    }
+
+    function applySectionUpdates(sectionsMap) {
+      if (!sectionsMap || typeof sectionsMap !== 'object') return;
+      let drawerUpdated = false;
+      let bubblesUpdated = false;
+
+      Object.keys(sectionsMap).forEach(function (secId) {
+        const html = sectionsMap[secId];
+        if (typeof html !== 'string' || !html) return;
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+
+        // 1) Update live cart drawer from EITHER standalone cart-drawer section OR header section
+        if (!drawerUpdated) {
+          const freshDrawer =
+            doc.querySelector('cart-drawer-component') ||
+            doc.getElementById('cart-drawer') ||
+            doc.querySelector('.cart-drawer');
+          const liveDrawer =
+            document.querySelector('cart-drawer-component') ||
+            document.getElementById('cart-drawer') ||
+            document.querySelector('.cart-drawer');
+
+          if (freshDrawer && liveDrawer) {
+            const liveDialog = liveDrawer.querySelector('dialog');
+            const freshDialog = freshDrawer.querySelector('dialog');
+            if (liveDialog && freshDialog) {
+              liveDialog.innerHTML = freshDialog.innerHTML;
+              if (freshDialog.className) {
+                liveDialog.className = freshDialog.className;
+              }
+            } else {
+              liveDrawer.innerHTML = freshDrawer.innerHTML;
+            }
+            liveDrawer.classList.toggle('cart-drawer--empty', freshDrawer.classList.contains('cart-drawer--empty'));
+            drawerUpdated = true;
+          } else if (/cart-drawer/i.test(secId)) {
+            const freshSec = doc.querySelector('#shopify-section-' + secId) || doc.body.firstElementChild;
+            const liveSec = document.getElementById('shopify-section-' + secId);
+            if (freshSec && liveSec) {
+              liveSec.innerHTML = freshSec.innerHTML;
+              drawerUpdated = true;
+            }
+          }
+        }
+
+        // 2) Update ALL .cart-bubble elements (desktop + mobile) and parent cart-icon state
+        if (!bubblesUpdated) {
+          const freshIcons = Array.from(doc.querySelectorAll('cart-icon'));
+          const liveIcons = Array.from(document.querySelectorAll('cart-icon'));
+          if (freshIcons.length && liveIcons.length) {
+            liveIcons.forEach(function (liveIcon, idx) {
+              const srcIcon = freshIcons[idx] || freshIcons[0];
+              if (srcIcon.className) liveIcon.className = srcIcon.className;
+            });
+          }
+
+          const freshBubbles = Array.from(doc.querySelectorAll('.cart-bubble'));
+          const liveBubbles = Array.from(document.querySelectorAll('.cart-bubble'));
+          if (freshBubbles.length && liveBubbles.length) {
+            liveBubbles.forEach(function (liveBubble, idx) {
+              const srcBubble = freshBubbles[idx] || freshBubbles[0];
+              liveBubble.outerHTML = srcBubble.outerHTML;
+            });
+            bubblesUpdated = true;
+          }
+        }
+      });
+    }
+
+    function openCartDrawer() {
+      const drawer = document.querySelector('cart-drawer-component') || document.getElementById('cart-drawer');
+      if (drawer) {
+        if (typeof drawer.open === 'function') {
+          drawer.open();
+          return true;
+        }
+        const trigger = drawer.querySelector('button[aria-haspopup], button[type="button"], .header-actions__action');
+        if (trigger && typeof trigger.click === 'function') {
+          trigger.click();
+          return true;
+        }
+        const dialog = drawer.querySelector('dialog');
+        if (dialog && typeof dialog.showModal === 'function') {
+          dialog.showModal();
+          return true;
+        }
+      }
+      const headerCartTrigger = document.querySelector(
+        'cart-drawer-component button, [data-cart-drawer-trigger], button[aria-controls*="cart-drawer"], #cart-icon-bubble'
+      );
+      if (headerCartTrigger && typeof headerCartTrigger.click === 'function') {
+        headerCartTrigger.click();
+        return true;
+      }
+      return false;
+    }
+
     if (form) {
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
+        clearError();
+        if (statusEl) statusEl.textContent = '';
+
+        const toVal = toInput ? toInput.value.trim() : '';
+        const fromVal = fromInput ? fromInput.value.trim() : '';
+        const msgVal = msgInput ? msgInput.value.trim() : '';
+        const emailVal = emailInput ? emailInput.value.trim() : '';
+
+        // Validate in exact visual DOM order: To -> From -> Message -> Recipient's email
+        if (!toVal) {
+          showFieldError(toInput, 'Please add who this card is for in the To field.');
+          return;
+        }
+        if (!fromVal) {
+          showFieldError(fromInput, 'Please add your sign-off in the From field.');
+          return;
+        }
+        if (!msgVal) {
+          showFieldError(msgInput, 'Please write a short message for your card.');
+          return;
+        }
+        if (emailVal && !EMAIL_RE.test(emailVal)) {
+          if (emailDetails) emailDetails.open = true;
+          showFieldError(emailInput, 'Please enter a valid email address, or leave it blank.');
+          return;
+        }
+
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.textContent = 'Adding to Bag…';
+          submitBtn.textContent = 'Adding to bag…';
         }
-        if (statusEl) statusEl.textContent = '';
 
         try {
           const fd = new FormData(form);
+          fd.set('properties[To]', toVal);
+          fd.set('properties[From]', fromVal);
+          fd.set('properties[Message]', msgVal);
+          if (emailVal) {
+            fd.set('properties[Recipient Email]', emailVal);
+          } else {
+            fd.delete('properties[Recipient Email]');
+          }
+
+          const sectionIds = discoverCartSectionIds();
+          fd.append('sections', sectionIds.join(','));
+          fd.append('sections_url', window.location.pathname);
+
           const res = await fetch('/cart/add.js', {
             method: 'POST',
             headers: { Accept: 'application/json' },
             body: fd,
           });
-          if (!res.ok) throw new Error('Could not add to bag');
+          const payload = await res.json().catch(function () { return null; });
+          if (!res.ok) {
+            const errMsg =
+              (payload && (payload.description || payload.message)) ||
+              'Could not add this card to your bag — please try again.';
+            throw new Error(errMsg);
+          }
 
-          const pageRes = await fetch(window.location.href, { headers: { Accept: 'text/html' } });
-          if (pageRes.ok) {
-            const html = await pageRes.text();
-            const doc = new DOMParser().parseFromString(html, 'text/html');
-            const freshDrawer = doc.querySelector('#shopify-section-cart-drawer-section');
-            const liveDrawer = document.querySelector('#shopify-section-cart-drawer-section');
-            if (freshDrawer && liveDrawer) {
-              liveDrawer.innerHTML = freshDrawer.innerHTML;
-            }
-            const freshBubble = doc.querySelector('.cart-bubble');
-            const liveBubble = document.querySelector('.cart-bubble');
-            if (freshBubble && liveBubble) {
-              liveBubble.outerHTML = freshBubble.outerHTML;
+          clearDraftStorage();
+
+          if (payload && payload.sections) {
+            applySectionUpdates(payload.sections);
+          } else {
+            const secRes = await fetch('/?sections=' + encodeURIComponent(sectionIds.join(',')), {
+              headers: { Accept: 'application/json' },
+            });
+            if (secRes.ok) {
+              applySectionUpdates(await secRes.json());
             }
           }
 
           if (statusEl) statusEl.textContent = 'Added to your bag with your personal note.';
-          const drawer = document.getElementById('cart-drawer');
-          if (drawer && typeof drawer.open === 'function') {
-            drawer.open();
-          } else {
+          if (!openCartDrawer()) {
             window.location.href = '/cart';
           }
         } catch (err) {
-          if (statusEl) statusEl.textContent = 'Something went wrong — please try again.';
+          if (errorEl) {
+            errorEl.textContent = (err && err.message) ? err.message : 'Something went wrong — please try again.';
+            errorEl.hidden = false;
+          }
         } finally {
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Add Personalized Card to Bag';
+            submitBtn.textContent = ctaDefault;
           }
         }
       });
     }
+
+    // Quick Preview Modal for Related Cards Shelf
+    const modal = document.getElementById('lm-studio-quick-modal');
+    const modalDialog = modal ? modal.querySelector('.lm-modal-dialog') : null;
+    const modalStage = document.getElementById('lm-studio-modal-stage');
+    const modalTitle = document.getElementById('lm-studio-modal-title');
+    const modalCta = document.getElementById('lm-studio-modal-cta');
+    const modalFs = document.getElementById('lm-studio-modal-fullscreen');
+    const modalClose = document.getElementById('lm-studio-modal-close');
+    const modalReplay = document.getElementById('lm-studio-modal-replay');
+
+    let modalHandle = null;
+    let pendingRelatedSlug = null;
+    let modalPrevFocus = null;
+
+    function mountRelatedPreview(rSlug) {
+      if (!modalStage || !window.LittleMomentsCards) {
+        pendingRelatedSlug = rSlug;
+        return;
+      }
+      pendingRelatedSlug = null;
+      if (modalHandle) {
+        modalHandle.unmount();
+        modalHandle = null;
+      }
+      modalHandle = window.LittleMomentsCards.mount(modalStage, { slug: rSlug, embedded: true });
+    }
+
+    function handleCardsReady() {
+      if (pendingFullscreen && fsOverlay && !fsOverlay.hidden) {
+        mountFullscreenPreview();
+      }
+      if (pendingRelatedSlug && modal && modal.classList.contains('is-open')) {
+        mountRelatedPreview(pendingRelatedSlug);
+      }
+    }
+
+    window.addEventListener('little-moments:cards-ready', handleCardsReady);
+    window.addEventListener('load', handleCardsReady, { once: true });
+
+    function openRelatedPreview(rSlug, rTitle, rUrl) {
+      if (!modal || !modalStage) return;
+      modalPrevFocus = document.activeElement;
+      if (modalTitle) modalTitle.textContent = rTitle || 'Card preview';
+      if (modalCta) modalCta.setAttribute('href', rUrl || '/collections/all');
+      if (modalFs) modalFs.setAttribute('href', '/pages/card#demo=' + encodeURIComponent(rSlug));
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      mountRelatedPreview(rSlug);
+      if (modalClose) modalClose.focus();
+    }
+
+    function closeRelatedPreview() {
+      if (!modal || !modal.classList.contains('is-open')) return;
+      pendingRelatedSlug = null;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (modalHandle) {
+        modalHandle.unmount();
+        modalHandle = null;
+      }
+      if (modalStage) modalStage.innerHTML = '';
+      if (modalPrevFocus && typeof modalPrevFocus.focus === 'function') {
+        modalPrevFocus.focus();
+      }
+      modalPrevFocus = null;
+    }
+
+    studio.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-lm-quick-preview]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openRelatedPreview(
+        btn.getAttribute('data-lm-slug') || '',
+        btn.getAttribute('data-lm-title') || '',
+        btn.getAttribute('data-lm-url') || ''
+      );
+    });
+
+    if (modalClose) modalClose.addEventListener('click', closeRelatedPreview);
+    if (modalReplay) {
+      modalReplay.addEventListener('click', function () {
+        if (modalHandle) modalHandle.reset();
+      });
+    }
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeRelatedPreview();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (e.defaultPrevented) return;
+        if (fsOverlay && !fsOverlay.hidden) {
+          closeFullscreenPreview();
+        } else if (modal && modal.classList.contains('is-open')) {
+          closeRelatedPreview();
+        }
+      } else if (e.key === 'Tab') {
+        if (fsOverlay && !fsOverlay.hidden) {
+          trapModalFocus(e, fsOverlay);
+        } else if (modal && modal.classList.contains('is-open')) {
+          trapModalFocus(e, modalDialog);
+        }
+      }
+    });
   })();
 </script>
 
 {% schema %}
 {
-  "name": "Atelier Product Studio",
+  "name": "Boutique Product Studio",
   "settings": [],
   "presets": [
-    { "name": "Atelier Product Studio" }
+    { "name": "Boutique Product Studio" }
   ]
 }
 {% endschema %}

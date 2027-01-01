@@ -14,7 +14,7 @@ export const taipeiPostcardDesign: CityPostcardDesign = {
 };
 
 export const TAIPEI_DEMO: Readonly<CardPersonalization> = {
-  recipientName: "Friend",
-  senderName: "A friend",
+  recipientName: "Dear Friend,",
+  senderName: "— A friend",
   message: "Wish you were here.\nThe sky over Taipei is turning pink, and the old streets are glowing in the evening light. I thought of you.",
 };

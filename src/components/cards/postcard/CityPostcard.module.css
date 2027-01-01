@@ -157,3 +157,24 @@
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none !important; }
 }
+
+:global([data-keepsake-frame]) .stage {
+  min-height: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+}
+
+:global([data-keepsake-frame]) .scene {
+  width: 100%;
+  height: 100%;
+}
+
+:global([data-keepsake-frame]) .face {
+  border-radius: 14px;
+  outline: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 4px 12px rgba(20, 14, 10, 0.16),
+    0 22px 48px rgba(20, 14, 10, 0.28),
+    0 48px 96px rgba(14, 10, 8, 0.32);
+}

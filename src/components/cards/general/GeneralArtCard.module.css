@@ -264,9 +264,10 @@
 }
 .toastStage {
   position: relative;
-  width: 100%;
-  height: 100svh;
+  width: min(100vw, 75svh);
+  aspect-ratio: 3 / 4;
   max-width: 540px;
+  max-height: 100svh;
   overflow: hidden;
   background: #27131e;
   box-shadow: 0 0 80px rgba(0, 0, 0, 0.7);
@@ -541,4 +542,97 @@
     animation: none;
     opacity: 0.2;
   }
+}
+
+:global([data-keepsake-frame]) .root {
+  min-height: 100%;
+  height: 100%;
+}
+
+:global([data-keepsake-frame]) .toastStage {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: none;
+}
+
+:global([data-keepsake-frame]) .lanternHalo {
+  width: 68%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+:global([data-keepsake-frame]) .lanternSpriteWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44%;
+  height: 54%;
+  max-height: 54%;
+}
+
+:global([data-keepsake-frame]) .lanternSprite {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+
+:global([data-keepsake-frame]) .lanternFor {
+  bottom: 9%;
+  max-width: 86%;
+  text-align: center;
+  font-size: clamp(18px, 6cqi, 26px);
+}
+
+:global([data-keepsake-frame]) .lanternInterior {
+  padding: 22% 7% 8%;
+}
+
+:global([data-keepsake-frame]) .lanternNoteInner {
+  padding: 6% 6%;
+}
+
+:global([data-keepsake-frame]) .lanternNoteInner h1 {
+  font-size: calc(var(--card-text-scale, 1) * clamp(20px, 6.4cqi, 32px));
+}
+
+:global([data-keepsake-frame]) .coupeFor {
+  top: 10%;
+  max-width: 84%;
+  text-align: center;
+  font-size: clamp(19px, 6.2cqi, 28px);
+}
+
+:global([data-keepsake-frame]) .toastInterior {
+  padding: 8% 7% 10%;
+}
+
+:global([data-keepsake-frame]) .toastNoteInner {
+  padding: 5% 6%;
+}
+
+:global([data-keepsake-frame]) .toastNoteInner h1 {
+  font-size: calc(var(--card-text-scale, 1) * clamp(20px, 6.2cqi, 32px));
+}
+
+:global([data-keepsake-frame]) .bottleLabelFor {
+  max-height: 22%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(11px, 3cqi, 15px);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+:global([data-keepsake-frame]) .bodyCopy {
+  font-size: calc(var(--card-text-scale, 1) * clamp(13.5px, 3.6cqi, 15.5px));
+  line-height: 1.72;
+}
+
+:global([data-keepsake-frame]) .signature {
+  margin-top: 16px;
+  font-size: calc(var(--card-text-scale, 1) * clamp(18px, 5.2cqi, 24px));
 }

@@ -7,8 +7,8 @@ export const MAX_NAME_LENGTH = 40;
 export const MAX_MESSAGE_LENGTH = 600;
 
 export const SUNSHINE_DEMO: Readonly<CardPersonalization> = {
-  recipientName: "Alex",
-  senderName: "Sam",
+  recipientName: "Dear Alex,",
+  senderName: "With love, Sam",
   message:
     "I hope something small makes you smile today. You deserve a little warmth, a little rest, and all the good things coming your way.",
 };
@@ -26,8 +26,8 @@ export function toPreviewContent(
     .slice(0, MAX_MESSAGE_LENGTH).join("");
 
   return {
-    recipientName: normalizeName(draft.recipientName, "friend"),
-    senderName: normalizeName(draft.senderName, "someone thinking of you"),
+    recipientName: normalizeName(draft.recipientName, "Dear Friend,"),
+    senderName: normalizeName(draft.senderName, "— A friend"),
     message: message || "A little note to brighten your day.",
     textSize: resolveCardTextSize(draft.textSize),
   };

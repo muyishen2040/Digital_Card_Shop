@@ -33,9 +33,9 @@ export function WishCard({ content }: { content: CardPersonalization }) {
 
   useEffect(() => {
     if (celebrated) {
-      messageRef.current?.focus();
+      messageRef.current?.focus({ preventScroll: true });
     } else if (restoreCandleFocus.current && !transitioning) {
-      candleRef.current?.focus();
+      candleRef.current?.focus({ preventScroll: true });
       restoreCandleFocus.current = false;
     }
   }, [celebrated, transitioning]);
@@ -93,9 +93,9 @@ export function WishCard({ content }: { content: CardPersonalization }) {
             tabIndex={-1}
             aria-label={`Birthday message for ${note.recipientName}`}
           >
-            <h1>To {note.recipientName},</h1>
+            <h1>{note.recipientName}</h1>
             <p className={styles.message}>{note.message}</p>
-            <p className={styles.signature}>— {note.senderName}</p>
+            <p className={styles.signature}>{note.senderName}</p>
           </article>
         </section>
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Idempotent Shopify Online Store theme & 18-card React bundle sync.
+ * Idempotent Shopify Online Store theme & 49-card React bundle sync.
  *
- * Syncs version-controlled Liquid sections and cozy Warm Apricot CSS from
- * `shopify/theme/`, uploads the Vite-built interactive 18-card React bundle from
+ * Syncs version-controlled Liquid snippets, sections, and boutique stylesheet from
+ * `shopify/theme/`, uploads the Vite-built interactive 49-card React bundle from
  * `.shopify-cache/bundle/`, uploads all `public/cards/` WebP assets onto Shopify's
  * CDN, and generates `snippets/lm-card-asset-map.liquid`.
  *
@@ -149,7 +149,7 @@ async function upsertFiles(domain, token, themeId, files, label) {
   console.log(`Synced ${label}: ${upsertedThemeFiles.length} file(s)`);
 }
 
-function injectFontsAndStylesheet(themeLiquid) {
+function injectFontsAndStylesheet(themeLiquid, existingSnippets = new Set()) {
   const fontBlock = [
     '    <link rel="icon" type="image/svg+xml" href="{{ \'lm-favicon.svg\' | asset_url }}">',
     '    <link rel="preconnect" href="https://fonts.googleapis.com">',
@@ -159,12 +159,25 @@ function injectFontsAndStylesheet(themeLiquid) {
   ].join("\n");
 
   // Strip any previously injected favicon / Google Fonts / atelier-paperie.css lines for idempotency.
-  const cleaned = themeLiquid
+  let cleaned = themeLiquid
     .replace(/\s*<link rel="icon" type="image\/svg\+xml" href="\{\{\s*'lm-favicon\.svg'\s*\|\s*asset_url\s*\}\}">\s*/g, "\n")
     .replace(/\s*<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*/g, "\n")
     .replace(/\s*<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\s*/g, "\n")
     .replace(/\s*<link href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+" rel="stylesheet">\s*/g, "\n")
     .replace(/\s*\{\{\s*'atelier-paperie\.css'\s*\|\s*asset_url\s*\|\s*stylesheet_tag\s*\}\}\s*/g, "\n");
+
+  // Guard against missing Horizon quick-add snippet renders that print Liquid errors below the footer.
+  const guardedSnippets = ["quick-add-form", "quick-add-modal"];
+  for (const snippetName of guardedSnippets) {
+    const filename = `snippets/${snippetName}.liquid`;
+    if (!existingSnippets.has(filename)) {
+      const renderRe = new RegExp(`\\{%-?\\s*render\\s+['"]${snippetName}['"][^%]*-?%\\}`, "g");
+      if (renderRe.test(cleaned)) {
+        console.log(`Removed missing snippet render from layout/theme.liquid: ${filename}`);
+        cleaned = cleaned.replace(renderRe, "");
+      }
+    }
+  }
 
   return cleaned.replace(
     "{%- render 'color-palette' -%}",
@@ -243,35 +256,23 @@ async function main() {
 
   console.log(`Target theme: ${targetTheme.name} (${targetTheme.id}, role=${targetTheme.role})`);
 
-  // 2. Ensure dedicated preview navigation menu exists and stays up to date
+  // 2. Ensure dedicated preview navigation menu stays up to date
   const navData = await gql(
     domain,
     token,
     `{
       menus(first: 20) { nodes { id handle title } }
-      collections(first: 20) { nodes { id handle title } }
     }`,
   );
-  const colByHandle = Object.fromEntries(navData.collections.nodes.map((c) => [c.handle, c]));
   const desiredItems = [
-    colByHandle.general && { title: "General Cards", type: "COLLECTION", resourceId: colByHandle.general.id },
-    colByHandle.birthday && { title: "Birthday Cards", type: "COLLECTION", resourceId: colByHandle.birthday.id },
-    colByHandle["cute-animals"] && {
-      title: "Cute Animals",
-      type: "COLLECTION",
-      resourceId: colByHandle["cute-animals"].id,
-    },
-    colByHandle["city-postcards"] && {
-      title: "City Postcards",
-      type: "COLLECTION",
-      resourceId: colByHandle["city-postcards"].id,
-    },
-    { title: "Shop All", type: "CATALOG", url: "/collections/all" },
-  ].filter(Boolean);
+    { title: "Browse cards", type: "HTTP", url: "/#lm-catalog" },
+    { title: "How it works", type: "HTTP", url: "/#lm-how-it-works" },
+    { title: "Try a demo", type: "HTTP", url: "/pages/card#demo=paper-lantern" },
+  ];
 
   const existingMenu = navData.menus.nodes.find((m) => m.handle === MENU_HANDLE);
   if (!existingMenu) {
-    await gql(
+    const createdMenu = await gql(
       domain,
       token,
       `mutation($title: String!, $handle: String!, $items: [MenuItemCreateInput!]!) {
@@ -282,6 +283,9 @@ async function main() {
       }`,
       { title: "Atelier Preview Menu", handle: MENU_HANDLE, items: desiredItems },
     );
+    if (createdMenu.menuCreate.userErrors?.length) {
+      throw new Error(`menuCreate failed: ${JSON.stringify(createdMenu.menuCreate.userErrors)}`);
+    }
     console.log(`Created navigation menu: ${MENU_HANDLE}`);
   } else {
     const updMenu = await gql(
@@ -336,40 +340,51 @@ ${assetMapEntries}
 </script>
 `;
 
-  // 5. Read base Horizon JSON/Liquid files from MAIN theme so patches stay valid across Horizon updates
+  // 5. Read base Horizon JSON/Liquid files from MAIN theme + check optional quick-add snippets on target theme
   const baseFilesData = await gql(
     domain,
     token,
-    `query($id: ID!, $filenames: [String!]) {
-      theme(id: $id) {
-        files(filenames: $filenames, first: 10) {
+    `query($mainId: ID!, $targetId: ID!, $baseFilenames: [String!], $snippetFilenames: [String!]) {
+      mainTheme: theme(id: $mainId) {
+        files(filenames: $baseFilenames, first: 10) {
           nodes { filename body { ... on OnlineStoreThemeFileBodyText { content } } }
+        }
+      }
+      targetTheme: theme(id: $targetId) {
+        files(filenames: $snippetFilenames, first: 10) {
+          nodes { filename }
         }
       }
     }`,
     {
-      id: mainTheme.id,
-      filenames: [
+      mainId: mainTheme.id,
+      targetId: targetTheme.id,
+      baseFilenames: [
         "config/settings_data.json",
         "layout/theme.liquid",
         "sections/header-group.json",
         "sections/footer-group.json",
-        "templates/index.json",
-        "templates/collection.json",
+      ],
+      snippetFilenames: [
+        "snippets/quick-add-form.liquid",
+        "snippets/quick-add-modal.liquid",
       ],
     },
   );
   const baseByName = Object.fromEntries(
-    baseFilesData.theme.files.nodes.map((n) => [n.filename, n.body.content]),
+    baseFilesData.mainTheme.files.nodes.map((n) => [n.filename, n.body.content]),
+  );
+  const existingTargetSnippets = new Set(
+    baseFilesData.targetTheme.files.nodes.map((n) => n.filename),
   );
 
-  // Patch config/settings_data.json
+  // Patch config/settings_data.json (WCAG AA warm cream palette)
   const settingsData = JSON.parse(stripJsonComment(baseByName["config/settings_data.json"]));
   settingsData.current.color_palette = {
     background: "#f6efe7",
     foreground: "#29211d",
-    color1: "#63544c",
-    color2: "#e6d9cc",
+    color1: "#574a42",
+    color2: "#ede3d8",
   };
   settingsData.current.type_size_paragraph = "16";
   settingsData.current.button_border_radius_primary = 40;
@@ -379,10 +394,13 @@ ${assetMapEntries}
   settingsData.current.page_width = "normal";
   settingsData.current.auto_open_cart_drawer = true;
 
-  // Patch layout/theme.liquid
-  const updatedThemeLiquid = injectFontsAndStylesheet(baseByName["layout/theme.liquid"]);
+  // Patch layout/theme.liquid (fonts, stylesheet, and guard missing quick-add snippets)
+  const updatedThemeLiquid = injectFontsAndStylesheet(
+    baseByName["layout/theme.liquid"],
+    existingTargetSnippets,
+  );
 
-  // Patch sections/header-group.json (remove announcement bar, center nav)
+  // Patch sections/header-group.json (remove announcement bar, center primary menu)
   const headerGroupOrig = JSON.parse(stripJsonComment(baseByName["sections/header-group.json"]));
   const headerSection = headerGroupOrig.sections.header_section;
   headerSection.blocks["header-menu"].settings.menu = MENU_HANDLE;
@@ -401,76 +419,68 @@ ${assetMapEntries}
     order: ["header_section"],
   };
 
-  // Patch sections/footer-group.json
+  // Patch sections/footer-group.json (warm linen #ede3d8, clean copy, no social links, no Powered by Shopify)
   const footerGroup = JSON.parse(stripJsonComment(baseByName["sections/footer-group.json"]));
-  footerGroup.sections.footer_m9NzUG.blocks.group_H6VpwJ.blocks.text_LWt8Pz.settings.text =
-    "<h2>Notes from little moments</h2>";
-  footerGroup.sections.footer_m9NzUG.blocks.group_H6VpwJ.blocks.text_LWt8Pz.settings.type_preset = "h3";
-  footerGroup.sections.footer_m9NzUG.blocks.group_H6VpwJ.blocks.text_f9CFLH.settings.text =
-    "<p>Occasional cozy updates when new hand-painted cards and city postcards arrive.</p>";
-  footerGroup.sections.footer_m9NzUG.settings.background_color = "#ede3d8";
-  footerGroup.sections.footer_m9NzUG.settings["padding-block-start"] = 48;
-  footerGroup.sections.footer_m9NzUG.settings["padding-block-end"] = 40;
-  footerGroup.sections.footer_utilities_jLGE8U.settings.background_color = "#ede3d8";
-  footerGroup.sections.footer_utilities_jLGE8U.blocks.footer_copyright_jweRK8.settings.show_powered_by = false;
-  footerGroup.sections.footer_utilities_jLGE8U.blocks.social_links_Ew63Kq.settings = {
-    facebook_url: "",
-    instagram_url: "",
-    youtube_url: "",
-    tiktok_url: "",
-    twitter_url: "",
-  };
+  if (footerGroup.sections?.footer_m9NzUG) {
+    const mainFooter = footerGroup.sections.footer_m9NzUG;
+    if (mainFooter.blocks?.group_H6VpwJ?.blocks?.text_LWt8Pz?.settings) {
+      mainFooter.blocks.group_H6VpwJ.blocks.text_LWt8Pz.settings.text = "<h2>New card alerts</h2>";
+      mainFooter.blocks.group_H6VpwJ.blocks.text_LWt8Pz.settings.type_preset = "h3";
+    }
+    if (mainFooter.blocks?.group_H6VpwJ?.blocks?.text_f9CFLH?.settings) {
+      mainFooter.blocks.group_H6VpwJ.blocks.text_f9CFLH.settings.text =
+        "<p>Get an email when we add new card sets.</p>";
+    }
+    mainFooter.settings.background_color = "#ede3d8";
+    mainFooter.settings["padding-block-start"] = 48;
+    mainFooter.settings["padding-block-end"] = 40;
+  }
+  if (footerGroup.sections?.footer_utilities_jLGE8U) {
+    const utilFooter = footerGroup.sections.footer_utilities_jLGE8U;
+    utilFooter.settings.background_color = "#ede3d8";
+    if (utilFooter.blocks?.footer_copyright_jweRK8?.settings) {
+      utilFooter.blocks.footer_copyright_jweRK8.settings.show_powered_by = false;
+    }
+    if (utilFooter.blocks?.social_links_Ew63Kq) {
+      utilFooter.blocks.social_links_Ew63Kq.settings = {
+        facebook_url: "",
+        instagram_url: "",
+        youtube_url: "",
+        tiktok_url: "",
+        twitter_url: "",
+      };
+    }
+  }
 
-  // Patch templates/index.json, templates/collection.json, templates/product.json
+  // Templates: storefront homepage, reusable collection grid, and product studio
   const indexTemplate = {
     sections: {
       atelier_browse: {
         type: "atelier-browse-shop",
-        settings: {
-          heading: "Hand-painted cards, sent in a moment.",
-          subheading: "Pick a card, write your note live, and share a private interactive link.",
-        },
+        settings: {},
       },
     },
     order: ["atelier_browse"],
   };
 
-  const colJson = JSON.parse(stripJsonComment(baseByName["templates/collection.json"]));
-  colJson.sections.section.blocks.text_tqQTNE.settings.font = "var(--font-heading--family)";
-  colJson.sections.section.blocks.text_tqQTNE.settings.type_preset = "h1";
-  colJson.sections.section.settings["padding-block-start"] = 48;
-  colJson.sections.section.settings["padding-block-end"] = 32;
-  colJson.sections.main.settings.product_card_size = "medium";
-  colJson.sections.main.settings.columns_gap_horizontal = 28;
-  colJson.sections.main.settings.columns_gap_vertical = 40;
-  colJson.sections.main.settings["padding-block-end"] = 72;
-  colJson.sections.main.blocks["product-card"].settings.product_card_gap = 10;
-  colJson.sections.main.blocks["product-card"].blocks["card-gallery"].settings.image_ratio = "adapt";
-  colJson.sections.main.blocks["product-card"].blocks["card-gallery"].settings.border_radius = 16;
-
-  const origIndex = JSON.parse(stripJsonComment(baseByName["templates/index.json"]));
-  const moreRow = JSON.parse(JSON.stringify(origIndex.sections.product_list_fa6P9H));
-  moreRow.settings.collection = "all";
-  moreRow.settings.max_products = 4;
-  moreRow.settings.columns = 4;
-  moreRow.settings.mobile_columns = "2";
-  moreRow.settings.columns_gap = 28;
-  moreRow.settings.rows_gap = 36;
-  moreRow.settings["padding-block-start"] = 56;
-  moreRow.settings["padding-block-end"] = 72;
-  moreRow.blocks["static-header"].blocks.product_list_text_YFtzcL.settings.text =
-    "<h2>More cards you might love</h2>";
-  moreRow.blocks["static-header"].blocks.product_list_text_YFtzcL.settings.type_preset = "h3";
-  moreRow.blocks["static-header"].blocks.product_list_text_YFtzcL.settings.font = "var(--font-heading--family)";
-  moreRow.blocks["static-product-card"].blocks.product_card_gallery_677WP3.settings.image_ratio = "adapt";
-  moreRow.blocks["static-product-card"].blocks.product_card_gallery_677WP3.settings.border_radius = 16;
+  const collectionTemplate = {
+    sections: {
+      atelier_collection: {
+        type: "atelier-collection-grid",
+        settings: {},
+      },
+    },
+    order: ["atelier_collection"],
+  };
 
   const productTemplate = {
     sections: {
-      atelier_studio: { type: "atelier-product-studio", settings: {} },
-      more_from_atelier: moreRow,
+      atelier_studio: {
+        type: "atelier-product-studio",
+        settings: {},
+      },
     },
-    order: ["atelier_studio", "more_from_atelier"],
+    order: ["atelier_studio"],
   };
 
   // 6. Upsert bundle assets + snippets + sections first, then templates
@@ -492,6 +502,13 @@ ${assetMapEntries}
         body: { type: "TEXT", value: assetMapLiquid },
       },
       {
+        filename: "snippets/lm-card-tile.liquid",
+        body: {
+          type: "TEXT",
+          value: readFileSync(join(THEME_SRC, "snippets", "lm-card-tile.liquid"), "utf8"),
+        },
+      },
+      {
         filename: "assets/lm-favicon.svg",
         body: { type: "TEXT", value: readFileSync(join(THEME_SRC, "assets", "lm-favicon.svg"), "utf8") },
       },
@@ -504,6 +521,13 @@ ${assetMapEntries}
         body: {
           type: "TEXT",
           value: readFileSync(join(THEME_SRC, "sections", "atelier-browse-shop.liquid"), "utf8"),
+        },
+      },
+      {
+        filename: "sections/atelier-collection-grid.liquid",
+        body: {
+          type: "TEXT",
+          value: readFileSync(join(THEME_SRC, "sections", "atelier-collection-grid.liquid"), "utf8"),
         },
       },
       {
@@ -546,7 +570,10 @@ ${assetMapEntries}
     targetTheme.id,
     [
       { filename: "templates/index.json", body: { type: "TEXT", value: JSON.stringify(indexTemplate, null, 2) } },
-      { filename: "templates/collection.json", body: { type: "TEXT", value: JSON.stringify(colJson, null, 2) } },
+      {
+        filename: "templates/collection.json",
+        body: { type: "TEXT", value: JSON.stringify(collectionTemplate, null, 2) },
+      },
       { filename: "templates/product.json", body: { type: "TEXT", value: JSON.stringify(productTemplate, null, 2) } },
       {
         filename: "templates/page.keepsake.liquid",

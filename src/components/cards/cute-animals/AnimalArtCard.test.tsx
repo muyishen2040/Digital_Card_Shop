@@ -53,13 +53,16 @@ describe("Cute Animal Atelier Gouache cards", () => {
     expect(html).toContain("Sending hugs");
   });
 
-  it("renders Teacup Red Panda with its live swinging For-tag and no duplicate bottom pill", () => {
+  it("renders Teacup Red Panda with its live swinging verbatim tag and no duplicate bottom pill", () => {
     const html = renderToStaticMarkup(
       <AnimalArtCard design="teacup-red-panda" content={animalArtDemo["teacup-red-panda"]} />,
     );
     expect(html).toContain(ANIMAL_SPRITE_SRCS.teacupRedPandaTag);
     expect(html).toContain(ANIMAL_SPRITE_SRCS.teacupRedPandaCup);
-    expect(html).toContain("For<br/>Alex");
+    expect(html).toContain(">Dear Alex,</span>");
+    expect(html).not.toContain("For<br/>Dear Alex,");
+    expect(html).toContain(">Dear Alex,</h1>");
+    expect(html).toContain("inert");
   });
 
   it("maps every cute animal slug to its cover artwork", () => {

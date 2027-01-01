@@ -64,8 +64,10 @@ describe("City Postcard renderer", () => {
       senderName: "朋友",
       message: "想念你。\nWish you were here! <script>alert(1)</script>",
     });
-    expect(html).toContain("Dear 小明,");
-    expect(html).toContain("— 朋友");
+    expect(html).toContain(">小明</p>");
+    expect(html).toContain(">朋友</p>");
+    expect(html).not.toContain("Dear 小明");
+    expect(html).not.toContain("— 朋友");
     expect(html).toContain("想念你。\nWish you were here!");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     expect(html).not.toContain("<script>alert(1)</script>");

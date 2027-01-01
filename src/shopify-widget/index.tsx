@@ -10,12 +10,20 @@ import { SUNSHINE_DEMO } from "@/lib/cards/personalization";
 import { SKY_DEMO } from "@/lib/cards/sky-demo";
 import { WISH_DEMO } from "@/lib/cards/wish-demo";
 import { renderRecipientCard } from "@/components/cards/RecipientCard";
+import { KeepsakeStage } from "@/components/cards/KeepsakeStage";
 import "./widget.css";
 
 export interface MountCardOptions {
   slug: string;
   content?: Partial<CardPersonalization>;
   embedded?: boolean;
+  onClose?: () => void;
+  closeLabel?: string;
+}
+
+/** Returns true if the given card slug matches a published card template. */
+export function hasCard(slug: string): boolean {
+  return getCardTemplate(slug) !== undefined;
 }
 
 export interface MountedCardHandle {
@@ -73,13 +81,23 @@ function mergePersonalization(
 interface HostProps {
   slug: string;
   initialDraft?: Partial<CardPersonalization>;
+  embedded: boolean;
+  onClose?: () => void;
+  closeLabel?: string;
   registerApi: (api: {
     setDraft: (next: Partial<CardPersonalization>) => void;
     resetKey: () => void;
   }) => void;
 }
 
-function CardWidgetHost({ slug, initialDraft, registerApi }: HostProps) {
+function CardWidgetHost({
+  slug,
+  initialDraft,
+  embedded,
+  onClose,
+  closeLabel,
+  registerApi,
+}: HostProps) {
   const sample = getSampleContent(slug);
   const [draft, setDraft] = useState<Partial<CardPersonalization>>(initialDraft ?? {});
   const [instanceKey, setInstanceKey] = useState(0);
@@ -95,6 +113,23 @@ function CardWidgetHost({ slug, initialDraft, registerApi }: HostProps) {
   const card = renderRecipientCard(slug, resolved);
 
   if (!card) return null;
+
+  if (!embedded) {
+    return (
+      <div className="lm-card-widget lm-card-widget--keepsake">
+        <KeepsakeStage
+          slug={slug}
+          onReplay={() => setInstanceKey((k) => k + 1)}
+          onClose={onClose}
+          closeLabel={closeLabel}
+        >
+          <div key={instanceKey} style={{ width: "100%", height: "100%" }}>
+            {card}
+          </div>
+        </KeepsakeStage>
+      </div>
+    );
+  }
 
   return (
     <div key={instanceKey} className="lm-card-widget">
@@ -124,23 +159,39 @@ function buildIframeHeadMarkup(): string {
 
 function createEmbeddedFrameMount(container: HTMLElement): {
   mountTarget: HTMLElement;
+  reveal: () => void;
   cleanup: () => void;
 } {
+  if (typeof window !== "undefined" && window.getComputedStyle(container).position === "static") {
+    container.style.position = "relative";
+  }
+
   const iframe = document.createElement("iframe");
   iframe.title = "Interactive greeting card preview";
   iframe.className = "lm-card-iframe";
+  iframe.style.position = "absolute";
+  iframe.style.inset = "0";
   iframe.style.width = "100%";
   iframe.style.height = "100%";
   iframe.style.border = "0";
   iframe.style.display = "block";
   iframe.style.background = "transparent";
+  iframe.style.opacity = "0";
+  iframe.style.transition = "opacity 220ms ease";
 
-  container.innerHTML = "";
+  // Keep any fallback <img> underneath visible until the iframe has rendered so there is no white flash.
   container.appendChild(iframe);
 
   const doc = iframe.contentDocument;
   if (!doc) {
-    return { mountTarget: container, cleanup: () => {} };
+    iframe.style.opacity = "1";
+    return {
+      mountTarget: container,
+      reveal: () => {},
+      cleanup: () => {
+        iframe.remove();
+      },
+    };
   }
 
   // Inherit Shopify CDN asset map inside the iframe window as well.
@@ -174,15 +225,57 @@ function createEmbeddedFrameMount(container: HTMLElement): {
   doc.close();
 
   const frameRoot = doc.getElementById("lm-frame-root") ?? doc.body;
+
+  let disposed = false;
+  let revealed = false;
+  let fallbackTimer: number | null = null;
+  let raf1: number | null = null;
+  let raf2: number | null = null;
+
+  function showFrame() {
+    if (disposed || revealed) return;
+    revealed = true;
+    if (fallbackTimer !== null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        if (!disposed) {
+          iframe.style.opacity = "1";
+        }
+      });
+    });
+  }
+
+  function reveal() {
+    if (disposed || revealed) return;
+    const cardStylesheet = doc?.querySelector<HTMLLinkElement>(
+      'link[rel="stylesheet"][href*="little-moments-cards"]',
+    );
+    if (cardStylesheet && !cardStylesheet.sheet) {
+      cardStylesheet.addEventListener("load", showFrame, { once: true });
+      cardStylesheet.addEventListener("error", showFrame, { once: true });
+      fallbackTimer = window.setTimeout(showFrame, 350);
+    } else {
+      showFrame();
+    }
+  }
+
   return {
     mountTarget: frameRoot,
+    reveal,
     cleanup: () => {
+      disposed = true;
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      if (raf1 !== null) window.cancelAnimationFrame(raf1);
+      if (raf2 !== null) window.cancelAnimationFrame(raf2);
       iframe.remove();
     },
   };
 }
 
-/** Mounts any of the 18 interactive React card templates into a Shopify DOM node. */
+/** Mounts any of the 49 interactive React card templates into a Shopify DOM node. */
 export function mountCard(
   container: HTMLElement,
   options: MountCardOptions,
@@ -204,12 +297,14 @@ export function mountCard(
   const embedded = options.embedded ?? true;
   let root: Root;
   let cleanupFrame = () => {};
+  let revealFrame = () => {};
 
   if (embedded) {
     // Embedded previews mount inside a same-origin iframe so each card's viewport units
     // (100vw, 100svh, mobile breakpoints) measure the preview frame instead of the browser window.
     const frame = createEmbeddedFrameMount(container);
     cleanupFrame = frame.cleanup;
+    revealFrame = frame.reveal;
     root = createRoot(frame.mountTarget);
   } else {
     container.innerHTML = "";
@@ -221,10 +316,15 @@ export function mountCard(
       <CardWidgetHost
         slug={options.slug}
         initialDraft={options.content}
+        embedded={embedded}
+        onClose={options.onClose}
+        closeLabel={options.closeLabel}
         registerApi={registerApi}
       />
     </StrictMode>,
   );
+
+  revealFrame();
 
   return {
     update(next) {
@@ -248,11 +348,12 @@ declare global {
   interface Window {
     LittleMomentsCards?: {
       mount: typeof mountCard;
+      hasCard: typeof hasCard;
     };
   }
 }
 
 if (typeof window !== "undefined") {
-  window.LittleMomentsCards = { mount: mountCard };
+  window.LittleMomentsCards = { mount: mountCard, hasCard };
   window.dispatchEvent(new CustomEvent("little-moments:cards-ready"));
 }

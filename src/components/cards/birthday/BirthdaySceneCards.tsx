@@ -400,9 +400,9 @@ export function BirthdaySceneCards({
               tabIndex={-1}
               aria-label={`Birthday message for ${note.recipientName}`}
             >
-              <h1 className={styles.noteHeading}>Happy Birthday, {note.recipientName},</h1>
+              <h1 className={styles.noteHeading}>{note.recipientName}</h1>
               <p className={styles.bodyCopy}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
             <button
               type="button"
@@ -446,7 +446,7 @@ export function BirthdaySceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.patisserieFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
           <div className={styles.paperGrain} aria-hidden="true" />
         </div>
@@ -487,7 +487,7 @@ export function BirthdaySceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.sparklerFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
 
           <section className={styles.sparklerInterior} aria-hidden={!opened} inert={!opened}>
@@ -500,9 +500,9 @@ export function BirthdaySceneCards({
                 tabIndex={-1}
                 aria-label={`Birthday message for ${note.recipientName}`}
               >
-                <h1 className={styles.noteHeading}>Happy Birthday, {note.recipientName},</h1>
+                <h1 className={styles.noteHeading}>{note.recipientName}</h1>
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
               <button
                 type="button"
@@ -556,7 +556,7 @@ export function BirthdaySceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.cameraFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
 
           <section className={styles.photoSlotClip} aria-hidden={!opened} inert={!opened}>
@@ -570,12 +570,12 @@ export function BirthdaySceneCards({
                   tabIndex={-1}
                   aria-label={`Birthday message for ${note.recipientName}`}
                 >
-                  <h1 className={styles.noteHeading}>Happy Birthday, {note.recipientName},</h1>
+                  <h1 className={styles.noteHeading}>{note.recipientName}</h1>
                   <p className={styles.bodyCopy}>{note.message}</p>
                 </article>
               </div>
               <p className={styles.polaroidChin} style={cardTextStyle(note.textSize)}>
-                — {note.senderName}
+                {note.senderName}
               </p>
               <button
                 type="button"
@@ -651,7 +651,7 @@ export function BirthdaySceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.crackerFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
 
           <section className={styles.crackerInterior} aria-hidden={!opened} inert={!opened}>
@@ -664,9 +664,9 @@ export function BirthdaySceneCards({
                 tabIndex={-1}
                 aria-label={`Birthday fortune for ${note.recipientName}`}
               >
-                <h1 className={styles.noteHeading}>Happy Birthday, {note.recipientName},</h1>
+                <h1 className={styles.noteHeading}>{note.recipientName}</h1>
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
               <button
                 type="button"
@@ -708,9 +708,9 @@ export function BirthdaySceneCards({
                 tabIndex={-1}
                 aria-label={`Birthday message for ${note.recipientName}`}
               >
-                <h1 className={styles.noteHeading}>Happy Birthday, {note.recipientName},</h1>
+                <h1 className={styles.noteHeading}>{note.recipientName}</h1>
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
               <button
                 type="button"
@@ -769,7 +769,7 @@ export function BirthdaySceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.mbFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
           <div className={`${styles.paperGrain} ${styles.paperGrainDark}`} aria-hidden="true" />
         </div>
@@ -819,7 +819,7 @@ export function BirthdaySceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.balloonsFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
 
           <section className={styles.balloonsInterior} aria-hidden={!opened} inert={!opened}>
@@ -832,9 +832,9 @@ export function BirthdaySceneCards({
                 tabIndex={-1}
                 aria-label={`Birthday wish for ${note.recipientName}`}
               >
-                <h1 className={styles.noteHeading}>Happy Birthday, {note.recipientName},</h1>
+                <h1 className={styles.noteHeading}>{note.recipientName}</h1>
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
               <button
                 type="button"
@@ -888,7 +888,7 @@ export function BirthdaySceneCards({
           aria-label={opened ? label.close : label.open}
         />
         <span className={`${styles.coverFor} ${styles.globeFor}`} aria-hidden="true">
-          For {note.recipientName}
+          {note.recipientName}
         </span>
 
         <section className={styles.globeInterior} aria-hidden={!opened} inert={!opened}>
@@ -901,9 +901,9 @@ export function BirthdaySceneCards({
               tabIndex={-1}
               aria-label={`Birthday wish for ${note.recipientName}`}
             >
-              <h1 className={styles.noteHeading}>Happy Birthday, {note.recipientName},</h1>
+              <h1 className={styles.noteHeading}>{note.recipientName}</h1>
               <p className={styles.bodyCopy}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
             <button
               type="button"

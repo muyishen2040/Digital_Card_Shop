@@ -25,8 +25,8 @@ describe("Sunshine preview personalization", () => {
       senderName: "",
       message: "\n",
     })).toEqual({
-      recipientName: "friend",
-      senderName: "someone thinking of you",
+      recipientName: "Dear Friend,",
+      senderName: "— A friend",
       message: "A little note to brighten your day.",
       textSize: "medium",
     });

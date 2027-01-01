@@ -510,7 +510,6 @@
   top: 0;
   bottom: 0;
   width: 50.5%;
-  background-image: url("/cards/birthday/golden-parcel.webp");
   background-repeat: repeat;
   background-size: max(50vw, 540px) auto;
   transition: transform 0.9s cubic-bezier(.22, 1, .36, 1), opacity 0.4s ease 0.42s;
@@ -809,13 +808,15 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   line-height: 1;
+  white-space: nowrap;
 }
 .vinylLabelBot {
   font-family: var(--font-sunshine-display), Georgia, serif;
   font-style: italic;
   font-size: 11px;
   font-weight: 600;
-  max-width: 82%;
+  max-width: 86%;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -872,11 +873,16 @@
 .albumStripTitle {
   font-family: var(--font-wish-display), Georgia, serif;
   font-size: 16px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .albumStripMeta {
+  min-width: 0;
+  max-width: 56%;
   font-size: 10px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  text-align: right;
   color: rgba(242, 210, 150, 0.84);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -979,4 +985,55 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+:global([data-keepsake-frame]) .root {
+  min-height: 100%;
+  height: 100%;
+}
+
+:global([data-keepsake-frame]) .sceneStage {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  box-shadow: none;
+}
+
+:global([data-keepsake-frame]) .wrapPanel {
+  background-size: 200% auto;
+}
+
+:global([data-keepsake-frame]) .parcelInterior {
+  height: min(calc(100% - 24px), 620px);
+  max-height: 92%;
+}
+
+:global([data-keepsake-frame]) .giftTag {
+  max-width: min(78%, 300px);
+  font-size: clamp(18px, 5.2cqi, 23px);
+}
+
+:global([data-keepsake-frame]) .recordCard {
+  padding-bottom: 10%;
+}
+
+:global([data-keepsake-frame]) .recordAssembly {
+  width: min(76%, 320px);
+}
+
+:global([data-keepsake-frame]) .vinylLabelTop {
+  font-size: clamp(5.5px, 1.5cqi, 7.5px);
+}
+
+:global([data-keepsake-frame]) .vinylLabelBot {
+  font-size: clamp(8.5px, 2.4cqi, 11px);
+}
+
+:global([data-keepsake-frame]) .openVinylCrown {
+  width: min(68%, 260px);
+}
+
+:global([data-keepsake-frame]) .recordInterior {
+  bottom: 6%;
+  height: min(67%, 500px);
 }

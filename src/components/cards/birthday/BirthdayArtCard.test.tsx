@@ -60,6 +60,13 @@ describe("Atelier Gouache birthday recipient cards", () => {
     expect(html).toContain("Sam &amp; Co");
   });
 
+  it("renders golden-parcel wrap panels with inline resolved artwork URLs for Shopify CDN compatibility", () => {
+    const html = renderToStaticMarkup(
+      createElement(BirthdayArtCard, { design: "golden-parcel", content }),
+    );
+    expect(html).toContain('background-image:url(&quot;/cards/birthday/golden-parcel.webp&quot;)');
+  });
+
   it.each([
     ["small", "0.8"],
     ["medium", "1"],

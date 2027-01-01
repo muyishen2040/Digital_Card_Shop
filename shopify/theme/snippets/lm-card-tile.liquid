@@ -1,0 +1,103 @@
+{%- comment -%}
+  Reusable 3:4 interactive card tile.
+  Parameters:
+    - product: Shopify product object (required)
+    - collection_handle: Collection handle string (optional)
+    - eager: Boolean, true for above-the-fold tiles (optional, default false)
+    - extra_class: Optional extra CSS class on .lm-card-wrap
+{%- endcomment -%}
+{%- assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle -%}
+{%- assign col_handle = collection_handle | default: product.collections.first.handle | default: '' -%}
+{%- assign is_postcard = false -%}
+{%- if col_handle == 'city-postcards' or card_slug contains 'city-postcard-' -%}
+  {%- assign is_postcard = true -%}
+{%- endif -%}
+
+{%- assign raw_desc = product.description | split: '</p>' | first | strip_html | strip -%}
+{%- assign clean_desc = raw_desc -%}
+{%- assign last_char = clean_desc | slice: -1 -%}
+{%- if last_char == '.' -%}
+  {%- assign desc_len = clean_desc.size | minus: 1 -%}
+  {%- assign clean_desc = clean_desc | slice: 0, desc_len -%}
+{%- endif -%}
+{%- if clean_desc.size > 72 -%}
+  {%- assign clean_desc = clean_desc | truncate: 72, '…' -%}
+  {%- assign last_trunc_char = clean_desc | slice: -1 -%}
+  {%- if last_trunc_char == '.' -%}
+    {%- assign trunc_len = clean_desc.size | minus: 1 -%}
+    {%- assign clean_desc = clean_desc | slice: 0, trunc_len -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign col_search_alias = col_handle -%}
+{%- if col_handle == 'general' -%}
+  {%- assign col_search_alias = 'general everyday' -%}
+{%- elsif col_handle == 'cute-animals' -%}
+  {%- assign col_search_alias = 'cute animals' -%}
+{%- elsif col_handle == 'city-postcards' -%}
+  {%- assign col_search_alias = 'city postcards travel' -%}
+{%- endif -%}
+{%- assign tags_joined = product.tags | join: ' ' -%}
+{%- assign search_blob = product.title | append: ' ' | append: tags_joined | append: ' ' | append: raw_desc | append: ' ' | append: col_search_alias | downcase | strip -%}
+
+<article
+  class="lm-card-wrap{% if extra_class != blank %} {{ extra_class }}{% endif %}"
+  data-lm-card-tile
+  data-lm-collection="{{ col_handle | escape }}"
+  data-lm-search="{{ search_blob | escape }}"
+>
+  <div class="lm-card__art-wrap">
+    <div class="lm-card__art{% if product.images.size > 1 %} lm-card__art--has-back{% endif %}">
+      {%- if product.featured_image -%}
+        <img
+          class="lm-card__front-img"
+          src="{{ product.featured_image | image_url: width: 800 }}"
+          alt="{{ product.title | escape }}"
+          width="600"
+          height="800"
+          {% if eager %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+          decoding="async"
+        >
+      {%- endif -%}
+      {%- if product.images.size > 1 -%}
+        <img
+          class="lm-card__back-img"
+          src="{{ product.images[1] | image_url: width: 800 }}"
+          alt=""
+          aria-hidden="true"
+          width="600"
+          height="800"
+          loading="lazy"
+          decoding="async"
+        >
+      {%- endif -%}
+      {%- if card_slug == 'patisserie-box' -%}
+        <span class="lm-card__badge">Popular</span>
+      {%- endif -%}
+    </div>
+
+    <button
+      type="button"
+      class="lm-quick-btn"
+      data-lm-quick-preview
+      data-lm-slug="{{ card_slug | escape }}"
+      data-lm-title="{{ product.title | escape }}"
+      data-lm-url="{{ product.url }}"
+      aria-label="{% if is_postcard %}Preview {{ product.title | escape }}{% else %}Try {{ product.title | escape }}{% endif %}"
+    >
+      {%- if is_postcard -%}Preview{%- else -%}Try card{%- endif -%}
+    </button>
+  </div>
+
+  <div class="lm-card__meta">
+    <div class="lm-card__row">
+      <h3 class="lm-card__title">
+        <a href="{{ product.url }}" class="lm-card__title-link">{{ product.title }}</a>
+      </h3>
+      <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
+    </div>
+    {%- if clean_desc != blank -%}
+      <p class="lm-card__sub">{{ clean_desc }}</p>
+    {%- endif -%}
+  </div>
+</article>

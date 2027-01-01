@@ -38,8 +38,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nThe old streets of Kyoto are glowing at sunset, and the river seems to carry the evening along. I thought of you."
     }
   },
@@ -57,8 +57,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nSeoul is turning blue and gold as the evening lights come on. I hope we can wander these streets together someday."
     }
   },
@@ -76,8 +76,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nThe lights are coming on along the Seine, and Paris feels softer in the evening. This little view made me think of you."
     }
   },
@@ -95,8 +95,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nThe bridge is glowing through the fog, and the hills are full of little surprises. It would be more fun exploring them with you."
     }
   },
@@ -114,8 +114,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nMarina Bay is shining tonight, and every street seems to hold a new color. I wish we could see it all together."
     }
   },
@@ -133,8 +133,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nTokyo Tower just lit up against the evening sky, and the side alleys are glowing with lanterns. Saving a quiet coffee spot for us next time."
     }
   },
@@ -152,8 +152,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nThe sky over the Thames turned soft rose and gold as the bridge lights came on. Sending a warm hello from London."
     }
   },
@@ -171,8 +171,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nGolden light is dancing across the Grand Canal and every bridge feels like a quiet painting. Thought of you as the gondolas drifted past."
     }
   },
@@ -190,8 +190,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nThe skyline is glowing gold across the harbor and the streets feel alive with autumn light. Saving a warm coffee walk for the next time we meet."
     }
   },
@@ -209,8 +209,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nThe mountains turned soft rose behind the city lights as evening settled over the harbour. Thinking of you from the coast."
     }
   },
@@ -228,8 +228,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nThe cliffs are glowing soft coral above the Aegean and every quiet alleyway smells of warm salt air. Sending a little sunshine your way."
     }
   },
@@ -247,8 +247,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nAfternoon sun is pouring across the cliffs and the air is bright with coastal lemons. Wishing you an unhurried week ahead."
     }
   },
@@ -266,8 +266,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nThe harbour sails caught the last pink light of dusk while the ferries traced golden ripples across the water. Sending warm greetings from Sydney."
     }
   },
@@ -285,8 +285,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nMorning mist is lifting gently off the river and the Old Town spires look gilded in the early sun. Thought of you as the city woke up."
     }
   },
@@ -304,8 +304,8 @@ export const cityPostcardManifests: readonly CityPostcardManifest[] = [
       "frontTitleInArtwork": true
     },
     "postcardDemo": {
-      "recipientName": "Friend",
-      "senderName": "A friend",
+      "recipientName": "Dear Friend,",
+      "senderName": "— A friend",
       "message": "Wish you were here.\nLate afternoon light is turning every sandstone balcony warm honey and the plazas are humming softly. Hope you are having a bright week."
     }
   },

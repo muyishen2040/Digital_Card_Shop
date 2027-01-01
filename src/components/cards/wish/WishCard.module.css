@@ -27,7 +27,8 @@
   z-index: 1;
   width: min(100%, 960px);
   height: min(900px, 100svh);
-  min-height: 540px;
+  max-height: 100%;
+  min-height: 0;
   isolation: isolate;
 }
 
@@ -310,7 +311,7 @@
 }
 
 @media (max-width: 600px) {
-  .stage { height: 100svh; min-height: 520px; }
+  .stage { height: 100svh; max-height: 100%; min-height: 0; }
   .wishPoster { top: 4.5%; width: calc(100% - 28px); max-height: 52%; }
   .posterContent { max-height: 41svh; padding: 24px 22px 20px; }
   .posterContent h1 { font-size: calc(var(--card-text-scale, 1) * clamp(26px, 7.2vw, 34px)); margin-bottom: 12px; }
@@ -333,4 +334,36 @@
   }
   .celebrated .confettiSpeck { opacity: 0.85; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
   .celebrated .smoke { animation: none !important; opacity: 0; }
+}
+
+:global([data-keepsake-frame]) .birthday {
+  min-height: 100%;
+  height: 100%;
+}
+
+:global([data-keepsake-frame]) .stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+:global([data-keepsake-frame]) .wishPoster {
+  top: 3.5%;
+  max-height: 44%;
+}
+
+:global([data-keepsake-frame]) .posterContent {
+  max-height: 36%;
+  max-height: 48cqi;
+  padding: clamp(16px, 4.5cqi, 28px) clamp(18px, 5cqi, 32px) clamp(14px, 4cqi, 24px);
+}
+
+:global([data-keepsake-frame]) .posterContent h1 {
+  font-size: calc(var(--card-text-scale, 1) * clamp(20px, 6.2cqi, 34px));
+  margin-bottom: 10px;
+}
+
+:global([data-keepsake-frame]) .cakeStage {
+  width: min(100%, 460px);
+  max-height: 100%;
 }

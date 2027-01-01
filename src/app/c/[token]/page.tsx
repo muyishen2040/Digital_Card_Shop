@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { renderRecipientCard } from "@/components/cards/RecipientCard";
+import { KeepsakeStage } from "@/components/cards/KeepsakeStage";
 import { hashCardToken } from "@/server/cards/card-token";
 import { findActiveCardByToken } from "@/server/cards/card-instances";
 
@@ -36,5 +37,5 @@ export default async function PrivateRecipientCardPage({
     textSize: card.textSize,
   });
   if (!experience) notFound();
-  return experience;
+  return <KeepsakeStage slug={card.templateSlug}>{experience}</KeepsakeStage>;
 }

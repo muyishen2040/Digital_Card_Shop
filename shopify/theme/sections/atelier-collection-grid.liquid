@@ -1,0 +1,309 @@
+{%- assign col_title = collection.title -%}
+{%- if collection.handle == 'cute-animals' -%}
+  {%- assign col_title = 'Cute Animals' -%}
+{%- elsif collection.handle == 'birthday' -%}
+  {%- assign col_title = 'Birthday' -%}
+{%- elsif collection.handle == 'city-postcards' -%}
+  {%- assign col_title = 'City Postcards' -%}
+{%- elsif collection.handle == 'general' -%}
+  {%- assign col_title = 'Everyday' -%}
+{%- elsif collection.handle == 'all' -%}
+  {%- assign col_title = 'All cards' -%}
+{%- endif -%}
+
+{%- assign raw_col_desc = collection.description | split: '</p>' | first | strip_html | strip -%}
+{%- assign clean_col_desc = raw_col_desc -%}
+{%- assign col_last_char = clean_col_desc | slice: -1 -%}
+{%- if col_last_char == '.' -%}
+  {%- assign col_desc_len = clean_col_desc.size | minus: 1 -%}
+  {%- assign clean_col_desc = clean_col_desc | slice: 0, col_desc_len -%}
+{%- endif -%}
+
+{% render 'lm-card-asset-map' %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500&family=Italiana&family=Lora:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+{{ 'little-moments-cards.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'little-moments-cards.js' | asset_url }}" defer></script>
+
+<section class="lm-collection" data-lm-collection-page>
+  <div class="lm-collection__inner">
+    <nav class="lm-studio__crumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ col_title }}</span>
+    </nav>
+
+    <header class="lm-collection__head">
+      <div class="lm-collection__title-block">
+        <div class="lm-group__title-row">
+          <h1 class="lm-collection__title">{{ col_title }}</h1>
+          <span class="lm-count-pill">{{ collection.products_count }} {% if collection.products_count == 1 %}card{% else %}cards{% endif %}</span>
+        </div>
+        {%- if clean_col_desc != blank -%}
+          <p class="lm-collection__desc">{{ clean_col_desc }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="lm-search-box">
+        <label for="lm-collection-search" class="lm-sr-only">Filter {{ col_title }}</label>
+        <svg class="lm-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="lm-collection-search"
+          type="search"
+          class="lm-search-input"
+          placeholder="Search {{ col_title | downcase }}..."
+          autocomplete="off"
+          data-lm-col-search
+        >
+        <button
+          type="button"
+          class="lm-search-clear"
+          aria-label="Clear search"
+          data-lm-col-search-clear
+          hidden
+        >×</button>
+      </div>
+    </header>
+
+    <nav class="lm-collection__nav" aria-label="Collections">
+      <a href="/collections/all" class="lm-tab{% if collection.handle == 'all' %} is-active{% endif %}">All</a>
+      <a href="/collections/cute-animals" class="lm-tab{% if collection.handle == 'cute-animals' %} is-active{% endif %}">Cute Animals</a>
+      <a href="/collections/birthday" class="lm-tab{% if collection.handle == 'birthday' %} is-active{% endif %}">Birthday</a>
+      <a href="/collections/city-postcards" class="lm-tab{% if collection.handle == 'city-postcards' %} is-active{% endif %}">City Postcards</a>
+      <a href="/collections/general" class="lm-tab{% if collection.handle == 'general' %} is-active{% endif %}">Everyday</a>
+    </nav>
+
+    <div class="lm-search-empty" data-lm-col-empty hidden>
+      <p class="lm-search-empty__title">No cards match &ldquo;<span data-lm-col-query></span>&rdquo;</p>
+      <p class="lm-search-empty__copy">Try another keyword or clear the filter to see all cards in this collection.</p>
+      <button type="button" class="lm-btn-secondary" data-lm-col-empty-clear>Clear search</button>
+    </div>
+
+    {%- paginate collection.products by 50 -%}
+      <div class="lm-grid" data-lm-col-grid>
+        {%- for product in collection.products -%}
+          {%- assign is_eager = false -%}
+          {%- if forloop.index <= 4 -%}{%- assign is_eager = true -%}{%- endif -%}
+          {% render 'lm-card-tile', product: product, collection_handle: collection.handle, eager: is_eager %}
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="lm-pagination" aria-label="Pagination">
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}" class="lm-page-btn">← Previous</a>
+          {%- endif -%}
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}
+              <a href="{{ part.url }}" class="lm-page-btn">{{ part.title }}</a>
+            {%- elsif part.title == paginate.current_page -%}
+              <span class="lm-page-btn is-active" aria-current="page">{{ part.title }}</span>
+            {%- else -%}
+              <span class="lm-page-gap">{{ part.title }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="lm-page-btn">Next →</a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+<!-- CHOREOGRAPHED INTERACTIVE QUICK PREVIEW MODAL -->
+<div class="lm-modal-backdrop" id="lm-col-quick-modal" role="dialog" aria-modal="true" aria-labelledby="lm-col-modal-title" aria-hidden="true">
+  <div class="lm-modal-dialog" tabindex="-1">
+    <div class="lm-modal-head">
+      <h2 class="lm-modal-title" id="lm-col-modal-title">Card preview</h2>
+      <div class="lm-modal-head-actions">
+        <button type="button" class="lm-pill-btn" id="lm-col-modal-replay">Replay</button>
+        <button type="button" class="lm-modal-close" id="lm-col-modal-close" aria-label="Close preview">×</button>
+      </div>
+    </div>
+    <div class="lm-modal-stage" id="lm-col-modal-stage"></div>
+    <div class="lm-modal-foot">
+      <div class="lm-modal-foot-left">
+        <p class="lm-modal-hint">Tap the card to try it</p>
+        <a href="/pages/card#demo=paper-lantern" class="lm-modal-demo-link" id="lm-col-modal-fullscreen" target="_blank" rel="noopener">
+          Open full-screen ↗
+        </a>
+      </div>
+      <a href="/collections/all" class="lm-modal-cta" id="lm-col-modal-cta">Personalize this card →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const root = document.querySelector('[data-lm-collection-page]');
+    if (!root) return;
+
+    const searchInput = root.querySelector('[data-lm-col-search]');
+    const clearBtn = root.querySelector('[data-lm-col-search-clear]');
+    const emptyClear = root.querySelector('[data-lm-col-empty-clear]');
+    const emptyState = root.querySelector('[data-lm-col-empty]');
+    const emptyQueryEl = root.querySelector('[data-lm-col-query]');
+    const tiles = Array.from(root.querySelectorAll('[data-lm-card-tile]'));
+
+    function applyFilter() {
+      const raw = searchInput ? searchInput.value.trim() : '';
+      const q = raw.toLowerCase();
+      if (clearBtn) clearBtn.hidden = !q;
+
+      let matches = 0;
+      tiles.forEach(function (tile) {
+        const hay = tile.getAttribute('data-lm-search') || '';
+        const show = !q || hay.indexOf(q) !== -1;
+        tile.classList.toggle('is-search-hidden', !show);
+        if (show) matches += 1;
+      });
+
+      if (emptyState) emptyState.hidden = !(q && matches === 0);
+      if (emptyQueryEl) emptyQueryEl.textContent = raw;
+    }
+
+    function clearSearch() {
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      applyFilter();
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilter);
+    if (clearBtn) clearBtn.addEventListener('click', clearSearch);
+    if (emptyClear) emptyClear.addEventListener('click', clearSearch);
+
+    // Quick Preview Modal
+    const modal = document.getElementById('lm-col-quick-modal');
+    const modalDialog = modal ? modal.querySelector('.lm-modal-dialog') : null;
+    const stage = document.getElementById('lm-col-modal-stage');
+    const titleEl = document.getElementById('lm-col-modal-title');
+    const ctaEl = document.getElementById('lm-col-modal-cta');
+    const fullscreenEl = document.getElementById('lm-col-modal-fullscreen');
+    const closeBtn = document.getElementById('lm-col-modal-close');
+    const replayBtn = document.getElementById('lm-col-modal-replay');
+
+    const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function trapModalFocus(e, container) {
+      if (e.key !== 'Tab' || !container) return;
+      const focusables = Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(function (el) {
+        return !el.hidden && el.getClientRects().length > 0;
+      });
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !container.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !container.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    let activeHandle = null;
+    let pendingSlug = null;
+    let previousFocus = null;
+
+    function mountActive(slug) {
+      if (!stage || !window.LittleMomentsCards) {
+        pendingSlug = slug;
+        return;
+      }
+      if (activeHandle) {
+        activeHandle.unmount();
+        activeHandle = null;
+      }
+      activeHandle = window.LittleMomentsCards.mount(stage, {
+        slug: slug,
+        embedded: true,
+      });
+      pendingSlug = null;
+    }
+
+    window.addEventListener('little-moments:cards-ready', function () {
+      if (pendingSlug && modal && modal.classList.contains('is-open')) {
+        mountActive(pendingSlug);
+      }
+    });
+
+    function openPreview(slug, title, url) {
+      if (!modal) return;
+      previousFocus = document.activeElement;
+      if (titleEl) titleEl.textContent = title || 'Card preview';
+      if (ctaEl) ctaEl.setAttribute('href', url || '/collections/all');
+      if (fullscreenEl) fullscreenEl.setAttribute('href', '/pages/card#demo=' + encodeURIComponent(slug));
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      mountActive(slug);
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closePreview() {
+      if (!modal || !modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      pendingSlug = null;
+      if (activeHandle) {
+        activeHandle.unmount();
+        activeHandle = null;
+      }
+      if (stage) stage.innerHTML = '';
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
+      previousFocus = null;
+    }
+
+    root.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-lm-quick-preview]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openPreview(
+        btn.getAttribute('data-lm-slug') || '',
+        btn.getAttribute('data-lm-title') || '',
+        btn.getAttribute('data-lm-url') || ''
+      );
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closePreview);
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () {
+        if (activeHandle) activeHandle.reset();
+      });
+    }
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closePreview();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!modal || !modal.classList.contains('is-open')) return;
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        closePreview();
+      } else if (e.key === 'Tab') {
+        trapModalFocus(e, modalDialog);
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Boutique Collection Grid",
+  "settings": [],
+  "presets": [
+    { "name": "Boutique Collection Grid" }
+  ]
+}
+{% endschema %}

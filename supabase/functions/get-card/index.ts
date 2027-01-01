@@ -6,6 +6,9 @@ const DEFAULT_ALLOWED_ORIGINS = [
 ];
 const PREVIEW_BOT_PATTERN =
   /bot|crawler|spider|preview|facebookexternalhit|whatsapp|slackbot|discordbot|twitterbot|telegrambot|linkedinbot|applebot|google-inspectiontool|curl|wget|headless/i;
+const RECIPIENT_SALUTATION_PREFIX_PATTERN =
+  /^(?:(?:happy\s+birthday|dear|to|for|hey|hi|hello)(?:\s*[:,!]\s*|\s+))+/i;
+const RECIPIENT_TRAILING_PUNCTUATION_PATTERN = /[,!:;]+$/;
 
 function isAllowedOrigin(origin: string | null): boolean {
   if (!origin) return false;
@@ -40,6 +43,20 @@ function sanitizeDisplayText(value: string, maxLen: number, fallback: string): s
   return cleaned || fallback;
 }
 
+function sanitizeRecipientDisplayName(value: string, fallback = "Your recipient"): string {
+  const normalized = value
+    .replace(/[\r\n"<>\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const stripped = normalized
+    .replace(RECIPIENT_SALUTATION_PREFIX_PATTERN, "")
+    .replace(RECIPIENT_TRAILING_PUNCTUATION_PATTERN, "")
+    .trim()
+    .slice(0, 40)
+    .trim();
+  return stripped || fallback;
+}
+
 function buildHeaders(origin: string | null): Headers {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
@@ -67,7 +84,7 @@ async function sha256Hex(input: string): Promise<string> {
 
 function normalizeTextSize(value: unknown): "small" | "medium" | "large" {
   if (value === "small" || value === "medium" || value === "large") return value;
-  return "large";
+  return "medium";
 }
 
 function notFound(headers: Headers): Response {
@@ -126,7 +143,7 @@ async function notifyBuyerOnFirstOpen(params: {
       return;
     }
 
-    const safeRecipient = sanitizeDisplayText(params.recipientName, 40, "Your recipient");
+    const safeRecipient = sanitizeRecipientDisplayName(params.recipientName, "Your recipient");
     const safeCardTitle = sanitizeDisplayText(
       typeof row.card_title === "string" ? row.card_title : "",
       80,

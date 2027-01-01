@@ -4,11 +4,14 @@ import {
   extractKeepsakeToken,
   extractShopifyOrderCards,
   formatFirstOpenEmailSubject,
+  formatRetentionLabel,
   isLikelyPreviewBot,
   normalizeFulfillmentTextSize,
   normalizeRecipientEmail,
   parseJsonPreservingBigIds,
+  resolveCardRetentionDays,
   sanitizeFromDisplayName,
+  sanitizeRecipientDisplayName,
   selectLedgerRowsToRevoke,
   toPositiveInt64Id,
   verifyShopifyWebhookHmac,
@@ -59,6 +62,7 @@ describe("Shopify order fulfillment helpers", () => {
             { name: "Message", value: "Hello\r\n" + "B".repeat(700) },
             { name: "Text Size", value: "Large" },
             { name: "Recipient Email", value: "  Maya.Chen@Example.COM " },
+            { name: "Keep Active", value: "3 days" },
           ],
         },
         {
@@ -78,6 +82,7 @@ describe("Shopify order fulfillment helpers", () => {
         },
       ],
       "Maya",
+      "0.00",
     );
 
     expect(cards).toHaveLength(2);
@@ -91,18 +96,76 @@ describe("Shopify order fulfillment helpers", () => {
       message: ("Hello\n" + "B".repeat(700)).slice(0, 600),
       textSize: "large",
       recipientEmail: "maya.chen@example.com",
+      keepActive: "3 days",
+      retentionDays: 3,
     });
     expect(cards[1]).toEqual({
       lineItemId: "333",
       templateSlug: "paper-boat",
       title: "Paper Boat",
       quantity: 25,
-      recipientName: "Friend",
-      senderName: "Maya",
+      recipientName: "Dear Friend,",
+      senderName: "— Maya",
       message: "Thinking of you.",
       textSize: "medium",
       recipientEmail: null,
+      keepActive: null,
+      retentionDays: 7,
     });
+
+    const anonymousFallback = extractShopifyOrderCards(
+      [
+        {
+          id: 444,
+          title: "Paper Boat",
+          quantity: 1,
+          properties: [{ name: "_Template", value: "paper-boat" }],
+        },
+      ],
+      "   ",
+      "3.99",
+    );
+    expect(anonymousFallback[0].recipientName).toBe("Dear Friend,");
+    expect(anonymousFallback[0].senderName).toBe("— A friend");
+  });
+
+  it("resolves card retention days for free ($0) and paid orders with strict clamping", () => {
+    // Free ($0) orders: default 7 days, clamp to 1..7 days
+    expect(resolveCardRetentionDays({ keepActive: "24 hours", orderTotalPrice: "0.00" })).toBe(1);
+    expect(resolveCardRetentionDays({ keepActive: "24h", orderTotalPrice: 0 })).toBe(1);
+    expect(resolveCardRetentionDays({ keepActive: "1 day", orderTotalPrice: "0" })).toBe(1);
+    expect(resolveCardRetentionDays({ keepActive: "1d", orderTotalPrice: undefined })).toBe(1);
+    expect(resolveCardRetentionDays({ keepActive: "3 days", orderTotalPrice: "0.00" })).toBe(3);
+    expect(resolveCardRetentionDays({ keepActive: "3d", orderTotalPrice: "0.00" })).toBe(3);
+    expect(resolveCardRetentionDays({ keepActive: "7 days", orderTotalPrice: "0.00" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: "7d", orderTotalPrice: "0.00" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: "", orderTotalPrice: "0.00" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: undefined, orderTotalPrice: "0.00" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: "30 days", orderTotalPrice: "0.00" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: "1 year", orderTotalPrice: "0.00" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: "12 months", orderTotalPrice: "0.00" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: "365 days", orderTotalPrice: "0.00" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: 365, orderTotalPrice: 0 })).toBe(7);
+
+    // Paid (> $0) orders: default 365 days, clamp to 1..365 days
+    expect(resolveCardRetentionDays({ keepActive: undefined, orderTotalPrice: "3.99" })).toBe(365);
+    expect(resolveCardRetentionDays({ keepActive: "", orderTotalPrice: 4.5 })).toBe(365);
+    expect(resolveCardRetentionDays({ keepActive: "24 hours", orderTotalPrice: "3.99" })).toBe(1);
+    expect(resolveCardRetentionDays({ keepActive: "7 days", orderTotalPrice: "3.99" })).toBe(7);
+    expect(resolveCardRetentionDays({ keepActive: "30 days", orderTotalPrice: "3.99" })).toBe(30);
+    expect(resolveCardRetentionDays({ keepActive: "1 year", orderTotalPrice: "3.99" })).toBe(365);
+    expect(resolveCardRetentionDays({ keepActive: "12 months", orderTotalPrice: "3.99" })).toBe(365);
+    expect(resolveCardRetentionDays({ keepActive: "365 days", orderTotalPrice: "3.99" })).toBe(365);
+    expect(resolveCardRetentionDays({ keepActive: 365, orderTotalPrice: "3.99" })).toBe(365);
+    expect(resolveCardRetentionDays({ keepActive: "999 days", orderTotalPrice: "3.99" })).toBe(365);
+  });
+
+  it("formats retention durations into human-friendly labels", () => {
+    expect(formatRetentionLabel(1)).toBe("24 hours");
+    expect(formatRetentionLabel(3)).toBe("3 days");
+    expect(formatRetentionLabel(7)).toBe("7 days");
+    expect(formatRetentionLabel(30)).toBe("30 days");
+    expect(formatRetentionLabel(365)).toBe("12 months");
   });
 
   it("validates single recipient email addresses and rejects header injection attempts", () => {
@@ -114,6 +177,27 @@ describe("Shopify order fulfillment helpers", () => {
 
   it("sanitizes sender display names and enforces anti-spam guard on $0 third-party emails", () => {
     expect(sanitizeFromDisplayName('Alex "The Great"\r\n<admin>')).toBe("Alex The Great admin");
+    expect(sanitizeFromDisplayName("With love, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("— Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("– Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("- Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("Love, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("Love always, Mom")).toBe("Mom");
+    expect(sanitizeFromDisplayName("From, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("From Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("Froma")).toBe("Froma");
+    expect(sanitizeFromDisplayName("Warmly, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("Cheers, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("Best, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("Sincerely, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("Yours, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("-- Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("-- ")).toBe("Someone special");
+    expect(sanitizeFromDisplayName("Bestie")).toBe("Bestie");
+    expect(sanitizeFromDisplayName("— A friend")).toBe("A friend");
+    expect(sanitizeFromDisplayName("— Maya")).toBe("Maya");
+    expect(sanitizeFromDisplayName("With love,")).toBe("Someone special");
+    expect(sanitizeFromDisplayName("— ")).toBe("Someone special");
     expect(sanitizeFromDisplayName("   ")).toBe("Someone special");
 
     // Paid order -> allowed for any valid recipient email
@@ -192,6 +276,27 @@ describe("Shopify order fulfillment helpers", () => {
 
   it("formats and sanitizes first-open notification subjects safely", () => {
     expect(formatFirstOpenEmailSubject("Maya")).toBe("Maya just opened your little moment");
+    expect(formatFirstOpenEmailSubject("Dear Maya,")).toBe("Maya just opened your little moment");
+    expect(formatFirstOpenEmailSubject("Dear Friend,")).toBe("Friend just opened your little moment");
+    expect(formatFirstOpenEmailSubject("To Maya!")).toBe("Maya just opened your little moment");
+    expect(formatFirstOpenEmailSubject("For Maya,")).toBe("Maya just opened your little moment");
+    expect(formatFirstOpenEmailSubject("Happy Birthday, Maya!")).toBe(
+      "Maya just opened your little moment",
+    );
+    expect(formatFirstOpenEmailSubject("Happy Birthday Maya")).toBe(
+      "Maya just opened your little moment",
+    );
+    expect(formatFirstOpenEmailSubject("Hey Maya,")).toBe("Maya just opened your little moment");
+    expect(formatFirstOpenEmailSubject("Hi Maya")).toBe("Maya just opened your little moment");
+    expect(formatFirstOpenEmailSubject("Hello, Maya!")).toBe("Maya just opened your little moment");
+    expect(formatFirstOpenEmailSubject("Happy Birthday!")).toBe(
+      "Your recipient just opened your little moment",
+    );
+    expect(sanitizeRecipientDisplayName("Tom")).toBe("Tom");
+    expect(sanitizeRecipientDisplayName("Forest")).toBe("Forest");
+    expect(sanitizeRecipientDisplayName("Dearborn")).toBe("Dearborn");
+    expect(sanitizeRecipientDisplayName("Hillary")).toBe("Hillary");
+    expect(sanitizeRecipientDisplayName("Heywood")).toBe("Heywood");
     expect(formatFirstOpenEmailSubject('Alex\r\n"Boss" <admin>')).toBe(
       "Alex Boss admin just opened your little moment",
     );

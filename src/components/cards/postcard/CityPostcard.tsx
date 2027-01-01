@@ -168,9 +168,9 @@ export function CityPostcard({
               onPointerCancel={() => { notePointer.current = null; }}
               onClick={endNoteTap}
             >
-              <p className={styles.salutation}>Dear {note.recipientName},</p>
+              <p className={styles.salutation}>{note.recipientName}</p>
               <p className={styles.message}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
 
           </div>

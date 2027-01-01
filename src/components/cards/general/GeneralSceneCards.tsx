@@ -319,9 +319,9 @@ export function GeneralSceneCards({
   useEffect(() => {
     if (!hasInteracted.current) return;
     if (opened) {
-      noteRef.current?.focus();
+      noteRef.current?.focus({ preventScroll: true });
     } else {
-      openBtnRef.current?.focus();
+      openBtnRef.current?.focus({ preventScroll: true });
     }
   }, [opened]);
 
@@ -361,9 +361,9 @@ export function GeneralSceneCards({
               tabIndex={-1}
               aria-label={`Message for ${note.recipientName}`}
             >
-              <h1 className={styles.noteHeading}>For {note.recipientName},</h1>
+              <h1 className={styles.noteHeading}>{note.recipientName}</h1>
               <p className={styles.bodyCopy}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
             <button
               type="button"
@@ -418,7 +418,7 @@ export function GeneralSceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.shuttersFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
           <div className={styles.paperGrain} aria-hidden="true" />
         </div>
@@ -470,7 +470,7 @@ export function GeneralSceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.fireflyFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
 
           <section className={styles.fireflyInterior} aria-hidden={!opened} inert={!opened}>
@@ -483,9 +483,9 @@ export function GeneralSceneCards({
                 tabIndex={-1}
                 aria-label={`Message for ${note.recipientName}`}
               >
-                <h1 className={styles.noteHeading}>For {note.recipientName},</h1>
+                <h1 className={styles.noteHeading}>{note.recipientName}</h1>
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
               <button
                 type="button"
@@ -546,9 +546,9 @@ export function GeneralSceneCards({
                 tabIndex={-1}
                 aria-label={`Message for ${note.recipientName}`}
               >
-                <h1 className={styles.noteHeading}>For {note.recipientName},</h1>
+                <h1 className={styles.noteHeading}>{note.recipientName}</h1>
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
               <button
                 type="button"
@@ -565,7 +565,7 @@ export function GeneralSceneCards({
 
           <div className={styles.rainyCandleGlow} aria-hidden="true" />
           <span className={`${styles.coverFor} ${styles.rainyFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
           <div className={`${styles.paperGrain} ${styles.paperGrainDark}`} aria-hidden="true" />
         </div>
@@ -619,7 +619,7 @@ export function GeneralSceneCards({
             aria-label={opened ? label.close : label.open}
           />
           <span className={`${styles.coverFor} ${styles.boatFor}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
 
           <section className={styles.boatInterior} aria-hidden={!opened} inert={!opened}>
@@ -632,9 +632,9 @@ export function GeneralSceneCards({
                 tabIndex={-1}
                 aria-label={`Message for ${note.recipientName}`}
               >
-                <h1 className={styles.noteHeading}>For {note.recipientName},</h1>
+                <h1 className={styles.noteHeading}>{note.recipientName}</h1>
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
               <button
                 type="button"
@@ -713,7 +713,7 @@ export function GeneralSceneCards({
           aria-label={opened ? label.close : label.open}
         />
         <span className={`${styles.coverFor} ${styles.compassFor}`} aria-hidden="true">
-          For {note.recipientName}
+          {note.recipientName}
         </span>
 
         <section className={styles.compassInterior} aria-hidden={!opened} inert={!opened}>
@@ -726,9 +726,9 @@ export function GeneralSceneCards({
               tabIndex={-1}
               aria-label={`Message for ${note.recipientName}`}
             >
-              <h1 className={styles.noteHeading}>For {note.recipientName},</h1>
+              <h1 className={styles.noteHeading}>{note.recipientName}</h1>
               <p className={styles.bodyCopy}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
             <button
               type="button"

@@ -84,7 +84,7 @@ export const generalArtTemplates: readonly CardTemplate[] = generalArtSlugs.map(
 
 export const generalArtDemo: Readonly<Record<GeneralArtSlug, CardPersonalization>> =
   Object.fromEntries(generalArtSlugs.map((slug) => [slug, {
-    recipientName: "Alex",
-    senderName: "Sam",
+    recipientName: "Dear Alex,",
+    senderName: "With love, Sam",
     message: details[slug].message,
   }])) as Record<GeneralArtSlug, CardPersonalization>;

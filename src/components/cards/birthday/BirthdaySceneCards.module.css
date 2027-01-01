@@ -868,3 +868,38 @@
     transform: translateY(-48%) scale(1.66);
   }
 }
+
+@keyframes polaroidEjectLiftFramed {
+  0% { transform: translateY(-108%) scale(1); opacity: 1; }
+  46% { transform: translateY(4%) scale(1); opacity: 1; }
+  100% { transform: translateY(-54%) scale(1.48); opacity: 1; }
+}
+
+:global([data-keepsake-frame]) .root {
+  min-height: 100%;
+  height: 100%;
+}
+
+:global([data-keepsake-frame]) .sceneStage {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  box-shadow: none;
+}
+
+:global([data-keepsake-frame]) .open .polaroidPrint {
+  animation: polaroidEjectLiftFramed 1.32s cubic-bezier(.22, 1, .36, 1) 0.18s forwards;
+}
+
+:global([data-keepsake-frame]) .polaroidFrame {
+  max-height: 146px;
+  max-height: min(146px, 38cqi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-keepsake-frame]) .open .polaroidPrint {
+    animation: none;
+    opacity: 1;
+    transform: translateY(-54%) scale(1.48);
+  }
+}

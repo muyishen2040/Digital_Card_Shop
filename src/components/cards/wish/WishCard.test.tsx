@@ -13,9 +13,11 @@ describe("Make a Wish recipient experience", () => {
 
     expect(html).toContain('aria-label="Blow out the birthday candle"');
     expect(html).toContain("/cards/birthday/make-a-wish.webp");
-    expect(html).toContain("To Morgan,");
+    expect(html).toContain("<h1>Morgan</h1>");
     expect(html).toContain("Have an amazing birthday!");
-    expect(html).toContain("— Riley");
+    expect(html).toContain(">Riley</p>");
+    expect(html).not.toContain("To Morgan");
+    expect(html).not.toContain("— Riley");
     expect(html).not.toContain("Open the envelope");
     expect(html).not.toContain("Checkout");
     expect(html.match(/<button\b/g)).toHaveLength(1);
