@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -247,11 +248,23 @@ export function KeepsakeHashViewer() {
   if (state.status === "loading") {
     return (
       <main className={styles.shell} aria-busy="true">
-        <div className={styles.statusCard}>
-          <span className={styles.spinner} aria-hidden="true" />
-          <p className={styles.eyebrow}>little moments</p>
-          <p className={styles.copy}>Opening your card…</p>
+        <div className={styles.candleGlow} aria-hidden="true" />
+        <div className={styles.loadingInner}>
+          <img
+            src="/email/envelope-sealed-cutout.webp"
+            alt=""
+            width={224}
+            height={162}
+            className={styles.envelopeImg}
+          />
+          <p className={styles.loadingCopy}>Unsealing your envelope…</p>
+          <div className={styles.dots} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
         </div>
+        <span className={styles.brandMark}>little moments</span>
       </main>
     );
   }
@@ -259,7 +272,15 @@ export function KeepsakeHashViewer() {
   if (state.status === "not-found" || state.status === "error") {
     return (
       <main className={styles.shell}>
+        <div className={styles.candleGlow} aria-hidden="true" />
         <div className={styles.statusCard} role="alert">
+          <img
+            src="/email/brand-seal.png"
+            alt=""
+            width={54}
+            height={54}
+            className={styles.sealImg}
+          />
           <p className={styles.eyebrow}>little moments</p>
           <h1 className={styles.heading}>{state.title}</h1>
           <p className={styles.copy}>{state.message}</p>
@@ -286,7 +307,15 @@ export function KeepsakeHashViewer() {
   if (!cardElement) {
     return (
       <main className={styles.shell}>
+        <div className={styles.candleGlow} aria-hidden="true" />
         <div className={styles.statusCard} role="alert">
+          <img
+            src="/email/brand-seal.png"
+            alt=""
+            width={54}
+            height={54}
+            className={styles.sealImg}
+          />
           <p className={styles.eyebrow}>little moments</p>
           <h1 className={styles.heading}>This card couldn&apos;t be displayed</h1>
           <p className={styles.copy}>Please double-check the link or visit our shop.</p>

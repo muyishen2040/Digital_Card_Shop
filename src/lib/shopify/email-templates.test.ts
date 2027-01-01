@@ -79,6 +79,7 @@ describe("boutique email templates", () => {
     expect(fs.existsSync(path.join(emailDir, "brand-seal.png"))).toBe(true);
     expect(fs.existsSync(path.join(emailDir, "brand-seal-512.png"))).toBe(true);
     expect(fs.existsSync(path.join(emailDir, "envelope-sealed.jpg"))).toBe(true);
+    expect(fs.existsSync(path.join(emailDir, "envelope-sealed-cutout.webp"))).toBe(true);
     expect(fs.existsSync(path.join(emailDir, "envelope-opened.jpg"))).toBe(true);
 
     for (const card of cardTemplates) {
