@@ -8,7 +8,7 @@ const FREE_RETENTION_MAX_DAYS = 7;
 const PAID_RETENTION_DEFAULT_DAYS = 365;
 const DEFAULT_STOREFRONT_BASE_URL = "https://tpe8yv-se.myshopify.com";
 const FROM_SIGNOFF_PREFIX_PATTERN =
-  /^(?:(?:with\s+love|love\s+always|love|from|warmly|cheers|best|sincerely|yours)(?:\s*[,:!-]\s*|\s+)|(?:[—–]|--)\s*|-\s+)+/i;
+  /^(?:(?:with\s+love|love\s+always|god\s+bless|love|from|warmly|cheers|best|sincerely|yours)(?:\s*[,:!-]\s*|\s+)|(?:[—–]|--)\s*|-\s+)+/i;
 const RECIPIENT_SALUTATION_PREFIX_PATTERN =
   /^(?:(?:happy\s+birthday|dear|to|for|hey|hi|hello)(?:\s*[:,!]\s*|\s+))+/i;
 const RECIPIENT_TRAILING_PUNCTUATION_PATTERN = /[,!:;]+$/;
@@ -279,6 +279,17 @@ function sanitizeRecipientDisplayName(
   return stripped || fallback;
 }
 
+function resolveKeepsakeViewerUrl(
+  viewerUrlOverride: string | undefined,
+  storefrontBase: string,
+): string {
+  const override = (viewerUrlOverride ?? "").trim().replace(/\/+$/, "");
+  if (override && /^https?:\/\//i.test(override)) {
+    return override;
+  }
+  return `${storefrontBase.trim().replace(/\/+$/, "")}/pages/card`;
+}
+
 function canSendRecipientGiftEmail(
   recipientEmail: string | null,
   buyerEmail: string,
@@ -494,6 +505,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const storefrontBase = (Deno.env.get("STOREFRONT_BASE_URL") ?? DEFAULT_STOREFRONT_BASE_URL)
     .trim()
     .replace(/\/+$/, "");
+  const keepsakeViewerUrl = resolveKeepsakeViewerUrl(
+    Deno.env.get("KEEPSAKE_VIEWER_URL"),
+    storefrontBase,
+  );
   const allowFreeRecipientEmail =
     (Deno.env.get("ALLOW_FREE_RECIPIENT_EMAIL") ?? "").trim().toLowerCase() === "true";
 
@@ -626,7 +641,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         senderName,
         recipientEmail,
         deliveredToRecipient: false,
-        keepsakeUrl: `${storefrontBase}/pages/card#${token}`,
+        keepsakeUrl: `${keepsakeViewerUrl}#${token}`,
         retentionDays,
       });
     }

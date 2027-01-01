@@ -10,7 +10,7 @@ export const MAX_LINE_ITEM_QUANTITY = 25;
 export const FREE_RETENTION_MAX_DAYS = 7;
 export const PAID_RETENTION_DEFAULT_DAYS = 365;
 const FROM_SIGNOFF_PREFIX_PATTERN =
-  /^(?:(?:with\s+love|love\s+always|love|from|warmly|cheers|best|sincerely|yours)(?:\s*[,:!-]\s*|\s+)|(?:[—–]|--)\s*|-\s+)+/i;
+  /^(?:(?:with\s+love|love\s+always|god\s+bless|love|from|warmly|cheers|best|sincerely|yours)(?:\s*[,:!-]\s*|\s+)|(?:[—–]|--)\s*|-\s+)+/i;
 const RECIPIENT_SALUTATION_PREFIX_PATTERN =
   /^(?:(?:happy\s+birthday|dear|to|for|hey|hi|hello)(?:\s*[:,!]\s*|\s+))+/i;
 const RECIPIENT_TRAILING_PUNCTUATION_PATTERN = /[,!:;]+$/;
@@ -221,6 +221,23 @@ export function canSendRecipientGiftEmail(params: {
     ? params.orderTotalPrice
     : Number.parseFloat(String(params.orderTotalPrice ?? "0"));
   return Number.isFinite(total) && total > 0;
+}
+
+/**
+ * Resolves the base viewer URL used for private keepsake links (`<viewerUrl>#<token>`).
+ * Uses `viewerUrlOverride` (e.g. `https://cards.littlemomentscards.me/view` during staging)
+ * when provided as a valid http(s) URL; otherwise falls back to `<storefrontBase>/pages/card`.
+ */
+export function resolveKeepsakeViewerUrl(
+  viewerUrlOverride: string | undefined,
+  storefrontBase: string,
+): string {
+  const override = (viewerUrlOverride ?? "").trim().replace(/\/+$/, "");
+  if (override && /^https?:\/\//i.test(override)) {
+    return override;
+  }
+  const base = storefrontBase.trim().replace(/\/+$/, "");
+  return `${base}/pages/card`;
 }
 
 export function extractKeepsakeToken(hash: string, search: string): string | null {

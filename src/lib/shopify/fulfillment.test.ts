@@ -10,6 +10,7 @@ import {
   normalizeRecipientEmail,
   parseJsonPreservingBigIds,
   resolveCardRetentionDays,
+  resolveKeepsakeViewerUrl,
   sanitizeFromDisplayName,
   sanitizeRecipientDisplayName,
   selectLedgerRowsToRevoke,
@@ -191,6 +192,7 @@ describe("Shopify order fulfillment helpers", () => {
     expect(sanitizeFromDisplayName("Best, Alex")).toBe("Alex");
     expect(sanitizeFromDisplayName("Sincerely, Alex")).toBe("Alex");
     expect(sanitizeFromDisplayName("Yours, Alex")).toBe("Alex");
+    expect(sanitizeFromDisplayName("God bless, Alex")).toBe("Alex");
     expect(sanitizeFromDisplayName("-- Alex")).toBe("Alex");
     expect(sanitizeFromDisplayName("-- ")).toBe("Someone special");
     expect(sanitizeFromDisplayName("Bestie")).toBe("Bestie");
@@ -245,6 +247,24 @@ describe("Shopify order fulfillment helpers", () => {
     expect(extractKeepsakeToken("", `?t=${validToken}`)).toBe(validToken);
     expect(extractKeepsakeToken("#demo=sunlit-shutters", "")).toBeNull();
     expect(extractKeepsakeToken("#too-short", "?t=also-short")).toBeNull();
+  });
+
+  it("resolves staging viewer override URLs cleanly and falls back to Shopify /pages/card", () => {
+    expect(
+      resolveKeepsakeViewerUrl(
+        "https://cards.littlemomentscards.me/view/",
+        "https://littlemomentscards.me",
+      ),
+    ).toBe("https://cards.littlemomentscards.me/view");
+    expect(resolveKeepsakeViewerUrl("", "https://littlemomentscards.me/")).toBe(
+      "https://littlemomentscards.me/pages/card",
+    );
+    expect(resolveKeepsakeViewerUrl(undefined, "https://littlemomentscards.me")).toBe(
+      "https://littlemomentscards.me/pages/card",
+    );
+    expect(resolveKeepsakeViewerUrl("javascript:alert(1)", "https://littlemomentscards.me")).toBe(
+      "https://littlemomentscards.me/pages/card",
+    );
   });
 
   it("normalizes short and full text size values cleanly", () => {
