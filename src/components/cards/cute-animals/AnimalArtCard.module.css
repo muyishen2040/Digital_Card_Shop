@@ -151,6 +151,7 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   touch-action: pan-y;
+  padding-bottom: 4px;
   scrollbar-width: thin;
   scrollbar-color: rgba(140, 110, 86, 0.38) transparent;
   user-select: text;
@@ -990,7 +991,7 @@
   left: 7.5%;
   right: 7.5%;
   bottom: 4.5%;
-  max-height: 44%;
+  max-height: 46%;
   padding: 15px 18px 14px;
   border-radius: 12px;
   background: linear-gradient(175deg, rgba(255, 252, 244, 0.96), rgba(246, 240, 224, 0.94));
@@ -1071,7 +1072,7 @@
   left: 7.5%;
   right: 7.5%;
   bottom: 4.5%;
-  max-height: 44%;
+  max-height: 46%;
   padding: 15px 18px 14px;
   border-radius: 12px;
   background: linear-gradient(175deg, rgba(255, 251, 245, 0.96), rgba(250, 240, 232, 0.94));
