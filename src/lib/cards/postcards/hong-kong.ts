@@ -14,7 +14,7 @@ export const hongKongPostcardDesign: CityPostcardDesign = {
 };
 
 export const HONG_KONG_DEMO: Readonly<CardPersonalization> = {
-  recipientName: "Friend",
-  senderName: "A friend",
+  recipientName: "Dear Friend,",
+  senderName: "— A friend",
   message: "Wish you were here.\nThe harbor lights are beautiful tonight, and the city feels soft and full of little wonder.",
 };

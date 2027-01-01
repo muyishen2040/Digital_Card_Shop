@@ -420,17 +420,19 @@
 .pandaTagName {
   position: absolute;
   inset: 22% 8% 12%;
-  display: grid;
-  place-items: center;
+  display: block;
+  align-content: center;
   font-family: var(--font-sunshine-display), "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-size: clamp(11px, 2.3vw, 15px);
+  font-size: clamp(10px, 2.3vw, 14px);
   font-weight: 600;
   color: #5b3b28;
   transform: rotate(20deg);
   text-align: center;
   line-height: 1.05;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   pointer-events: none;
 }
 .open .pandaTagDrag { opacity: 0; }
@@ -958,4 +960,22 @@
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+:global([data-keepsake-frame]) .root {
+  min-height: 100%;
+  height: 100%;
+}
+
+:global([data-keepsake-frame]) .sceneStage {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  box-shadow: none;
+}
+
+:global([data-keepsake-frame]) .pandaTagName {
+  font-size: clamp(10px, 2.6cqi, 14px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

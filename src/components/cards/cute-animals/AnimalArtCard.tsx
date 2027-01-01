@@ -6,7 +6,6 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import type { CardPersonalization } from "@/types/card";
 import {
   getAnimalCoverTitle,
-  getAnimalHeadline,
   type AnimalArtSlug,
 } from "@/lib/cards/cute-animals/designs";
 import { toPreviewContent } from "@/lib/cards/personalization";
@@ -260,7 +259,6 @@ export function AnimalArtCard({
 
   const note = toPreviewContent(content);
   const label = LABELS[design];
-  const headline = getAnimalHeadline(design, note.recipientName);
   const coverTitle = getAnimalCoverTitle(design);
 
   useEffect(() => {
@@ -1293,8 +1291,6 @@ export function AnimalArtCard({
                 unoptimized
               />
               <span className={styles.pandaTagName}>
-                For
-                <br />
                 {note.recipientName}
               </span>
             </div>
@@ -1513,14 +1509,15 @@ export function AnimalArtCard({
 
         {design !== "teacup-red-panda" && (
           <span className={`${styles.coverPill} ${PILL_CLASS[design]}`} aria-hidden="true">
-            For {note.recipientName}
+            {note.recipientName}
           </span>
         )}
 
         <section
           className={`${styles.noteCard} ${NOTE_CLASS[design]}`}
           aria-hidden={!opened}
-          style={cardTextStyle(content.textSize)}
+          inert={!opened}
+          style={cardTextStyle(note.textSize)}
         >
           <button
             type="button"
@@ -1537,9 +1534,9 @@ export function AnimalArtCard({
             data-card-text-region=""
             tabIndex={opened ? -1 : undefined}
           >
-            <h1 className={styles.noteHeading}>{headline}</h1>
+            <h1 className={styles.noteHeading}>{note.recipientName}</h1>
             <p className={styles.bodyCopy}>{note.message}</p>
-            <p className={styles.signature}>— {note.senderName}</p>
+            <p className={styles.signature}>{note.senderName}</p>
           </article>
         </section>
 

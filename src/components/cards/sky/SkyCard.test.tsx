@@ -14,9 +14,11 @@ describe("Under the Same Sky recipient card", () => {
     expect(html).toContain('aria-label="Unfold the night-sky card"');
     expect(html).toContain('aria-label="Fold the night-sky card closed"');
     expect(html).toContain("/cards/general/same-sky.webp");
-    expect(html).toContain("For Jamie");
+    expect(html).toContain("<h1>Jamie</h1>");
     expect(html).toContain("We share the same sky.");
-    expect(html).toContain("— Taylor");
+    expect(html).toContain(">Taylor</p>");
+    expect(html).not.toContain("For Jamie");
+    expect(html).not.toContain("— Taylor");
     expect(html).not.toContain("Illuminate western star");
     expect(html).not.toContain("constellation complete");
     expect(html).not.toContain("Read note");

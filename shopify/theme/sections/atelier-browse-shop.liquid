@@ -1,229 +1,463 @@
-{% assign general_col = collections['general'] %}
-{% assign birthday_col = collections['birthday'] %}
-{% assign animals_col = collections['cute-animals'] %}
-{% assign postcards_col = collections['city-postcards'] %}
-{% assign total_count = general_col.products_count | plus: birthday_col.products_count | plus: animals_col.products_count | plus: postcards_col.products_count %}
+{%- assign animals_col = collections['cute-animals'] -%}
+{%- assign birthday_col = collections['birthday'] -%}
+{%- assign postcards_col = collections['city-postcards'] -%}
+{%- assign everyday_col = collections['general'] -%}
+
+{%- assign animals_count = animals_col.products_count | default: 0 -%}
+{%- assign birthday_count = birthday_col.products_count | default: 0 -%}
+{%- assign postcards_count = postcards_col.products_count | default: 0 -%}
+{%- assign everyday_count = everyday_col.products_count | default: 0 -%}
+{%- assign total_count = animals_count | plus: birthday_count | plus: postcards_count | plus: everyday_count -%}
+
+{%- assign hero_cat = all_products['peek-a-boo-cat'] -%}
+{%- assign hero_lantern = all_products['paper-lantern'] -%}
+{%- assign hero_patisserie = all_products['patisserie-box'] -%}
+{%- assign hero_kyoto = all_products['city-postcard-kyoto'] -%}
+
+{%- assign hero_cat_img = '' -%}
+{%- if hero_cat and hero_cat.featured_image -%}
+  {%- assign hero_cat_img = hero_cat.featured_image | image_url: width: 600 -%}
+{%- endif -%}
+{%- assign hero_lantern_img = '' -%}
+{%- if hero_lantern and hero_lantern.featured_image -%}
+  {%- assign hero_lantern_img = hero_lantern.featured_image | image_url: width: 600 -%}
+{%- endif -%}
+{%- assign hero_patisserie_img = '' -%}
+{%- if hero_patisserie and hero_patisserie.featured_image -%}
+  {%- assign hero_patisserie_img = hero_patisserie.featured_image | image_url: width: 600 -%}
+{%- endif -%}
+{%- assign hero_kyoto_img = '' -%}
+{%- if hero_kyoto and hero_kyoto.featured_image -%}
+  {%- assign hero_kyoto_img = hero_kyoto.featured_image | image_url: width: 600 -%}
+{%- endif -%}
 
 {% render 'lm-card-asset-map' %}
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500&family=Italiana&family=Lora:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
 {{ 'little-moments-cards.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'little-moments-cards.js' | asset_url }}" defer></script>
 
-<section class="lm-shop" data-lm-shop>
-  <div class="lm-shop__inner">
-    <div class="lm-welcome">
-      <h1>{{ section.settings.heading }}</h1>
-      <p>{{ section.settings.subheading }}</p>
-      <div class="lm-tabs" role="tablist" aria-label="Filter by occasion">
-        <button type="button" class="lm-tab is-active" data-lm-filter="all">
-          All Cards <span>{{ total_count }}</span>
-        </button>
-        {% if general_col and general_col.products_count > 0 %}
-          <button type="button" class="lm-tab" data-lm-filter="general">
-            General Cards <span>{{ general_col.products_count }}</span>
+<section class="lm-shop" data-lm-shop data-lm-active-filter="all">
+  <!-- COMPACT FRAMED SPLIT HERO -->
+  <div class="lm-hero">
+    <div class="lm-hero__inner">
+      <div class="lm-hero__copy">
+        <p class="lm-hero__eyebrow">Free while we&apos;re in beta</p>
+        <h1 class="lm-hero__title">Cards you <em>actually open.</em></h1>
+        <p class="lm-hero__lead">
+          Pick an illustrated card, write your note inside, and share a private link. No app, no account.
+        </p>
+        <div class="lm-hero__actions">
+          <a href="#lm-catalog" class="lm-btn-primary">Browse {{ total_count }} cards</a>
+          <a href="#lm-receiver" class="lm-link-underlined">See what your friend gets →</a>
+        </div>
+        <ul class="lm-hero__trust" aria-label="Key benefits">
+          <li>✓ Free to send</li>
+          <li>✓ Works on any phone</li>
+          <li>✓ Email alert when opened</li>
+        </ul>
+      </div>
+
+      <div class="lm-hero__stage">
+        <div class="lm-hero__preview-col">
+          <div class="lm-hero__card-frame" data-lm-hero-frame>
+            {%- if hero_cat_img != blank -%}
+              <img
+                class="lm-hero__card-fallback"
+                src="{{ hero_cat_img }}"
+                alt="Peek-a-Boo Cat Box card preview"
+                width="220"
+                height="293"
+                loading="eager"
+                fetchpriority="high"
+                data-lm-hero-img
+              >
+            {%- endif -%}
+            <div class="lm-hero__card-live" data-lm-hero-mount></div>
+          </div>
+          <div class="lm-hero__stage-controls">
+            <button type="button" class="lm-hero__stage-btn" data-lm-hero-replay>Replay</button>
+            <button type="button" class="lm-hero__stage-btn" data-lm-hero-full-preview>Full preview ↗</button>
+          </div>
+        </div>
+
+        <div class="lm-hero__switcher" role="group" aria-label="Preview featured cards">
+          <button
+            type="button"
+            class="lm-hero__pick is-active"
+            aria-pressed="true"
+            data-lm-hero-pick
+            data-lm-slug="peek-a-boo-cat"
+            data-lm-title="Peek-a-Boo Cat Box"
+            data-lm-url="{{ hero_cat.url | default: '/products/peek-a-boo-cat' }}"
+            data-lm-img="{{ hero_cat_img | escape }}"
+          >
+            <span class="lm-hero__pick-name">Peek-a-Boo Cat</span>
+            <span class="lm-hero__pick-cat">Cute Animals</span>
           </button>
-        {% endif %}
-        {% if birthday_col and birthday_col.products_count > 0 %}
-          <button type="button" class="lm-tab" data-lm-filter="birthday">
-            Birthday Cards <span>{{ birthday_col.products_count }}</span>
+          <button
+            type="button"
+            class="lm-hero__pick"
+            aria-pressed="false"
+            data-lm-hero-pick
+            data-lm-slug="paper-lantern"
+            data-lm-title="Paper Lantern"
+            data-lm-url="{{ hero_lantern.url | default: '/products/paper-lantern' }}"
+            data-lm-img="{{ hero_lantern_img | escape }}"
+          >
+            <span class="lm-hero__pick-name">Paper Lantern</span>
+            <span class="lm-hero__pick-cat">Everyday</span>
           </button>
-        {% endif %}
-        {% if animals_col and animals_col.products_count > 0 %}
-          <button type="button" class="lm-tab" data-lm-filter="cute-animals">
-            Cute Animals <span>{{ animals_col.products_count }}</span>
+          <button
+            type="button"
+            class="lm-hero__pick"
+            aria-pressed="false"
+            data-lm-hero-pick
+            data-lm-slug="patisserie-box"
+            data-lm-title="Patisserie Box"
+            data-lm-url="{{ hero_patisserie.url | default: '/products/patisserie-box' }}"
+            data-lm-img="{{ hero_patisserie_img | escape }}"
+          >
+            <span class="lm-hero__pick-name">Patisserie Box</span>
+            <span class="lm-hero__pick-cat">Birthday</span>
           </button>
-        {% endif %}
-        {% if postcards_col and postcards_col.products_count > 0 %}
-          <button type="button" class="lm-tab" data-lm-filter="city-postcards">
-            City Postcards <span>{{ postcards_col.products_count }}</span>
+          <button
+            type="button"
+            class="lm-hero__pick"
+            aria-pressed="false"
+            data-lm-hero-pick
+            data-lm-slug="city-postcard-kyoto"
+            data-lm-title="Kyoto"
+            data-lm-url="{{ hero_kyoto.url | default: '/products/city-postcard-kyoto' }}"
+            data-lm-img="{{ hero_kyoto_img | escape }}"
+          >
+            <span class="lm-hero__pick-name">Kyoto</span>
+            <span class="lm-hero__pick-cat">City Postcards</span>
           </button>
-        {% endif %}
+          <a
+            href="{{ hero_cat.url | default: '/products/peek-a-boo-cat' }}"
+            class="lm-hero__personalize-link"
+            data-lm-hero-link
+          >
+            Personalize this card →
+          </a>
+        </div>
       </div>
     </div>
+  </div>
 
-    {% if general_col and general_col.products_count > 0 %}
-      <div class="lm-group" data-lm-group="general">
+  <!-- UNIFIED STICKY FILTER & SEARCH BAR -->
+  <div class="lm-toolbar-wrap" id="lm-catalog">
+    <div class="lm-toolbar">
+      <div class="lm-tabs" role="tablist" aria-label="Filter cards by collection">
+        <button
+          type="button"
+          class="lm-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-lm-filter="all"
+        >
+          All {{ total_count }}
+        </button>
+        {%- if animals_col and animals_count > 0 -%}
+          <button
+            type="button"
+            class="lm-tab"
+            role="tab"
+            aria-selected="false"
+            data-lm-filter="cute-animals"
+          >
+            Cute Animals
+          </button>
+        {%- endif -%}
+        {%- if birthday_col and birthday_count > 0 -%}
+          <button
+            type="button"
+            class="lm-tab"
+            role="tab"
+            aria-selected="false"
+            data-lm-filter="birthday"
+          >
+            Birthday
+          </button>
+        {%- endif -%}
+        {%- if postcards_col and postcards_count > 0 -%}
+          <button
+            type="button"
+            class="lm-tab"
+            role="tab"
+            aria-selected="false"
+            data-lm-filter="city-postcards"
+          >
+            City Postcards
+          </button>
+        {%- endif -%}
+        {%- if everyday_col and everyday_count > 0 -%}
+          <button
+            type="button"
+            class="lm-tab"
+            role="tab"
+            aria-selected="false"
+            data-lm-filter="general"
+          >
+            Everyday
+          </button>
+        {%- endif -%}
+      </div>
+
+      <div class="lm-search-box">
+        <label for="lm-catalog-search" class="lm-sr-only">Search cards</label>
+        <svg class="lm-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="lm-catalog-search"
+          type="search"
+          class="lm-search-input"
+          placeholder="Search cards, cities..."
+          autocomplete="off"
+          data-lm-search-input
+        >
+        <button
+          type="button"
+          class="lm-search-clear"
+          aria-label="Clear search"
+          data-lm-search-clear
+          hidden
+        >×</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 COLLECTION CHAPTERS ON CONTINUOUS WARM CREAM CANVAS -->
+  <div class="lm-shop__inner">
+    <div class="lm-search-empty" data-lm-search-empty hidden>
+      <p class="lm-search-empty__title">No cards match &ldquo;<span data-lm-search-query></span>&rdquo;</p>
+      <p class="lm-search-empty__copy">Try searching for an animal, birthday, or a city like Kyoto or Paris.</p>
+      <button type="button" class="lm-btn-secondary" data-lm-empty-clear>Clear search</button>
+    </div>
+
+    {%- if animals_col and animals_count > 0 -%}
+      <section class="lm-group" data-lm-group="cute-animals" aria-labelledby="lm-heading-cute-animals">
         <div class="lm-group__head">
-          <h2>General Cards</h2>
-          <p>No special occasion needed.</p>
-        </div>
-        <div class="lm-grid">
-          {% for product in general_col.products %}
-            {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
-            <div class="lm-card-wrap">
-              <div class="lm-card__art-wrap">
-                <a href="{{ product.url }}" class="lm-card">
-                  <div class="lm-card__art">
-                    {% if product.featured_image %}
-                      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
-                    {% endif %}
-                  </div>
-                </a>
-                <button
-                  type="button"
-                  class="lm-quick-btn"
-                  data-lm-quick-preview
-                  data-lm-slug="{{ card_slug | escape }}"
-                  data-lm-title="{{ product.title | escape }}"
-                  data-lm-url="{{ product.url }}"
-                >
-                  Preview
+          <div class="lm-group__head-main">
+            <div class="lm-group__title-row">
+              <h2 id="lm-heading-cute-animals">Cute Animals</h2>
+              {%- if animals_count > 4 -%}
+                <button type="button" class="lm-see-all" data-lm-see-all="cute-animals">
+                  See all {{ animals_count }} →
                 </button>
-              </div>
-              <a href="{{ product.url }}" class="lm-card">
-                <div class="lm-card__row">
-                  <h3 class="lm-card__title">{{ product.title }}</h3>
-                  <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
-                </div>
-                {% if product.description != blank %}
-                  <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
-                {% endif %}
-              </a>
+              {%- endif -%}
             </div>
-          {% endfor %}
+            <p class="lm-group__desc">Playful little friends with a surprise inside</p>
+          </div>
+          <div class="lm-shelf-nav" aria-label="Scroll Cute Animals cards">
+            <button type="button" class="lm-shelf-arrow" data-lm-shelf-prev aria-label="Scroll Cute Animals left" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button type="button" class="lm-shelf-arrow" data-lm-shelf-next aria-label="Scroll Cute Animals right">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="lm-shelf-viewport" data-lm-shelf-viewport data-at-start="true" data-at-end="false">
+          <div class="lm-grid lm-shelf-track" data-lm-shelf-track>
+            {%- for product in animals_col.products -%}
+              {%- assign is_eager = false -%}
+              {%- if forloop.index <= 4 -%}{%- assign is_eager = true -%}{%- endif -%}
+              {% render 'lm-card-tile', product: product, collection_handle: 'cute-animals', eager: is_eager %}
+            {%- endfor -%}
+          </div>
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if birthday_col and birthday_count > 0 -%}
+      <section class="lm-group" data-lm-group="birthday" aria-labelledby="lm-heading-birthday">
+        <div class="lm-group__head">
+          <div class="lm-group__head-main">
+            <div class="lm-group__title-row">
+              <h2 id="lm-heading-birthday">Birthday</h2>
+              {%- if birthday_count > 4 -%}
+                <button type="button" class="lm-see-all" data-lm-see-all="birthday">
+                  See all {{ birthday_count }} →
+                </button>
+              {%- endif -%}
+            </div>
+            <p class="lm-group__desc">Make their day a little brighter</p>
+          </div>
+          <div class="lm-shelf-nav" aria-label="Scroll Birthday cards">
+            <button type="button" class="lm-shelf-arrow" data-lm-shelf-prev aria-label="Scroll Birthday left" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button type="button" class="lm-shelf-arrow" data-lm-shelf-next aria-label="Scroll Birthday right">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="lm-shelf-viewport" data-lm-shelf-viewport data-at-start="true" data-at-end="false">
+          <div class="lm-grid lm-shelf-track" data-lm-shelf-track>
+            {%- for product in birthday_col.products -%}
+              {% render 'lm-card-tile', product: product, collection_handle: 'birthday', eager: false %}
+            {%- endfor -%}
+          </div>
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if postcards_col and postcards_count > 0 -%}
+      <section class="lm-group" data-lm-group="city-postcards" aria-labelledby="lm-heading-city-postcards">
+        <div class="lm-group__head">
+          <div class="lm-group__head-main">
+            <div class="lm-group__title-row">
+              <h2 id="lm-heading-city-postcards">City Postcards</h2>
+              {%- if postcards_count > 4 -%}
+                <button type="button" class="lm-see-all" data-lm-see-all="city-postcards">
+                  See all {{ postcards_count }} →
+                </button>
+              {%- endif -%}
+            </div>
+            <p class="lm-group__desc">Custom art on both sides — hover or tap Preview to see the back</p>
+          </div>
+          <div class="lm-shelf-nav" aria-label="Scroll City Postcards">
+            <button type="button" class="lm-shelf-arrow" data-lm-shelf-prev aria-label="Scroll City Postcards left" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button type="button" class="lm-shelf-arrow" data-lm-shelf-next aria-label="Scroll City Postcards right">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="lm-shelf-viewport" data-lm-shelf-viewport data-at-start="true" data-at-end="false">
+          <div class="lm-grid lm-shelf-track" data-lm-shelf-track>
+            {%- for product in postcards_col.products -%}
+              {% render 'lm-card-tile', product: product, collection_handle: 'city-postcards', eager: false %}
+            {%- endfor -%}
+          </div>
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if everyday_col and everyday_count > 0 -%}
+      <section class="lm-group" data-lm-group="general" aria-labelledby="lm-heading-general">
+        <div class="lm-group__head">
+          <div class="lm-group__head-main">
+            <div class="lm-group__title-row">
+              <h2 id="lm-heading-general">Everyday</h2>
+              {%- if everyday_count > 4 -%}
+                <button type="button" class="lm-see-all" data-lm-see-all="general">
+                  See all {{ everyday_count }} →
+                </button>
+              {%- endif -%}
+            </div>
+            <p class="lm-group__desc">No special occasion needed</p>
+          </div>
+          <div class="lm-shelf-nav" aria-label="Scroll Everyday cards">
+            <button type="button" class="lm-shelf-arrow" data-lm-shelf-prev aria-label="Scroll Everyday left" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button type="button" class="lm-shelf-arrow" data-lm-shelf-next aria-label="Scroll Everyday right">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="lm-shelf-viewport" data-lm-shelf-viewport data-at-start="true" data-at-end="false">
+          <div class="lm-grid lm-shelf-track" data-lm-shelf-track>
+            {%- for product in everyday_col.products -%}
+              {% render 'lm-card-tile', product: product, collection_handle: 'general', eager: false %}
+            {%- endfor -%}
+          </div>
+        </div>
+      </section>
+    {%- endif -%}
+
+    <!-- COMPACT "HOW IT WORKS" 3-CARD ROW -->
+    <section class="lm-how" id="lm-how-it-works" aria-labelledby="lm-how-heading">
+      <h2 class="lm-section-heading" id="lm-how-heading">How it works</h2>
+      <div class="lm-how__grid">
+        <div class="lm-how__card">
+          <span class="lm-how__num">01</span>
+          <h3 class="lm-how__title">Pick a card</h3>
+          <p class="lm-how__copy">Choose an illustrated card or city postcard and test the animation right here.</p>
+        </div>
+        <div class="lm-how__card">
+          <span class="lm-how__num">02</span>
+          <h3 class="lm-how__title">Write your note</h3>
+          <p class="lm-how__copy">Type your greeting, message, and sign-off while watching the card update live.</p>
+        </div>
+        <div class="lm-how__card">
+          <span class="lm-how__num">03</span>
+          <h3 class="lm-how__title">Share the link</h3>
+          <p class="lm-how__copy">Send the private link by text or email, and get an alert when your friend opens it.</p>
         </div>
       </div>
-    {% endif %}
+    </section>
 
-    {% if birthday_col and birthday_col.products_count > 0 %}
-      <div class="lm-group" data-lm-group="birthday">
-        <div class="lm-group__head">
-          <h2>Birthday Cards</h2>
-          <p>Make their day a little brighter.</p>
-        </div>
-        <div class="lm-grid">
-          {% for product in birthday_col.products %}
-            {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
-            <div class="lm-card-wrap">
-              <div class="lm-card__art-wrap">
-                <a href="{{ product.url }}" class="lm-card">
-                  <div class="lm-card__art">
-                    {% if product.featured_image %}
-                      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
-                    {% endif %}
-                  </div>
-                </a>
-                <button
-                  type="button"
-                  class="lm-quick-btn"
-                  data-lm-quick-preview
-                  data-lm-slug="{{ card_slug | escape }}"
-                  data-lm-title="{{ product.title | escape }}"
-                  data-lm-url="{{ product.url }}"
-                >
-                  Preview
-                </button>
-              </div>
-              <a href="{{ product.url }}" class="lm-card">
-                <div class="lm-card__row">
-                  <h3 class="lm-card__title">{{ product.title }}</h3>
-                  <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
-                </div>
-                {% if product.description != blank %}
-                  <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
-                {% endif %}
-              </a>
+    <!-- FRAMED WARM-ESPRESSO RECEIVER PREVIEW CARD -->
+    <section class="lm-receiver" id="lm-receiver" aria-labelledby="lm-receiver-heading">
+      <div class="lm-receiver__copy">
+        <p class="lm-receiver__eyebrow">What your friend sees</p>
+        <h2 class="lm-receiver__title" id="lm-receiver-heading">Just your card. No ads, no clutter.</h2>
+        <p class="lm-receiver__desc">
+          Your private link opens straight to their illustrated card on any phone or computer. No account, no app to install, and nothing in the way of your note.
+        </p>
+        <a href="/pages/card#demo=paper-lantern" class="lm-btn-primary">Try a demo card</a>
+      </div>
+
+      <div class="lm-receiver__visual">
+        <div class="lm-halo-stage">
+          {%- if hero_lantern_img != blank -%}
+            <img
+              class="lm-halo-stage__glow"
+              src="{{ hero_lantern_img }}"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+            >
+            <div class="lm-halo-stage__card">
+              <img
+                src="{{ hero_lantern_img }}"
+                alt="Paper Lantern card on a dark warm background"
+                width="220"
+                height="293"
+                loading="lazy"
+              >
             </div>
-          {% endfor %}
+          {%- endif -%}
+          <div class="lm-open-toast" role="status" aria-label="Example open alert notification">
+            <span class="lm-open-toast__dot" aria-hidden="true"></span>
+            <div class="lm-open-toast__body">
+              <p class="lm-open-toast__title">Maya just opened your card</p>
+              <p class="lm-open-toast__sub">Your Paper Lantern card was just opened.</p>
+            </div>
+          </div>
         </div>
       </div>
-    {% endif %}
-
-    {% if animals_col and animals_col.products_count > 0 %}
-      <div class="lm-group" data-lm-group="cute-animals">
-        <div class="lm-group__head">
-          <h2>Cute Animals</h2>
-          <p>Playful little friends with a surprise inside.</p>
-        </div>
-        <div class="lm-grid">
-          {% for product in animals_col.products %}
-            {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
-            <div class="lm-card-wrap">
-              <div class="lm-card__art-wrap">
-                <a href="{{ product.url }}" class="lm-card">
-                  <div class="lm-card__art">
-                    {% if product.featured_image %}
-                      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
-                    {% endif %}
-                  </div>
-                </a>
-                <button
-                  type="button"
-                  class="lm-quick-btn"
-                  data-lm-quick-preview
-                  data-lm-slug="{{ card_slug | escape }}"
-                  data-lm-title="{{ product.title | escape }}"
-                  data-lm-url="{{ product.url }}"
-                >
-                  Preview
-                </button>
-              </div>
-              <a href="{{ product.url }}" class="lm-card">
-                <div class="lm-card__row">
-                  <h3 class="lm-card__title">{{ product.title }}</h3>
-                  <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
-                </div>
-                {% if product.description != blank %}
-                  <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
-                {% endif %}
-              </a>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-    {% endif %}
-
-    {% if postcards_col and postcards_col.products_count > 0 %}
-      <div class="lm-group" data-lm-group="city-postcards">
-        <div class="lm-group__head">
-          <h2>City Postcards</h2>
-          <p>Send a little piece of somewhere.</p>
-        </div>
-        <div class="lm-grid">
-          {% for product in postcards_col.products %}
-            {% assign card_slug = product.metafields.little_moments.template_slug.value | default: product.handle %}
-            <div class="lm-card-wrap">
-              <div class="lm-card__art-wrap">
-                <a href="{{ product.url }}" class="lm-card">
-                  <div class="lm-card__art lm-card__art--postcard">
-                    {% if product.featured_image %}
-                      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
-                    {% endif %}
-                  </div>
-                </a>
-                <button
-                  type="button"
-                  class="lm-quick-btn"
-                  data-lm-quick-preview
-                  data-lm-slug="{{ card_slug | escape }}"
-                  data-lm-title="{{ product.title | escape }}"
-                  data-lm-url="{{ product.url }}"
-                >
-                  Preview
-                </button>
-              </div>
-              <a href="{{ product.url }}" class="lm-card">
-                <div class="lm-card__row">
-                  <h3 class="lm-card__title">{{ product.title }}</h3>
-                  <span class="lm-card__price">{% if product.price == 0 %}Free{% else %}{{ product.price | money }}{% endif %}</span>
-                </div>
-                {% if product.description != blank %}
-                  <p class="lm-card__sub">{{ product.description | strip_html | truncate: 78 }}</p>
-                {% endif %}
-              </a>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-    {% endif %}
+    </section>
   </div>
 </section>
 
-<!-- INTERACTIVE CATALOG QUICK PREVIEW LIGHTBOX -->
-<div class="lm-modal-backdrop" id="lm-quick-modal" role="dialog" aria-modal="true" aria-labelledby="lm-modal-title">
-  <div class="lm-modal-dialog">
+<!-- CHOREOGRAPHED INTERACTIVE QUICK PREVIEW MODAL -->
+<div class="lm-modal-backdrop" id="lm-quick-modal" role="dialog" aria-modal="true" aria-labelledby="lm-modal-title" aria-hidden="true">
+  <div class="lm-modal-dialog" tabindex="-1">
     <div class="lm-modal-head">
-      <h2 class="lm-modal-title" id="lm-modal-title">Card Preview</h2>
+      <h2 class="lm-modal-title" id="lm-modal-title">Card preview</h2>
       <div class="lm-modal-head-actions">
         <button type="button" class="lm-pill-btn" id="lm-modal-replay">Replay</button>
         <button type="button" class="lm-modal-close" id="lm-modal-close" aria-label="Close preview">×</button>
@@ -231,7 +465,12 @@
     </div>
     <div class="lm-modal-stage" id="lm-modal-stage"></div>
     <div class="lm-modal-foot">
-      <p class="lm-modal-hint">Tap the card to try the interaction.</p>
+      <div class="lm-modal-foot-left">
+        <p class="lm-modal-hint">Tap the card to try it</p>
+        <a href="/pages/card#demo=paper-lantern" class="lm-modal-demo-link" id="lm-modal-fullscreen" target="_blank" rel="noopener">
+          Open full-screen ↗
+        </a>
+      </div>
       <a href="/collections/all" class="lm-modal-cta" id="lm-modal-cta">Personalize this card →</a>
     </div>
   </div>
@@ -242,30 +481,349 @@
     const shop = document.querySelector('[data-lm-shop]');
     if (!shop) return;
 
-    // 1. Live occasion filter tabs
-    const tabs = shop.querySelectorAll('[data-lm-filter]');
-    const groups = shop.querySelectorAll('[data-lm-group]');
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        const chosen = tab.getAttribute('data-lm-filter');
-        tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
-        groups.forEach(function (g) {
-          const match = chosen === 'all' || g.getAttribute('data-lm-group') === chosen;
-          g.classList.toggle('is-hidden', !match);
+    // 0. Dynamic sticky header offset sync (--lm-header-offset)
+    let headerRaf = false;
+    function syncHeaderOffset() {
+      headerRaf = false;
+      const header = document.getElementById('header-component');
+      if (!header) {
+        document.documentElement.style.setProperty('--lm-header-offset', '0px');
+        return;
+      }
+      const cs = window.getComputedStyle(header);
+      const parentCs = header.parentElement ? window.getComputedStyle(header.parentElement) : null;
+      const isPinned =
+        cs.position === 'fixed' ||
+        cs.position === 'sticky' ||
+        Boolean(parentCs && (parentCs.position === 'fixed' || parentCs.position === 'sticky'));
+      let offset = 0;
+      if (isPinned) {
+        const rect = header.getBoundingClientRect();
+        offset = Math.max(0, Math.round(rect.bottom));
+      }
+      document.documentElement.style.setProperty('--lm-header-offset', offset + 'px');
+    }
+
+    function scheduleHeaderSync() {
+      if (headerRaf) return;
+      headerRaf = true;
+      window.requestAnimationFrame(syncHeaderOffset);
+    }
+
+    syncHeaderOffset();
+    window.addEventListener('scroll', scheduleHeaderSync, { passive: true });
+    window.addEventListener('resize', scheduleHeaderSync, { passive: true });
+    window.addEventListener('load', scheduleHeaderSync, { once: true });
+
+    // 1. Hero interactive live card preview + 4-card switcher
+    const heroMountEl = shop.querySelector('[data-lm-hero-mount]');
+    const heroImgEl = shop.querySelector('[data-lm-hero-img]');
+    const heroLinkEl = shop.querySelector('[data-lm-hero-link]');
+    const heroReplayBtn = shop.querySelector('[data-lm-hero-replay]');
+    const heroFullPreviewBtn = shop.querySelector('[data-lm-hero-full-preview]');
+    const heroPicks = Array.from(shop.querySelectorAll('[data-lm-hero-pick]'));
+
+    const initialHeroPick = heroPicks.find(function (p) { return p.classList.contains('is-active'); }) || heroPicks[0];
+    let heroSlug = (initialHeroPick && initialHeroPick.getAttribute('data-lm-slug')) || 'peek-a-boo-cat';
+    let heroTitle = (initialHeroPick && initialHeroPick.getAttribute('data-lm-title')) || 'Peek-a-Boo Cat Box';
+    let heroUrl = (initialHeroPick && initialHeroPick.getAttribute('data-lm-url')) || '/products/peek-a-boo-cat';
+    let heroHandle = null;
+
+    function mountHeroCard(slug) {
+      heroSlug = slug;
+      if (!heroMountEl || !window.LittleMomentsCards) return;
+      if (heroHandle) {
+        heroHandle.unmount();
+        heroHandle = null;
+      }
+      heroMountEl.classList.remove('is-mounted');
+      heroHandle = window.LittleMomentsCards.mount(heroMountEl, {
+        slug: slug,
+        embedded: true,
+      });
+      window.requestAnimationFrame(function () {
+        if (heroMountEl) heroMountEl.classList.add('is-mounted');
+      });
+    }
+
+    if (window.LittleMomentsCards) {
+      mountHeroCard(heroSlug);
+    } else {
+      window.addEventListener('little-moments:cards-ready', function () {
+        mountHeroCard(heroSlug);
+      }, { once: true });
+      window.addEventListener('load', function () {
+        if (!heroHandle && window.LittleMomentsCards) mountHeroCard(heroSlug);
+      }, { once: true });
+    }
+
+    heroPicks.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const slug = btn.getAttribute('data-lm-slug') || 'peek-a-boo-cat';
+        const img = btn.getAttribute('data-lm-img') || '';
+        const title = btn.getAttribute('data-lm-title') || '';
+        const url = btn.getAttribute('data-lm-url') || '';
+
+        heroTitle = title || heroTitle;
+        heroUrl = url || heroUrl;
+
+        heroPicks.forEach(function (p) {
+          const active = p === btn;
+          p.classList.toggle('is-active', active);
+          p.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
+
+        if (heroImgEl && img) {
+          heroImgEl.setAttribute('src', img);
+          heroImgEl.setAttribute('alt', title + ' card preview');
+        }
+        if (heroLinkEl && url) {
+          heroLinkEl.setAttribute('href', url);
+        }
+        mountHeroCard(slug);
       });
     });
 
-    // 2. On-demand Interactive Quick Preview Modal
+    if (heroReplayBtn) {
+      heroReplayBtn.addEventListener('click', function () {
+        if (heroHandle) heroHandle.reset();
+      });
+    }
+
+    // 2. Horizontal scrollable collection shelves (All view)
+    const groups = Array.from(shop.querySelectorAll('[data-lm-group]'));
+    const shelves = groups
+      .map(function (group) {
+        const viewport = group.querySelector('[data-lm-shelf-viewport]');
+        const track = group.querySelector('[data-lm-shelf-track]');
+        const prevBtn = group.querySelector('[data-lm-shelf-prev]');
+        const nextBtn = group.querySelector('[data-lm-shelf-next]');
+        if (!viewport || !track) return null;
+        return { group: group, viewport: viewport, track: track, prevBtn: prevBtn, nextBtn: nextBtn, rafPending: false };
+      })
+      .filter(Boolean);
+
+    function syncShelf(shelf) {
+      shelf.rafPending = false;
+      const track = shelf.track;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const atStart = track.scrollLeft <= 2;
+      const atEnd = maxScroll <= 2 || track.scrollLeft >= maxScroll - 2;
+      shelf.viewport.setAttribute('data-at-start', atStart ? 'true' : 'false');
+      shelf.viewport.setAttribute('data-at-end', atEnd ? 'true' : 'false');
+      if (shelf.prevBtn) shelf.prevBtn.disabled = atStart;
+      if (shelf.nextBtn) shelf.nextBtn.disabled = atEnd;
+    }
+
+    function syncAllShelves() {
+      window.requestAnimationFrame(function () {
+        shelves.forEach(syncShelf);
+      });
+    }
+
+    function scrollShelfBy(shelf, direction) {
+      const track = shelf.track;
+      const firstCard = track.querySelector('[data-lm-card-tile]');
+      if (!firstCard) return;
+      const trackStyle = window.getComputedStyle(track);
+      const gap = parseFloat(trackStyle.columnGap || trackStyle.gap || '24') || 24;
+      const step = firstCard.getBoundingClientRect().width + gap;
+      if (step <= 0) return;
+      const visibleCards = Math.max(2, Math.floor((track.clientWidth + gap) / step));
+      const jumpCards = Math.max(1, visibleCards - 1);
+      const reducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+      track.scrollBy({
+        left: direction * jumpCards * step,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
+
+    shelves.forEach(function (shelf) {
+      shelf.track.addEventListener(
+        'scroll',
+        function () {
+          if (shelf.rafPending) return;
+          shelf.rafPending = true;
+          window.requestAnimationFrame(function () {
+            syncShelf(shelf);
+          });
+        },
+        { passive: true }
+      );
+      if (shelf.prevBtn) {
+        shelf.prevBtn.addEventListener('click', function () {
+          scrollShelfBy(shelf, -1);
+        });
+      }
+      if (shelf.nextBtn) {
+        shelf.nextBtn.addEventListener('click', function () {
+          scrollShelfBy(shelf, 1);
+        });
+      }
+    });
+
+    let resizeShelfRaf = false;
+    window.addEventListener(
+      'resize',
+      function () {
+        if (resizeShelfRaf) return;
+        resizeShelfRaf = true;
+        window.requestAnimationFrame(function () {
+          resizeShelfRaf = false;
+          shelves.forEach(syncShelf);
+        });
+      },
+      { passive: true }
+    );
+    window.addEventListener('load', syncAllShelves, { once: true });
+
+    // 3. Unified filter tabs + live instant search across all cards
+    const tabs = Array.from(shop.querySelectorAll('[data-lm-filter]'));
+    const searchInput = shop.querySelector('[data-lm-search-input]');
+    const searchClear = shop.querySelector('[data-lm-search-clear]');
+    const emptyClear = shop.querySelector('[data-lm-empty-clear]');
+    const emptyState = shop.querySelector('[data-lm-search-empty]');
+    const emptyQueryEl = shop.querySelector('[data-lm-search-query]');
+    const seeAllBtns = Array.from(shop.querySelectorAll('[data-lm-see-all]'));
+
+    let activeFilter = 'all';
+
+    function applyCatalogView() {
+      const rawQuery = searchInput ? searchInput.value.trim() : '';
+      const query = rawQuery.toLowerCase();
+      const isSearching = query.length > 0;
+
+      shop.setAttribute('data-lm-active-filter', activeFilter);
+      shop.classList.toggle('is-searching', isSearching);
+
+      if (searchClear) searchClear.hidden = !isSearching;
+
+      const visualTabFilter = isSearching ? 'all' : activeFilter;
+      tabs.forEach(function (t) {
+        const isCurrent = t.getAttribute('data-lm-filter') === visualTabFilter;
+        t.classList.toggle('is-active', isCurrent);
+        t.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+
+      let totalMatches = 0;
+
+      groups.forEach(function (group) {
+        const groupHandle = group.getAttribute('data-lm-group');
+        const groupTiles = Array.from(group.querySelectorAll('[data-lm-card-tile]'));
+        let groupMatches = 0;
+
+        groupTiles.forEach(function (tile) {
+          if (isSearching) {
+            const haystack = tile.getAttribute('data-lm-search') || '';
+            const hit = haystack.indexOf(query) !== -1;
+            tile.classList.toggle('is-search-hidden', !hit);
+            if (hit) groupMatches += 1;
+          } else {
+            tile.classList.remove('is-search-hidden');
+            groupMatches += 1;
+          }
+        });
+
+        const groupVisible = isSearching
+          ? groupMatches > 0
+          : (activeFilter === 'all' || groupHandle === activeFilter);
+
+        group.classList.toggle('is-hidden', !groupVisible);
+        if (groupVisible) totalMatches += groupMatches;
+      });
+
+      if (emptyState) {
+        emptyState.hidden = !(isSearching && totalMatches === 0);
+      }
+      if (emptyQueryEl) {
+        emptyQueryEl.textContent = rawQuery;
+      }
+
+      syncAllShelves();
+    }
+
+    function setFilter(nextFilter, scrollToCatalog) {
+      activeFilter = nextFilter || 'all';
+      if (searchInput && searchInput.value) {
+        searchInput.value = '';
+      }
+      applyCatalogView();
+      if (scrollToCatalog) {
+        const catalogEl = document.getElementById('lm-catalog');
+        if (catalogEl) {
+          const rect = catalogEl.getBoundingClientRect();
+          if (rect.top < 0 || rect.top > 180) {
+            catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        setFilter(tab.getAttribute('data-lm-filter') || 'all', false);
+      });
+    });
+
+    seeAllBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setFilter(btn.getAttribute('data-lm-see-all') || 'all', true);
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyCatalogView);
+    }
+
+    function clearSearch() {
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      applyCatalogView();
+    }
+
+    if (searchClear) searchClear.addEventListener('click', clearSearch);
+    if (emptyClear) emptyClear.addEventListener('click', clearSearch);
+
+    syncAllShelves();
+
+    // 4. Choreographed Quick Preview Modal with focus management & focus trap
     const modal = document.getElementById('lm-quick-modal');
+    const modalDialog = modal ? modal.querySelector('.lm-modal-dialog') : null;
     const stage = document.getElementById('lm-modal-stage');
     const titleEl = document.getElementById('lm-modal-title');
     const ctaEl = document.getElementById('lm-modal-cta');
+    const fullscreenEl = document.getElementById('lm-modal-fullscreen');
     const closeBtn = document.getElementById('lm-modal-close');
     const replayBtn = document.getElementById('lm-modal-replay');
 
+    const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function trapModalFocus(e, container) {
+      if (e.key !== 'Tab' || !container) return;
+      const focusables = Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(function (el) {
+        return !el.hidden && el.getClientRects().length > 0;
+      });
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !container.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !container.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
     let activeHandle = null;
     let pendingSlug = null;
+    let previousFocus = null;
 
     function mountActive(slug) {
       if (!stage || !window.LittleMomentsCards) {
@@ -291,16 +849,21 @@
 
     function openPreview(slug, title, url) {
       if (!modal) return;
-      if (titleEl) titleEl.textContent = title || 'Card Preview';
+      previousFocus = document.activeElement;
+      if (titleEl) titleEl.textContent = title || 'Card preview';
       if (ctaEl) ctaEl.setAttribute('href', url || '/collections/all');
+      if (fullscreenEl) fullscreenEl.setAttribute('href', '/pages/card#demo=' + encodeURIComponent(slug));
       modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
       mountActive(slug);
+      if (closeBtn) closeBtn.focus();
     }
 
     function closePreview() {
-      if (!modal) return;
+      if (!modal || !modal.classList.contains('is-open')) return;
       modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
       pendingSlug = null;
       if (activeHandle) {
@@ -308,32 +871,47 @@
         activeHandle = null;
       }
       if (stage) stage.innerHTML = '';
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
+      previousFocus = null;
     }
 
-    shop.querySelectorAll('[data-lm-quick-preview]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        openPreview(
-          btn.getAttribute('data-lm-slug') || '',
-          btn.getAttribute('data-lm-title') || '',
-          btn.getAttribute('data-lm-url') || '',
-        );
+    if (heroFullPreviewBtn) {
+      heroFullPreviewBtn.addEventListener('click', function () {
+        openPreview(heroSlug, heroTitle, heroUrl);
       });
+    }
+
+    shop.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-lm-quick-preview]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openPreview(
+        btn.getAttribute('data-lm-slug') || '',
+        btn.getAttribute('data-lm-title') || '',
+        btn.getAttribute('data-lm-url') || ''
+      );
     });
 
     if (closeBtn) closeBtn.addEventListener('click', closePreview);
-    if (replayBtn) replayBtn.addEventListener('click', function () {
-      if (activeHandle) activeHandle.reset();
-    });
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () {
+        if (activeHandle) activeHandle.reset();
+      });
+    }
     if (modal) {
       modal.addEventListener('click', function (e) {
         if (e.target === modal) closePreview();
       });
     }
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+      if (!modal || !modal.classList.contains('is-open')) return;
+      if (e.key === 'Escape' && !e.defaultPrevented) {
         closePreview();
+      } else if (e.key === 'Tab') {
+        trapModalFocus(e, modalDialog);
       }
     });
   })();
@@ -341,13 +919,10 @@
 
 {% schema %}
 {
-  "name": "Atelier Browse Shop",
-  "settings": [
-    { "type": "text", "id": "heading", "label": "Welcome heading", "default": "Hand-painted cards, sent in a moment." },
-    { "type": "textarea", "id": "subheading", "label": "Welcome subheading", "default": "Pick a card, write your note live, and share a private interactive link." }
-  ],
+  "name": "Boutique Browse Shop",
+  "settings": [],
   "presets": [
-    { "name": "Atelier Browse Shop" }
+    { "name": "Boutique Browse Shop" }
   ]
 }
 {% endschema %}

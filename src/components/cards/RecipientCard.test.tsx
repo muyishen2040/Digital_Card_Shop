@@ -51,9 +51,11 @@ describe("private recipient card rendering", () => {
     const html = renderToStaticMarkup(card!);
     expect(html).toContain("/cards/city-postcards/hong-kong/front.webp");
     expect(html).toContain("/cards/city-postcards/hong-kong/back.webp");
-    expect(html).toContain("Dear Recipient,");
+    expect(html).toContain(">Recipient</p>");
     expect(html).toContain("A private note for you.");
-    expect(html).toContain("— Sender");
+    expect(html).toContain(">Sender</p>");
+    expect(html).not.toContain("Dear Recipient");
+    expect(html).not.toContain("— Sender");
   });
 
   it("renders Taipei artwork without duplicating the city title or using Hong Kong artwork", () => {
@@ -62,7 +64,8 @@ describe("private recipient card rendering", () => {
     expect(html).toContain("/cards/city-postcards/taipei/back.webp");
     expect(html).not.toContain("/cards/city-postcards/hong-kong/");
     expect(html).toContain("Taipei city postcard");
-    expect(html).toContain("Dear Recipient,");
+    expect(html).toContain(">Recipient</p>");
+    expect(html).not.toContain("Dear Recipient");
   });
 
   it.each(cityPostcardManifests)(
@@ -71,10 +74,34 @@ describe("private recipient card rendering", () => {
       const html = renderToStaticMarkup(renderRecipientCard(slug, content)!);
       expect(html).toContain(postcard.frontImage);
       expect(html).toContain(postcard.backImage);
-      expect(html).toContain("Dear Recipient,");
-      expect(html).toContain("— Sender");
+      expect(html).toContain(">Recipient</p>");
+      expect(html).toContain(">Sender</p>");
+      expect(html).not.toContain("Dear Recipient");
+      expect(html).not.toContain("— Sender");
       expect(html).toContain("A private note for you.");
       expect(html).not.toContain("Checkout");
+    },
+  );
+
+  it.each(["little-sunshine", "same-sky", ...generalArtSlugs, "make-a-wish", ...birthdayArtSlugs, ...animalArtSlugs,
+    ...cityPostcardManifests.map((destination) => destination.slug)])(
+    "renders verbatim To and From without injecting salutation or signature prefixes on %s",
+    (slug) => {
+      const custom = {
+        recipientName: "Dear Maya,",
+        senderName: "With love, Alex",
+        message: "Thinking of you.",
+      };
+      const html = renderToStaticMarkup(renderRecipientCard(slug, custom)!);
+      expect(html).toContain("Dear Maya,");
+      expect(html).toContain("With love, Alex");
+      expect(html).not.toContain("For Dear Maya,");
+      expect(html).not.toContain("Dear Dear Maya,");
+      expect(html).not.toContain("To Dear Maya,");
+      expect(html).not.toContain("Happy Birthday, Dear Maya,");
+      expect(html).not.toContain("Another Orbit, Dear Maya,");
+      expect(html).not.toContain("Here&#x27;s to you, Dear Maya,");
+      expect(html).not.toContain("— With love, Alex");
     },
   );
 

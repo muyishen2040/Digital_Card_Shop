@@ -14,6 +14,11 @@
   --font-postcard-script: 'Pinyon Script', cursive;
 }
 
+.lm-card-widget--keepsake {
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
 .lm-card-iframe {
   width: 100%;
   height: 100%;

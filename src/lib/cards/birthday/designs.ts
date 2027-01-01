@@ -97,7 +97,7 @@ export const birthdayArtTemplates: readonly CardTemplate[] = birthdayArtSlugs.ma
 
 export const birthdayArtDemo: Readonly<Record<BirthdayArtSlug, CardPersonalization>> =
   Object.fromEntries(birthdayArtSlugs.map((slug) => [slug, {
-    recipientName: "Alex",
-    senderName: "Sam",
+    recipientName: "Happy Birthday, Jamie!",
+    senderName: "— Taylor",
     message: details[slug].message,
   }])) as Record<BirthdayArtSlug, CardPersonalization>;

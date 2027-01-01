@@ -178,7 +178,7 @@ export function SunshineCard({ content }: { content: CardPersonalization }) {
           onClick={openEnvelope}
           disabled={opened}
         >
-          <span className={styles.coverFor}>For {note.recipientName}</span>
+          <span className={styles.coverFor}>{note.recipientName}</span>
         </button>
 
         <section className={styles.noteWrap} aria-hidden={!opened} inert={!opened}>
@@ -202,9 +202,9 @@ export function SunshineCard({ content }: { content: CardPersonalization }) {
               aria-label={`Letter to ${note.recipientName}`}
             >
               <div className={styles.sunCrest} aria-hidden="true">✦</div>
-              <h1 className={styles.salutation}>Dear {note.recipientName},</h1>
+              <h1 className={styles.salutation}>{note.recipientName}</h1>
               <p className={styles.message}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
           </div>
         </section>

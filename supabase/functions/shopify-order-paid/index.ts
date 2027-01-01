@@ -4,8 +4,14 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SIMPLE_EMAIL_PATTERN = /^[^\s@<>",;:()[\]\\]+@[^\s@<>",;:()[\]\\]+\.[^\s@<>",;:()[\]\\]{2,}$/;
 const MAX_PG_BIGINT_STR = "9223372036854775807";
 const MAX_QUANTITY_PER_LINE = 25;
-const PAID_RETENTION_DAYS = 365;
+const FREE_RETENTION_MAX_DAYS = 7;
+const PAID_RETENTION_DEFAULT_DAYS = 365;
 const DEFAULT_STOREFRONT_BASE_URL = "https://tpe8yv-se.myshopify.com";
+const FROM_SIGNOFF_PREFIX_PATTERN =
+  /^(?:(?:with\s+love|love\s+always|love|from|warmly|cheers|best|sincerely|yours)(?:\s*[,:!-]\s*|\s+)|(?:[—–]|--)\s*|-\s+)+/i;
+const RECIPIENT_SALUTATION_PREFIX_PATTERN =
+  /^(?:(?:happy\s+birthday|dear|to|for|hey|hi|hello)(?:\s*[:,!]\s*|\s+))+/i;
+const RECIPIENT_TRAILING_PUNCTUATION_PATTERN = /[,!:;]+$/;
 
 const SECURITY_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -46,6 +52,7 @@ interface CreatedKeepsakeLink {
   recipientEmail: string | null;
   deliveredToRecipient: boolean;
   keepsakeUrl: string;
+  retentionDays: number;
 }
 
 function respond(status: number, body: Record<string, unknown>): Response {
@@ -172,13 +179,104 @@ function normalizeRecipientEmail(value: unknown): string | null {
   return SIMPLE_EMAIL_PATTERN.test(normalized) ? normalized : null;
 }
 
+function parseKeepActiveDays(value: unknown): number | null {
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value >= 1 ? Math.round(value) : null;
+  }
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!normalized) return null;
+
+  if (
+    normalized === "24 hours" ||
+    normalized === "24 hour" ||
+    normalized === "24h" ||
+    normalized === "24hrs" ||
+    normalized === "24 hrs" ||
+    normalized === "1 day" ||
+    normalized === "1d"
+  ) {
+    return 1;
+  }
+  if (normalized === "3 days" || normalized === "3 day" || normalized === "3d") {
+    return 3;
+  }
+  if (normalized === "7 days" || normalized === "7 day" || normalized === "7d") {
+    return 7;
+  }
+  if (normalized === "30 days" || normalized === "30 day" || normalized === "30d") {
+    return 30;
+  }
+  if (
+    normalized === "1 year" ||
+    normalized === "1y" ||
+    normalized === "12 months" ||
+    normalized === "12 month" ||
+    normalized === "365 days" ||
+    normalized === "365 day" ||
+    normalized === "365d"
+  ) {
+    return 365;
+  }
+
+  const dayMatch = normalized.match(/^(\d{1,4})(?:\s*(?:d|day|days))?$/);
+  if (dayMatch) {
+    const parsed = Number.parseInt(dayMatch[1], 10);
+    if (Number.isFinite(parsed) && parsed >= 1) return parsed;
+  }
+  return null;
+}
+
+function resolveCardRetentionDays(params: {
+  keepActive?: unknown;
+  orderTotalPrice?: string | number | undefined;
+}): number {
+  const total =
+    typeof params.orderTotalPrice === "number"
+      ? params.orderTotalPrice
+      : Number.parseFloat(String(params.orderTotalPrice ?? "0"));
+  const isPaid = Number.isFinite(total) && total > 0;
+  const maxDays = isPaid ? PAID_RETENTION_DEFAULT_DAYS : FREE_RETENTION_MAX_DAYS;
+  const requested = parseKeepActiveDays(params.keepActive);
+  if (requested === null) return maxDays;
+  return Math.min(Math.max(requested, 1), maxDays);
+}
+
+function formatRetentionLabel(days: number): string {
+  const normalized = Number.isFinite(days) ? Math.max(1, Math.round(days)) : FREE_RETENTION_MAX_DAYS;
+  if (normalized === 1) return "24 hours";
+  if (normalized >= 365) return "12 months";
+  return `${normalized} days`;
+}
+
 function sanitizeFromDisplayName(senderName: string): string {
-  const cleaned = senderName
+  const normalized = senderName
     .replace(/[\r\n"<>\\]/g, " ")
     .replace(/\s+/g, " ")
+    .trim();
+  const stripped = normalized
+    .replace(FROM_SIGNOFF_PREFIX_PATTERN, "")
     .trim()
-    .slice(0, 40);
-  return cleaned || "Someone special";
+    .slice(0, 40)
+    .trim();
+  return stripped || "Someone special";
+}
+
+function sanitizeRecipientDisplayName(
+  recipientName: string,
+  fallback = "Friend",
+): string {
+  const normalized = recipientName
+    .replace(/[\r\n"<>\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const stripped = normalized
+    .replace(RECIPIENT_SALUTATION_PREFIX_PATTERN, "")
+    .replace(RECIPIENT_TRAILING_PUNCTUATION_PATTERN, "")
+    .trim()
+    .slice(0, 40)
+    .trim();
+  return stripped || fallback;
 }
 
 function canSendRecipientGiftEmail(
@@ -253,20 +351,21 @@ async function sendRecipientGiftEmail(
 ): Promise<boolean> {
   if (!card.recipientEmail) return false;
   const displaySender = sanitizeFromDisplayName(card.senderName);
+  const displayRecipient = sanitizeRecipientDisplayName(card.recipientName, "Friend");
   const fromHeader = `${displaySender} via little moments <${fromAddress}>`;
 
   const html = `
     <div style="font-family:Georgia,serif;max-width:540px;margin:0 auto;padding:36px 28px;background:#f6efe7;color:#29211d;border-radius:14px;text-align:center;">
       <p style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#b86b53;margin:0 0 10px;">little moments</p>
-      <h1 style="font-size:28px;font-weight:500;line-height:1.2;margin:0 0 14px;">${escapeHtml(card.senderName)} sent you a card</h1>
+      <h1 style="font-size:28px;font-weight:500;line-height:1.2;margin:0 0 14px;">${escapeHtml(displaySender)} sent you a card</h1>
       <p style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.65;color:#5a4d45;margin:0 0 26px;">
-        Hi ${escapeHtml(card.recipientName)}, there&apos;s an interactive <strong>${escapeHtml(card.title)}</strong> card waiting for you.
+        Hi ${escapeHtml(displayRecipient)}, there&apos;s an interactive <strong>${escapeHtml(card.title)}</strong> card waiting for you.
       </p>
       <a href="${escapeHtml(card.keepsakeUrl)}" style="display:inline-block;padding:13px 28px;border-radius:999px;background:#29211d;color:#fdf9f4;font-family:system-ui,sans-serif;font-size:15px;font-weight:600;text-decoration:none;">
         Open your card
       </a>
       <p style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.6;color:#7b6c63;margin:26px 0 0;">
-        ${buyerEmail ? `Hit reply anytime to send a thank-you note directly to ${escapeHtml(card.senderName)}.` : "Open on mobile or desktop for the full interactive experience."}
+        ${buyerEmail ? `Hit reply anytime to send a thank-you note directly to ${escapeHtml(displaySender)}.` : "Open on mobile or desktop for the full interactive experience."}
       </p>
     </div>
   `;
@@ -293,14 +392,24 @@ async function sendBuyerConfirmationEmail(
 ): Promise<boolean> {
   if (!buyerEmail || links.length === 0) return false;
 
+  const uniqueDurations = Array.from(new Set(links.map((link) => link.retentionDays)));
+  const hasMixedDurations = uniqueDurations.length > 1;
+  const footerRetentionCopy = hasMixedDurations
+    ? "Keep these links private; anyone with a link can view each card for the duration listed above."
+    : `Keep these links private; anyone with a link can view the card for the next ${escapeHtml(formatRetentionLabel(uniqueDurations[0]))}.`;
+
   const listHtml = links
     .map((link) => {
+      const displayRecipient = sanitizeRecipientDisplayName(link.recipientName, "your recipient");
       const deliveryNote = link.deliveredToRecipient && link.recipientEmail
         ? `<span style="color:#4b6b52;font-weight:600;">Sent directly to ${escapeHtml(link.recipientEmail)}</span> (with you as Reply-To). Here&apos;s your copy too:`
-        : `Ready to share with <strong>${escapeHtml(link.recipientName)}</strong>:`;
+        : `Ready to share with <strong>${escapeHtml(displayRecipient)}</strong>:`;
+      const durationSuffix = hasMixedDurations
+        ? ` <span style="font-size:13px;color:#7b6c63;">(active for ${escapeHtml(formatRetentionLabel(link.retentionDays))})</span>`
+        : "";
 
       return `<li style="margin:0 0 18px;">
-        <strong>${escapeHtml(link.title)}</strong> for ${escapeHtml(link.recipientName)}<br />
+        <strong>${escapeHtml(link.title)}</strong> for ${escapeHtml(displayRecipient)}${durationSuffix}<br />
         <span style="font-size:13.5px;color:#63544c;">${deliveryNote}</span><br />
         <a href="${escapeHtml(link.keepsakeUrl)}" style="color:#b86b53;word-break:break-all;">${escapeHtml(link.keepsakeUrl)}</a>
       </li>`;
@@ -318,7 +427,7 @@ async function sendBuyerConfirmationEmail(
         ${listHtml}
       </ul>
       <p style="font-family:system-ui,sans-serif;font-size:13px;color:#7b6c63;margin:0;">
-        Keep these links private; anyone with a link can view the card for the next 12 months.
+        ${footerRetentionCopy}
       </p>
     </div>
   `;
@@ -414,11 +523,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
       ? Math.min(quantityRaw, MAX_QUANTITY_PER_LINE)
       : 1;
 
-    const recipientName = cleanText(props.get("To"), 40, "Friend");
-    const senderName = cleanText(props.get("From"), 40, buyerFirstName || "A friend");
+    const recipientName = cleanText(props.get("To"), 40, "Dear Friend,");
+    const trimmedBuyerFirstName = buyerFirstName.slice(0, 38).trim();
+    const defaultSenderName = trimmedBuyerFirstName
+      ? `— ${trimmedBuyerFirstName}`
+      : "— A friend";
+    const senderName = cleanText(props.get("From"), 40, defaultSenderName);
     const message = cleanText(props.get("Message"), 600, "Thinking of you.");
     const textSize = normalizeTextSize(props.get("Text Size"));
     const recipientEmail = normalizeRecipientEmail(props.get("Recipient Email"));
+    const retentionDays = resolveCardRetentionDays({
+      keepActive: props.get("Keep Active"),
+      orderTotalPrice:
+        typeof order.total_price === "string" || typeof order.total_price === "number"
+          ? order.total_price
+          : undefined,
+    });
     const title = cleanText(item.title, 80, "Little Moments Card");
 
     for (let itemIndex = 0; itemIndex < quantity; itemIndex += 1) {
@@ -442,7 +562,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const token = issueAccessToken();
       const tokenHash = await sha256Hex(token);
       const issuedAt = new Date();
-      const expiresAt = new Date(issuedAt.getTime() + PAID_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(issuedAt.getTime() + retentionDays * 24 * 60 * 60 * 1000);
 
       const insertCardUrl = new URL("/rest/v1/card_instances", supabaseUrl);
       insertCardUrl.searchParams.set("select", "id");
@@ -507,6 +627,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         recipientEmail,
         deliveredToRecipient: false,
         keepsakeUrl: `${storefrontBase}/pages/card#${token}`,
+        retentionDays,
       });
     }
   }

@@ -343,3 +343,95 @@
 @media (prefers-reduced-motion: reduce) {
   .book, .cover, .foldCorner svg, .rightPage { transition: none !important; }
 }
+
+:global([data-keepsake-frame]) .sky {
+  min-height: 100%;
+  height: 100%;
+  overflow: visible;
+  background: transparent;
+}
+
+:global([data-keepsake-frame]) .paperGrain {
+  display: none;
+}
+
+:global([data-keepsake-frame]) .scene {
+  min-height: 100%;
+  height: 100%;
+  padding: 0;
+  perspective: 1400px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:global([data-keepsake-frame]) .book {
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+:global([data-keepsake-frame]) .book.unfolded {
+  transform: none;
+}
+
+:global([data-keepsake-frame]) .rightPage {
+  left: 0;
+  width: 100%;
+  padding: 46px clamp(22px, 5%, 38px) 28px;
+  border-radius: 14px;
+  outline: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 4px 12px rgba(20, 14, 10, 0.16),
+    0 22px 48px rgba(20, 14, 10, 0.28),
+    0 48px 96px rgba(14, 10, 8, 0.32);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+:global([data-keepsake-frame]) .unfolded .rightPage {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease 0.16s, visibility 0s;
+}
+
+:global([data-keepsake-frame]) .cover {
+  left: 0;
+  width: 100%;
+  border-radius: 14px;
+  transition:
+    transform 0.92s cubic-bezier(.22, 1, .36, 1),
+    left 0.92s cubic-bezier(.22, 1, .36, 1),
+    width 0.92s cubic-bezier(.22, 1, .36, 1);
+}
+
+:global([data-keepsake-frame]) .face,
+:global([data-keepsake-frame]) .front,
+:global([data-keepsake-frame]) .inside {
+  border-radius: 14px;
+}
+
+:global([data-keepsake-frame]) .front,
+:global([data-keepsake-frame]) .inside {
+  outline: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 4px 12px rgba(20, 14, 10, 0.16),
+    0 22px 48px rgba(20, 14, 10, 0.28),
+    0 48px 96px rgba(14, 10, 8, 0.32);
+}
+
+:global([data-keepsake-frame]) .foldCorner {
+  border-radius: 0 14px 0 0;
+}
+
+:global([data-keepsake-frame]) .unfolded .cover {
+  left: 50%;
+  width: 50%;
+  transform: rotateY(-180deg);
+}
+
+:global([data-keepsake-frame]) .fullyOpen .cover {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease, visibility 0s linear 0.16s;
+}

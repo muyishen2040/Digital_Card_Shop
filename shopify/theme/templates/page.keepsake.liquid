@@ -4,8 +4,8 @@
   <div class="lm-keepsake-state" id="lm-keepsake-loading">
     <div class="lm-keepsake-panel">
       <p class="lm-keepsake-mark">little moments</p>
-      <h1 class="lm-keepsake-title">Opening your keepsake…</h1>
-      <p class="lm-keepsake-copy">One quiet moment while we unfold your card.</p>
+      <h1 class="lm-keepsake-title">Opening your card…</h1>
+      <p class="lm-keepsake-copy">Just a moment.</p>
     </div>
   </div>
 </div>
@@ -19,31 +19,160 @@
     const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
     const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-    function showUnavailable(title, message) {
-      root.innerHTML =
-        '<div class="lm-keepsake-state">' +
-          '<div class="lm-keepsake-panel">' +
-            '<p class="lm-keepsake-mark">little moments</p>' +
-            '<h1 class="lm-keepsake-title">' + title + '</h1>' +
-            '<p class="lm-keepsake-copy">' + message + '</p>' +
-            '<a class="lm-keepsake-link" href="/">Visit little moments</a>' +
-          '</div>' +
-        '</div>';
+    let activeHandle = null;
+    let bootSeq = 0;
+
+    function clearRoot() {
+      if (activeHandle) {
+        try {
+          activeHandle.unmount();
+        } catch (e) {
+          // Ignore unmount errors when resetting state
+        }
+        activeHandle = null;
+      }
+      while (root.firstChild) {
+        root.removeChild(root.firstChild);
+      }
+    }
+
+    function renderState(title, message, options) {
+      const opts = options || {};
+      clearRoot();
+
+      const state = document.createElement('div');
+      state.className = 'lm-keepsake-state';
+
+      const panel = document.createElement('div');
+      panel.className = 'lm-keepsake-panel';
+
+      const mark = document.createElement('p');
+      mark.className = 'lm-keepsake-mark';
+      mark.textContent = 'little moments';
+
+      const heading = document.createElement('h1');
+      heading.className = 'lm-keepsake-title';
+      heading.textContent = title;
+
+      const copy = document.createElement('p');
+      copy.className = 'lm-keepsake-copy';
+      copy.textContent = message;
+
+      panel.appendChild(mark);
+      panel.appendChild(heading);
+      panel.appendChild(copy);
+
+      if (opts.showRetry || opts.showHome) {
+        const actions = document.createElement('div');
+        actions.className = 'lm-keepsake-actions';
+
+        if (opts.showRetry) {
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'lm-keepsake-btn';
+          retryBtn.textContent = 'Try again';
+          retryBtn.addEventListener('click', function () {
+            boot();
+          });
+          actions.appendChild(retryBtn);
+        }
+
+        if (opts.showHome) {
+          const homeLink = document.createElement('a');
+          homeLink.className = 'lm-keepsake-link';
+          homeLink.href = '/';
+          homeLink.textContent = 'Visit little moments';
+          actions.appendChild(homeLink);
+        }
+
+        panel.appendChild(actions);
+      }
+
+      state.appendChild(panel);
+      root.appendChild(state);
+    }
+
+    function showLoading() {
+      if (!activeHandle && root.querySelector('#lm-keepsake-loading')) {
+        return;
+      }
+      renderState('Opening your card…', 'Just a moment.', {
+        showRetry: false,
+        showHome: false,
+      });
+      if (root.firstElementChild) {
+        root.firstElementChild.id = 'lm-keepsake-loading';
+      }
+    }
+
+    function showUnavailable(title, message, allowRetry) {
+      renderState(title, message, {
+        showRetry: Boolean(allowRetry),
+        showHome: true,
+      });
     }
 
     function waitForCardEngine() {
       if (window.LittleMomentsCards) return Promise.resolve(window.LittleMomentsCards);
       return new Promise(function (resolve, reject) {
-        const timer = setTimeout(function () {
-          reject(new Error('Card engine timed out'));
-        }, 12000);
-        function ready() {
-          if (!window.LittleMomentsCards) return;
+        var settled = false;
+        var scriptEl =
+          document.getElementById('lm-card-engine-script') ||
+          document.querySelector('script[src*="little-moments-cards"]');
+
+        function cleanup() {
           clearTimeout(timer);
-          resolve(window.LittleMomentsCards);
+          window.removeEventListener('little-moments:cards-ready', onReady);
+          window.removeEventListener('load', onWindowLoad);
+          if (scriptEl) {
+            scriptEl.removeEventListener('error', onScriptError);
+          }
         }
-        window.addEventListener('little-moments:cards-ready', ready, { once: true });
-        window.addEventListener('load', ready, { once: true });
+
+        function finishResolve(engine) {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(engine);
+        }
+
+        function finishReject(err) {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(err);
+        }
+
+        function onReady() {
+          if (window.LittleMomentsCards) {
+            finishResolve(window.LittleMomentsCards);
+          }
+        }
+
+        function onWindowLoad() {
+          if (window.LittleMomentsCards) {
+            finishResolve(window.LittleMomentsCards);
+          } else {
+            finishReject(new Error('Card engine failed to initialize'));
+          }
+        }
+
+        function onScriptError() {
+          finishReject(new Error('Card engine script failed to load'));
+        }
+
+        var timer = setTimeout(function () {
+          finishReject(new Error('Card engine timed out'));
+        }, 12000);
+
+        window.addEventListener('little-moments:cards-ready', onReady);
+        window.addEventListener('load', onWindowLoad);
+        if (scriptEl) {
+          scriptEl.addEventListener('error', onScriptError);
+        }
+        if (document.readyState === 'complete') {
+          onWindowLoad();
+        }
       });
     }
 
@@ -74,11 +203,15 @@
     }
 
     async function boot() {
+      const currentBoot = ++bootSeq;
+      showLoading();
+
       const target = parseTarget();
       if (!target) {
         showUnavailable(
-          'This keepsake could not be found',
-          'Check that you opened the complete private link shared with you, or ask the sender to resend it.'
+          'This card is no longer available',
+          'Check that you opened the complete private link shared with you, or ask the sender to resend it.',
+          false
         );
         return;
       }
@@ -86,9 +219,31 @@
       if (target.mode === 'demo') {
         try {
           const engine = await waitForCardEngine();
-          engine.mount(root, { slug: target.slug, embedded: false });
+          if (currentBoot !== bootSeq) return;
+          if (typeof engine.hasCard === 'function' && !engine.hasCard(target.slug)) {
+            showUnavailable(
+              'This card is no longer available',
+              'The requested card preview could not be found.',
+              false
+            );
+            return;
+          }
+          clearRoot();
+          activeHandle = engine.mount(root, {
+            slug: target.slug,
+            embedded: false,
+            onClose: function () {
+              window.location.href = '/';
+            },
+            closeLabel: '← Back to shop',
+          });
         } catch (err) {
-          showUnavailable('Could not load this card', 'Please refresh the page to try again.');
+          if (currentBoot !== bootSeq) return;
+          showUnavailable(
+            'Unable to open this card right now',
+            'Please check your connection and try again.',
+            true
+          );
         }
         return;
       }
@@ -103,24 +258,44 @@
           }),
         ]);
 
+        if (currentBoot !== bootSeq) return;
+
+        if (response.status === 404) {
+          showUnavailable(
+            'This card is no longer available',
+            'Private links expire automatically after their active window.',
+            false
+          );
+          return;
+        }
+
         if (!response.ok) {
           showUnavailable(
-            'This keepsake link has expired',
-            'Private cards stay available for their scheduled viewing window and cannot be reopened once expired.'
+            'Unable to open this card right now',
+            'Please check your connection and try again.',
+            true
           );
           return;
         }
 
         const data = await response.json();
-        if (!data || typeof data.templateSlug !== 'string') {
+        if (currentBoot !== bootSeq) return;
+
+        if (
+          !data ||
+          typeof data.templateSlug !== 'string' ||
+          (typeof engine.hasCard === 'function' && !engine.hasCard(data.templateSlug))
+        ) {
           showUnavailable(
-            'This keepsake could not be opened',
-            'Please verify your link or ask the sender to share it again.'
+            'This card is no longer available',
+            'Private links expire automatically after their active window.',
+            false
           );
           return;
         }
 
-        engine.mount(root, {
+        clearRoot();
+        activeHandle = engine.mount(root, {
           slug: data.templateSlug,
           content: {
             recipientName: data.recipientName,
@@ -131,13 +306,16 @@
           embedded: false,
         });
       } catch (err) {
+        if (currentBoot !== bootSeq) return;
         showUnavailable(
           'Unable to open this card right now',
-          'Please check your connection and refresh the page.'
+          'Please check your connection and try again.',
+          true
         );
       }
     }
 
+    window.addEventListener('hashchange', boot);
     boot();
   })();
 </script>

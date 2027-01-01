@@ -7,6 +7,7 @@ import type { CardPersonalization } from "@/types/card";
 import type { BirthdayArtSlug } from "@/lib/cards/birthday/designs";
 import { toPreviewContent } from "@/lib/cards/personalization";
 import { cardTextStyle } from "@/lib/cards/text-size";
+import { resolveCardAssetUrl } from "@/shopify-widget/asset-url";
 import {
   BIRTHDAY_SCENE_ARTWORK_SRCS,
   BIRTHDAY_SCENE_SPRITE_SRCS,
@@ -80,7 +81,7 @@ function VinylFace({ recipientName }: { recipientName: string }) {
       <span className={styles.vinylRunout} aria-hidden="true" />
       <span className={styles.vinylLabel} aria-hidden="true">
         <span className={styles.vinylLabelTop}>Side A · 33⅓</span>
-        <span className={styles.vinylLabelBot}>For {recipientName}</span>
+        <span className={styles.vinylLabelBot}>{recipientName}</span>
       </span>
       <span className={styles.vinylHole} aria-hidden="true" />
     </>
@@ -349,7 +350,7 @@ function ClassicBirthdayArtCard({
             aria-label={opened ? label.close : label.open}
           >
             <span className={`${styles.sceneCoverFor} ${styles.velvetCoverFor}`}>
-              For {note.recipientName}
+              {note.recipientName}
             </span>
           </button>
 
@@ -372,10 +373,10 @@ function ClassicBirthdayArtCard({
                 tabIndex={-1}
                 aria-label={`Birthday message for ${note.recipientName}`}
               >
-                <h1>For {note.recipientName}</h1>
+                <h1>{note.recipientName}</h1>
                 <div className={styles.playbillRule} aria-hidden="true" />
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
             </div>
           </section>
@@ -436,7 +437,7 @@ function ClassicBirthdayArtCard({
             aria-label={opened ? label.close : label.open}
           >
             <span className={`${styles.sceneCoverFor} ${styles.bloomCoverFor}`}>
-              For {note.recipientName}
+              {note.recipientName}
             </span>
           </button>
 
@@ -459,9 +460,9 @@ function ClassicBirthdayArtCard({
                 tabIndex={-1}
                 aria-label={`Birthday message for ${note.recipientName}`}
               >
-                <h1>For {note.recipientName},</h1>
+                <h1>{note.recipientName}</h1>
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
             </div>
           </section>
@@ -477,6 +478,9 @@ function ClassicBirthdayArtCard({
   }
 
   if (design === "golden-parcel") {
+    const parcelWrapStyle = {
+      backgroundImage: `url("${resolveCardAssetUrl(BIRTHDAY_ARTWORK_SRCS["golden-parcel"])}")`,
+    };
     return (
       <main
         className={`${styles.root} ${styles.parcelCard} ${opened ? styles.open : ""}`}
@@ -507,9 +511,9 @@ function ClassicBirthdayArtCard({
             aria-label={`Birthday message for ${note.recipientName}`}
           >
             <div className={styles.parcelCrest} aria-hidden="true">✦</div>
-            <h1>For {note.recipientName},</h1>
+            <h1>{note.recipientName}</h1>
             <p className={styles.bodyCopy}>{note.message}</p>
-            <p className={styles.signature}>— {note.senderName}</p>
+            <p className={styles.signature}>{note.senderName}</p>
           </article>
           <button
             type="button"
@@ -530,8 +534,16 @@ function ClassicBirthdayArtCard({
           aria-expanded={opened}
           aria-label={opened ? label.close : label.open}
         >
-          <span className={`${styles.wrapPanel} ${styles.wrapLeft}`} aria-hidden="true" />
-          <span className={`${styles.wrapPanel} ${styles.wrapRight}`} aria-hidden="true" />
+          <span
+            className={`${styles.wrapPanel} ${styles.wrapLeft}`}
+            style={parcelWrapStyle}
+            aria-hidden="true"
+          />
+          <span
+            className={`${styles.wrapPanel} ${styles.wrapRight}`}
+            style={parcelWrapStyle}
+            aria-hidden="true"
+          />
           <span className={styles.ribbonV} aria-hidden="true" />
           <span className={styles.ribbonH} aria-hidden="true" />
           <svg className={styles.satinBow} viewBox="0 0 152 116" fill="none" aria-hidden="true" focusable="false">
@@ -548,7 +560,7 @@ function ClassicBirthdayArtCard({
             <path d="M76 54C97 18 136 25 134 52C132 75 97 70 76 54Z" fill="url(#parcelBowGold)" stroke="#f8e8be" strokeWidth="1" />
             <rect x="65" y="44" width="22" height="21" rx="6" fill="#ecd29a" stroke="#996f32" strokeWidth="1.1" />
           </svg>
-          <span className={styles.giftTag}>For {note.recipientName}</span>
+          <span className={styles.giftTag}>{note.recipientName}</span>
         </button>
 
         <span className={styles.srOnly} role="status">
@@ -600,7 +612,7 @@ function ClassicBirthdayArtCard({
             aria-label={opened ? label.close : label.open}
           >
             <span className={`${styles.sceneCoverFor} ${styles.orbitCoverFor}`}>
-              For {note.recipientName}
+              {note.recipientName}
             </span>
           </button>
 
@@ -622,9 +634,9 @@ function ClassicBirthdayArtCard({
               tabIndex={-1}
               aria-label={`Birthday message for ${note.recipientName}`}
             >
-              <h1>Another Orbit, {note.recipientName}</h1>
+              <h1>{note.recipientName}</h1>
               <p className={styles.bodyCopy}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
           </section>
 
@@ -659,7 +671,7 @@ function ClassicBirthdayArtCard({
 
       <section className={styles.recordInterior} aria-hidden={!opened} inert={!opened}>
         <div className={styles.blueNoteBand}>
-          <h1>For {note.recipientName},</h1>
+          <h1>{note.recipientName}</h1>
         </div>
         <article
           ref={noteRef}
@@ -670,7 +682,7 @@ function ClassicBirthdayArtCard({
           aria-label={`Birthday message for ${note.recipientName}`}
         >
           <p className={styles.bodyCopy}>{note.message}</p>
-          <p className={styles.signature}>— {note.senderName}</p>
+          <p className={styles.signature}>{note.senderName}</p>
         </article>
       </section>
 
@@ -699,7 +711,7 @@ function ClassicBirthdayArtCard({
             <span className={styles.albumSpine} aria-hidden="true" />
             <span className={styles.albumStrip}>
               <span className={styles.albumStripTitle}>Birthday Record</span>
-              <span className={styles.albumStripMeta}>For {note.recipientName}</span>
+              <span className={styles.albumStripMeta}>{note.recipientName}</span>
             </span>
           </span>
         </button>

@@ -29,10 +29,10 @@ export function SkyCard({ content }: { content: CardPersonalization }) {
 
   useEffect(() => {
     if (phase === "open") {
-      messageRef.current?.focus();
+      messageRef.current?.focus({ preventScroll: true });
     } else if (phase === "closed" && restoreCoverFocus.current) {
       restoreCoverFocus.current = false;
-      coverRef.current?.focus();
+      coverRef.current?.focus({ preventScroll: true });
     }
   }, [phase]);
 
@@ -79,9 +79,9 @@ export function SkyCard({ content }: { content: CardPersonalization }) {
               <span className={styles.insideMark} aria-hidden="true">
                 <MoonMark />
               </span>
-              <h1>For {note.recipientName}</h1>
+              <h1>{note.recipientName}</h1>
               <p className={styles.message}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
             <button
               type="button"

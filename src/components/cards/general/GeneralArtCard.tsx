@@ -89,9 +89,9 @@ function ClassicGeneralArtCard({
   useEffect(() => {
     if (!hasInteracted.current) return;
     if (opened) {
-      noteRef.current?.focus();
+      noteRef.current?.focus({ preventScroll: true });
     } else {
-      openBtnRef.current?.focus();
+      openBtnRef.current?.focus({ preventScroll: true });
     }
   }, [opened]);
 
@@ -148,7 +148,7 @@ function ClassicGeneralArtCard({
               unoptimized
             />
           </span>
-          <span className={styles.lanternFor}>For {note.recipientName}</span>
+          <span className={styles.lanternFor}>{note.recipientName}</span>
         </button>
 
         <span className={`${styles.ember} ${styles.ember1}`} aria-hidden="true" />
@@ -166,9 +166,9 @@ function ClassicGeneralArtCard({
               tabIndex={-1}
               aria-label={`Message for ${note.recipientName}`}
             >
-              <h1>For {note.recipientName},</h1>
+              <h1>{note.recipientName}</h1>
               <p className={styles.bodyCopy}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
             <button
               type="button"
@@ -238,8 +238,6 @@ function ClassicGeneralArtCard({
                 unoptimized
               />
               <span className={styles.bottleLabelFor}>
-                For
-                <br />
                 {note.recipientName}
               </span>
             </span>
@@ -262,10 +260,10 @@ function ClassicGeneralArtCard({
                 tabIndex={-1}
                 aria-label={`Celebration message for ${note.recipientName}`}
               >
-                <h1>Here&apos;s to you, {note.recipientName}</h1>
+                <h1>{note.recipientName}</h1>
                 <div className={styles.toastRule} aria-hidden="true" />
                 <p className={styles.bodyCopy}>{note.message}</p>
-                <p className={styles.signature}>— {note.senderName}</p>
+                <p className={styles.signature}>{note.senderName}</p>
               </article>
               <button
                 type="button"
@@ -316,7 +314,7 @@ function ClassicGeneralArtCard({
           aria-expanded={opened}
           aria-label={opened ? label.close : label.open}
         >
-          <span className={styles.coupeFor}>For {note.recipientName}</span>
+          <span className={styles.coupeFor}>{note.recipientName}</span>
           <span className={styles.coupesPair} aria-hidden="true">
             <span className={`${styles.coupeWrap} ${styles.coupeLeft}`}>
               <Image
@@ -361,10 +359,10 @@ function ClassicGeneralArtCard({
               tabIndex={-1}
               aria-label={`Toast message for ${note.recipientName}`}
             >
-              <h1>For {note.recipientName},</h1>
+              <h1>{note.recipientName}</h1>
               <div className={styles.toastRule} aria-hidden="true" />
               <p className={styles.bodyCopy}>{note.message}</p>
-              <p className={styles.signature}>— {note.senderName}</p>
+              <p className={styles.signature}>{note.senderName}</p>
             </article>
             <button
               type="button"
