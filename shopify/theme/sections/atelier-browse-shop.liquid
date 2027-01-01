@@ -532,6 +532,7 @@
 
     <!-- FEEDBACK & CARD REQUEST BAND -->
     <section class="lm-feedback-band" id="lm-feedback" aria-labelledby="lm-feedback-heading">
+      <span class="lm-feedback-anchor" id="lm-request-card" aria-hidden="true"></span>
       <div class="lm-feedback-copy">
         <p class="lm-feedback-eyebrow">Beta feedback</p>
         <h2 class="lm-feedback-title lm-balanced" id="lm-feedback-heading">What should we paint next?</h2>
@@ -1065,20 +1066,47 @@
         statusEl.hidden = false;
       }
 
+      function setFeedbackTopic(topic) {
+        const nextTopic = topic === 'feedback' ? 'feedback' : 'card-idea';
+        activeTopic = nextTopic;
+        topicChips.forEach(function (c) {
+          const active = c.getAttribute('data-lm-topic') === nextTopic;
+          c.classList.toggle('is-active', active);
+          c.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        if (msgEl) {
+          msgEl.placeholder = nextTopic === 'card-idea'
+            ? 'Suggest a city, cute animal, or occasion you would love to see...'
+            : 'Tell us how sending a card felt or what we can make better...';
+        }
+      }
+
+      function syncFeedbackTopicFromHash() {
+        const hash = window.location.hash.toLowerCase();
+        if (hash === '#lm-feedback') {
+          setFeedbackTopic('feedback');
+        } else if (hash === '#lm-request-card') {
+          setFeedbackTopic('card-idea');
+        }
+      }
+
       topicChips.forEach(function (chip) {
         chip.addEventListener('click', function () {
-          activeTopic = chip.getAttribute('data-lm-topic') || 'card-idea';
-          topicChips.forEach(function (c) {
-            const active = c === chip;
-            c.classList.toggle('is-active', active);
-            c.setAttribute('aria-pressed', active ? 'true' : 'false');
-          });
-          if (msgEl) {
-            msgEl.placeholder = activeTopic === 'card-idea'
-              ? 'Suggest a city, cute animal, or occasion you would love to see...'
-              : 'Tell us how sending a card felt or what we can make better...';
-          }
+          setFeedbackTopic(chip.getAttribute('data-lm-topic') || 'card-idea');
         });
+      });
+
+      syncFeedbackTopicFromHash();
+      window.addEventListener('hashchange', syncFeedbackTopicFromHash);
+      document.addEventListener('click', function (e) {
+        const link = e.target.closest('a[href*="#lm-feedback"], a[href*="#lm-request-card"]');
+        if (!link) return;
+        const href = (link.getAttribute('href') || '').toLowerCase();
+        if (href.endsWith('#lm-feedback')) {
+          setFeedbackTopic('feedback');
+        } else if (href.endsWith('#lm-request-card')) {
+          setFeedbackTopic('card-idea');
+        }
       });
 
       fbForm.addEventListener('submit', async function (e) {

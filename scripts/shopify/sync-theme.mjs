@@ -270,7 +270,7 @@ async function main() {
     { title: "Browse cards", type: "HTTP", url: "/#lm-catalog" },
     { title: "How it works", type: "HTTP", url: "/#lm-how-it-works" },
     { title: "What they receive", type: "HTTP", url: "/#lm-receiver" },
-    { title: "Request a card", type: "HTTP", url: "/#lm-feedback" },
+    { title: "Request a card", type: "HTTP", url: "/#lm-request-card" },
     { title: "Feedback", type: "HTTP", url: "/#lm-feedback" },
   ];
 
