@@ -154,16 +154,18 @@ function injectFontsAndStylesheet(themeLiquid, existingSnippets = new Set()) {
     '    <link rel="icon" type="image/svg+xml" href="{{ \'lm-favicon.svg\' | asset_url }}">',
     '    <link rel="preconnect" href="https://fonts.googleapis.com">',
     '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-    '    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,100,400;0,9..144,100,500;1,9..144,100,400&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">',
+    '    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">',
+    "    <style>:root { --lm-brand-seal-url: url('{{ 'lm-brand-seal.png' | asset_url }}'); }</style>",
     "    {{ 'atelier-paperie.css' | asset_url | stylesheet_tag }}",
   ].join("\n");
 
-  // Strip any previously injected favicon / Google Fonts / atelier-paperie.css lines for idempotency.
+  // Strip any previously injected favicon / Google Fonts / seal var / atelier-paperie.css lines for idempotency.
   let cleaned = themeLiquid
     .replace(/\s*<link rel="icon" type="image\/svg\+xml" href="\{\{\s*'lm-favicon\.svg'\s*\|\s*asset_url\s*\}\}">\s*/g, "\n")
     .replace(/\s*<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*/g, "\n")
     .replace(/\s*<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\s*/g, "\n")
     .replace(/\s*<link href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+" rel="stylesheet">\s*/g, "\n")
+    .replace(/\s*<style>:root \{ --lm-brand-seal-url:[^<]+<\/style>\s*/g, "\n")
     .replace(/\s*\{\{\s*'atelier-paperie\.css'\s*\|\s*asset_url\s*\|\s*stylesheet_tag\s*\}\}\s*/g, "\n");
 
   // Guard against missing Horizon quick-add snippet renders that print Liquid errors below the footer.
@@ -267,7 +269,9 @@ async function main() {
   const desiredItems = [
     { title: "Browse cards", type: "HTTP", url: "/#lm-catalog" },
     { title: "How it works", type: "HTTP", url: "/#lm-how-it-works" },
-    { title: "Try a demo", type: "HTTP", url: "/pages/card#demo=paper-lantern" },
+    { title: "What they receive", type: "HTTP", url: "/#lm-receiver" },
+    { title: "Request a card", type: "HTTP", url: "/#lm-request-card" },
+    { title: "Feedback", type: "HTTP", url: "/#lm-feedback" },
   ];
 
   const existingMenu = navData.menus.nodes.find((m) => m.handle === MENU_HANDLE);
@@ -517,6 +521,20 @@ ${assetMapEntries}
         body: {
           type: "BASE64",
           value: readFileSync(join(REPO_ROOT, "public", "email", "envelope-sealed-cutout.webp")).toString("base64"),
+        },
+      },
+      {
+        filename: "assets/lm-envelope-sealed.jpg",
+        body: {
+          type: "BASE64",
+          value: readFileSync(join(REPO_ROOT, "public", "email", "envelope-sealed.jpg")).toString("base64"),
+        },
+      },
+      {
+        filename: "assets/lm-envelope-opened.jpg",
+        body: {
+          type: "BASE64",
+          value: readFileSync(join(REPO_ROOT, "public", "email", "envelope-opened.jpg")).toString("base64"),
         },
       },
       {
