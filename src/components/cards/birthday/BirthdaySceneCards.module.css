@@ -1564,6 +1564,378 @@
   right: 14px;
 }
 
+/* Shared subtle interaction hint pill for new scene cards */
+.hintPill {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  z-index: 15;
+  max-width: 88%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(34, 26, 22, 0.72);
+  color: #fcf9f4;
+  font-family: var(--font-sunshine-reading), Georgia, serif;
+  font-size: clamp(11.5px, 2.2vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.hintPillHidden {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+/* ================================================================
+   11. WISH CAPSULE MACHINE — Brass dial + 3D translucent wish capsule
+   ================================================================ */
+.capsuleBackdrop {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(250, 236, 226, 0.54), transparent 72%),
+    linear-gradient(180deg, #e5d8cb 0%, #d8c8b8 55%, #c8b6a4 100%);
+}
+.capsuleStage {
+  background: #efe6db;
+  container-type: inline-size;
+}
+.capsuleArtWrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.capsuleRattling .capsuleArtWrap {
+  animation: capsuleMachineRattle 520ms ease-in-out;
+}
+@keyframes capsuleMachineRattle {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  18% { transform: translate(-3.5px, -1px) rotate(-0.9deg); }
+  40% { transform: translate(3.5px, 1.5px) rotate(0.9deg); }
+  62% { transform: translate(-2.5px, 0) rotate(-0.6deg); }
+  82% { transform: translate(1.5px, 0.5px) rotate(0.4deg); }
+}
+
+.capsuleDial {
+  position: absolute;
+  left: 56.5%;
+  top: 63.6%;
+  width: clamp(46px, 15.5cqi, 64px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 200, 0.88);
+  background: radial-gradient(circle, rgba(255, 236, 186, 0.24), transparent 72%);
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  font-size: clamp(18px, 5cqi, 22px);
+  color: #fff8e6;
+  text-shadow: 0 1px 5px rgba(41, 33, 29, 0.72);
+  pointer-events: none;
+  animation: capsuleDialPulse 2s infinite;
+  transition: transform 700ms cubic-bezier(0.34, 1.32, 0.64, 1), opacity 260ms ease;
+}
+.capsuleTurning .capsuleDial {
+  animation: none;
+  transform: translate(-50%, -50%) rotate(360deg) scale(0.92);
+}
+.open .capsuleDial {
+  opacity: 0;
+}
+@keyframes capsuleDialPulse {
+  0% { box-shadow: 0 0 0 0 rgba(230, 188, 108, 0.56); }
+  70% { box-shadow: 0 0 0 15px rgba(230, 188, 108, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(230, 188, 108, 0); }
+}
+
+.capsuleCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.capsuleInterior {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 4.5%;
+  max-height: 58%;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.open .capsuleInterior { pointer-events: auto; }
+
+.capsuleLetterCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 14px;
+  background: rgba(252, 249, 244, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(41, 33, 29, 0.12);
+  box-shadow: 0 18px 42px rgba(32, 24, 20, 0.22);
+  opacity: 0;
+  transform: translateY(32px) scale(0.975);
+  transition: opacity 760ms cubic-bezier(0.22, 1, 0.36, 1), transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.open .capsuleLetterCard {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.capsuleNoteInner {
+  padding: clamp(17px, 3.6cqi, 24px) clamp(18px, 4cqi, 24px) clamp(15px, 3.2cqi, 20px);
+  color: #3a2f2a;
+}
+.capsuleNoteInner .noteHeading { color: #a05036; }
+.capsuleNoteInner .signature { color: #594b43; }
+.capsuleClose { color: #8c5a4d; top: 10px; right: 10px; }
+
+/* ================================================================
+   12. CHERRY ON TOP — 1-tap ruby cherry drop + sprinkles + sparkler
+   ================================================================ */
+.cherryBackdrop {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(250, 232, 224, 0.56), transparent 72%),
+    linear-gradient(180deg, #e7d7cc 0%, #dbc7b8 55%, #cbb3a3 100%);
+}
+.cherryStage {
+  background: #f0e4d9;
+  container-type: inline-size;
+}
+.cherryArtWrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 860ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cherrySquished .cherryArtWrap {
+  animation: cherrySundaeSquish 460ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.open .cherryArtWrap {
+  transform: translateY(-7%) scale(1.02);
+}
+@keyframes cherrySundaeSquish {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(1.022, 0.978) translateY(3px); }
+  100% { transform: scale(1, 1); }
+}
+
+.cherrySpriteWrap {
+  position: absolute;
+  left: 50.5%;
+  top: 9%;
+  width: 17.8%;
+  z-index: 12;
+  transform: translate(-50%, 0) rotate(-6deg);
+  filter: drop-shadow(0 14px 18px rgba(41, 33, 29, 0.22));
+  animation: cherryIdleFloat 2.4s ease-in-out infinite;
+  transition:
+    top 520ms cubic-bezier(0.32, 1.48, 0.64, 1),
+    transform 520ms cubic-bezier(0.32, 1.48, 0.64, 1),
+    filter 350ms ease;
+  pointer-events: none;
+}
+.cherrySpriteImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@keyframes cherryIdleFloat {
+  0%, 100% { transform: translate(-50%, 0px) rotate(-6deg); }
+  50% { transform: translate(-50%, -8px) rotate(-1deg); }
+}
+.cherryLanded .cherrySpriteWrap {
+  animation: none;
+  top: 23.2%;
+  transform: translate(-50%, 0) rotate(4deg) scale(0.92);
+  filter: drop-shadow(0 5px 7px rgba(41, 33, 29, 0.28));
+}
+.open .cherrySpriteWrap {
+  top: 17.5%;
+}
+
+.cherryCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 14;
+  pointer-events: none;
+}
+
+.cherryInterior {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 4.5%;
+  max-height: 56%;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.open .cherryInterior { pointer-events: auto; }
+
+.cherryLetterCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 14px;
+  background: rgba(252, 249, 244, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(41, 33, 29, 0.12);
+  box-shadow: 0 18px 42px rgba(32, 24, 20, 0.22);
+  opacity: 0;
+  transform: translateY(32px) scale(0.975);
+  transition: opacity 760ms cubic-bezier(0.22, 1, 0.36, 1), transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.open .cherryLetterCard {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.cherryNoteInner {
+  padding: clamp(17px, 3.6cqi, 24px) clamp(18px, 4cqi, 24px) clamp(15px, 3.2cqi, 20px);
+  color: #3a2f2a;
+}
+.cherryNoteInner .noteHeading { color: #a8424a; }
+.cherryNoteInner .signature { color: #6c4a46; }
+.cherryClose { color: #9c4a4e; top: 10px; right: 10px; }
+
+/* ================================================================
+   13. MIDNIGHT FIREWORKS — 3 sky taps + 60fps willow bursts + harbor glow
+   ================================================================ */
+.fwBackdrop {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(56, 54, 96, 0.34), transparent 72%),
+    linear-gradient(180deg, #101122 0%, #191a32 55%, #0e0e1c 100%);
+}
+.fwStage {
+  background: #141426;
+  container-type: inline-size;
+}
+.fwStage.open {
+  cursor: crosshair;
+}
+.fwOpenBtn {
+  cursor: crosshair;
+}
+
+.fwCandleHalo {
+  position: absolute;
+  right: 15%;
+  bottom: 7%;
+  width: 30%;
+  aspect-ratio: 11 / 7;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 200, 110, 0.36), transparent 70%);
+  z-index: 6;
+  pointer-events: none;
+  animation: fwCandleFlicker 2.8s ease-in-out infinite;
+}
+@keyframes fwCandleFlicker {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  35% { opacity: 0.98; transform: scale(1.07); }
+  70% { opacity: 0.64; transform: scale(0.96); }
+}
+
+.fwCounter {
+  position: absolute;
+  top: 3.4%;
+  right: 3.8%;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(20, 18, 30, 0.68);
+  border: 1px solid rgba(247, 224, 184, 0.25);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.open .fwCounter {
+  opacity: 0;
+}
+.fwDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(247, 224, 184, 0.26);
+  transition: background 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
+}
+.fwDotLit {
+  background: #f6cb7f;
+  transform: scale(1.25);
+  box-shadow: 0 0 9px rgba(246, 203, 127, 0.9);
+}
+
+.fwCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.fwInterior {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 4.5%;
+  max-height: 50%;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  cursor: default;
+}
+.open .fwInterior { pointer-events: auto; }
+
+.fwLetterCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 14px;
+  background: rgba(20, 17, 29, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(247, 232, 208, 0.22);
+  box-shadow: 0 18px 42px rgba(8, 8, 18, 0.48), 0 0 36px rgba(245, 201, 142, 0.14);
+  opacity: 0;
+  transform: translateY(32px) scale(0.975);
+  transition: opacity 760ms cubic-bezier(0.22, 1, 0.36, 1), transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.open .fwLetterCard {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.fwNoteInner {
+  padding: clamp(17px, 3.6cqi, 24px) clamp(18px, 4cqi, 24px) clamp(15px, 3.2cqi, 20px);
+  color: rgba(250, 243, 232, 0.94);
+  text-shadow: 0 1px 8px rgba(10, 10, 22, 0.72);
+  scrollbar-color: rgba(245, 201, 142, 0.38) transparent;
+}
+.fwNoteInner .noteHeading { color: #f5c98e; }
+.fwNoteInner .signature { color: #e8c299; }
+.fwClose { color: #f5c98e; top: 10px; right: 10px; }
+
 @media (prefers-reduced-motion: reduce) {
   .patisserieLid,
   .patisserieNoteInner,
@@ -1599,6 +1971,16 @@
   .ticketFoilCanvas,
   .ticketFoilSheen,
   .ticketNoteCard,
+  .hintPill,
+  .capsuleDial,
+  .capsuleLetterCard,
+  .cherryArtWrap,
+  .cherrySpriteWrap,
+  .cherryLetterCard,
+  .fwCandleHalo,
+  .fwCounter,
+  .fwDot,
+  .fwLetterCard,
   .coverFor,
   .closeDisc {
     transition: none;
@@ -1613,7 +1995,9 @@
   .pinataTap1 .pinataArtLayer,
   .pinataTap2 .pinataArtLayer,
   .pinataBurst .pinataArtLayer,
-  .pinataTap2 .pinataGlow {
+  .pinataTap2 .pinataGlow,
+  .capsuleRattling .capsuleArtWrap,
+  .cherrySquished .cherryArtWrap {
     animation: none;
   }
   .open .polaroidPrint {
@@ -1669,6 +2053,21 @@
 :global([data-keepsake-frame]) .ticketInterior {
   top: 9%;
   max-height: 82%;
+}
+
+:global([data-keepsake-frame]) .capsuleInterior,
+:global([data-keepsake-frame]) .cherryInterior {
+  left: 4.5%;
+  right: 4.5%;
+  bottom: 4%;
+  max-height: 62%;
+}
+
+:global([data-keepsake-frame]) .fwInterior {
+  left: 4.5%;
+  right: 4.5%;
+  bottom: 4%;
+  max-height: 54%;
 }
 
 @media (prefers-reduced-motion: reduce) {

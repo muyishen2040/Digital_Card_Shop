@@ -74,7 +74,7 @@ describe("boutique email templates", () => {
     expect(html).toContain("Just Opened");
   });
 
-  it("ships brand icons, envelopes, and email JPEG thumbnails for all 58 published cards", () => {
+  it("ships brand icons, envelopes, and email JPEG thumbnails for all published cards", () => {
     const emailDir = path.join(process.cwd(), "public", "email");
     expect(fs.existsSync(path.join(emailDir, "brand-seal.png"))).toBe(true);
     expect(fs.existsSync(path.join(emailDir, "brand-seal-512.png"))).toBe(true);

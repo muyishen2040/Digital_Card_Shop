@@ -104,6 +104,9 @@
 .hdrHedgehog { top: 7%; color: #52442c; text-shadow: 0 1px 16px rgba(255, 252, 244, 0.96), 0 0 24px rgba(246, 241, 228, 0.88); }
 .hdrHamster { top: 7%; color: #8a3c32; text-shadow: 0 1px 16px rgba(255, 252, 245, 0.96), 0 0 24px rgba(252, 244, 232, 0.88); }
 .hdrSnail { top: 6.5%; color: #45583a; text-shadow: 0 1px 16px rgba(255, 252, 245, 0.96), 0 0 24px rgba(246, 242, 230, 0.88); }
+.hdrHoney { top: 7%; color: #6b431c; text-shadow: 0 1px 16px rgba(255, 251, 240, 0.96), 0 0 24px rgba(248, 241, 224, 0.88); }
+.hdrSquirrel { top: 6.5%; color: #6e3b1f; text-shadow: 0 1px 16px rgba(255, 250, 240, 0.96), 0 0 24px rgba(248, 238, 220, 0.88); }
+.hdrDuckling { top: 6.5%; color: #2b545e; text-shadow: 0 1px 16px rgba(248, 253, 252, 0.96), 0 0 24px rgba(232, 246, 246, 0.88); }
 
 .coverPill {
   position: absolute;
@@ -1226,6 +1229,251 @@
 .snailNote .noteHeading { color: #9c463a; }
 .snailNote .signature { color: #536e42; }
 
+/* ================================================================
+   13. HONEY BEAR (Idle Breathing + Orbiting Bees + Rosy Wiggle + Glide)
+   ================================================================ */
+.honeyRoot { background: radial-gradient(circle at 50% 42%, #f6efe0, #ded0b5); }
+.honeyStage { background: #f5efe2; }
+.honeyMover {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.open .honeyMover {
+  transform: translateY(-13%) scale(1.035);
+}
+.honeyArt {
+  transform-origin: 50% 62%;
+  animation: bearIdleBreathe 3.6s ease-in-out infinite;
+}
+@keyframes bearIdleBreathe {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.014, 1.018) translateY(-2px); }
+}
+.honeyWiggling .honeyArt {
+  animation: bearHappyWiggle 860ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+@keyframes bearHappyWiggle {
+  0% { transform: scale(1, 1) rotate(0deg) translateY(0); }
+  22% { transform: scale(1.055, 0.945) rotate(-2.5deg) translateY(6px); }
+  54% { transform: scale(0.98, 1.045) rotate(2.4deg) translateY(-10px); }
+  78% { transform: scale(1.015, 0.99) rotate(-1deg) translateY(-2px); }
+  100% { transform: scale(1, 1) rotate(0deg) translateY(0); }
+}
+.honeyGlow {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(circle at 55% 48%, rgba(255, 202, 82, 0.34), transparent 56%);
+  opacity: 0;
+  transition: opacity 720ms ease;
+}
+.honeyWiggling .honeyGlow,
+.open .honeyGlow {
+  opacity: 1;
+}
+.honeyBlush {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 1.6 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 118, 102, 0.72) 0%, transparent 72%);
+  opacity: 0;
+  z-index: 8;
+  pointer-events: none;
+  transition: opacity 520ms ease;
+}
+.honeyBlushLeft { left: 41.5%; top: 47.5%; }
+.honeyBlushRight { left: 54.5%; top: 46.8%; }
+.honeyWiggling .honeyBlush,
+.open .honeyBlush {
+  opacity: 0.85;
+}
+.honeyNote {
+  left: 7%;
+  right: 7%;
+  bottom: 4.5%;
+  max-height: 48%;
+  padding: 16px 18px 14px;
+  border-radius: 14px;
+  background: linear-gradient(175deg, rgba(255, 252, 244, 0.95), rgba(249, 242, 225, 0.93));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(206, 152, 64, 0.52);
+  box-shadow:
+    0 18px 42px rgba(72, 48, 20, 0.2),
+    inset 0 0 0 5px rgba(255, 252, 244, 0.74),
+    inset 0 0 0 6px rgba(214, 162, 74, 0.3);
+  color: #423120;
+  transform: translateY(32px) scale(0.975);
+  transition:
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 820ms;
+}
+.open .honeyNote {
+  transform: translateY(0) scale(1);
+  transition:
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+.honeyNote .noteHeading { color: #8c5518; }
+.honeyNote .signature { color: #a66924; }
+
+/* ================================================================
+   14. ACORN SQUIRREL (Idle Ear Twitch + Autumn Leaf Swirl + Glide)
+   ================================================================ */
+.squirrelRoot { background: radial-gradient(circle at 50% 42%, #f5ebd9, #d9c09d); }
+.squirrelStage { background: #f4ead8; }
+.squirrelMover {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.open .squirrelMover {
+  transform: translateY(-11.5%) scale(1.035);
+}
+.squirrelArt {
+  transform-origin: 50% 56%;
+  animation: squirrelIdle 4.2s ease-in-out infinite;
+}
+@keyframes squirrelIdle {
+  0%, 72%, 100% { transform: rotate(0deg) scale(1); }
+  79% { transform: rotate(-1.4deg) scale(1.012); }
+  86% { transform: rotate(1.2deg) scale(1.015); }
+  92% { transform: rotate(-0.4deg) scale(1.005); }
+}
+.squirrelHopping .squirrelArt {
+  animation: squirrelHop 820ms cubic-bezier(0.34, 1.48, 0.64, 1);
+}
+@keyframes squirrelHop {
+  0% { transform: rotate(0deg) scale(1) translateY(0); }
+  24% { transform: rotate(-3deg) scale(1.04, 0.95) translateY(6px); }
+  56% { transform: rotate(2.6deg) scale(0.985, 1.045) translateY(-11px); }
+  80% { transform: rotate(-1deg) scale(1.01, 0.995) translateY(-2px); }
+  100% { transform: rotate(0deg) scale(1) translateY(0); }
+}
+.squirrelNote {
+  left: 7%;
+  right: 7%;
+  bottom: 4.5%;
+  max-height: 48%;
+  padding: 16px 18px 14px;
+  border-radius: 14px;
+  background: linear-gradient(175deg, rgba(255, 251, 244, 0.95), rgba(248, 239, 224, 0.93));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(182, 108, 56, 0.5);
+  box-shadow:
+    0 18px 42px rgba(74, 42, 22, 0.2),
+    inset 0 0 0 5px rgba(255, 251, 244, 0.74),
+    inset 0 0 0 6px rgba(154, 146, 88, 0.32);
+  color: #422e22;
+  transform: translateY(32px) scale(0.975);
+  transition:
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 820ms;
+}
+.open .squirrelNote {
+  transform: translateY(0) scale(1);
+  transition:
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+.squirrelNote .noteHeading { color: #8f4722; }
+.squirrelNote .signature { color: #757c42; }
+
+/* ================================================================
+   15. DAISY DUCKLING (Buoyant Pond Float + Ripples + Splash + Glide)
+   ================================================================ */
+.ducklingRoot { background: radial-gradient(circle at 50% 42%, #dceced, #adcacf); }
+.ducklingStage { background: #d4e8ea; }
+.ducklingMover {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.open .ducklingMover {
+  transform: translateY(-14%) scale(1.04);
+}
+.ducklingArt {
+  transform-origin: 50% 56%;
+  animation: duckFloat 3.4s ease-in-out infinite;
+}
+@keyframes duckFloat {
+  0%, 100% { transform: translateY(0px) rotate(-0.9deg) scale(1.01); }
+  50% { transform: translateY(-5px) rotate(1deg) scale(1.015); }
+}
+.ducklingSplashing .ducklingArt {
+  animation: duckSplashBob 860ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+@keyframes duckSplashBob {
+  0% { transform: translateY(0) rotate(0deg) scale(1.01); }
+  26% { transform: translateY(11px) rotate(-3.2deg) scale(1.045, 0.955); }
+  56% { transform: translateY(-13px) rotate(2.8deg) scale(0.99, 1.045); }
+  80% { transform: translateY(2px) rotate(-1deg) scale(1.015); }
+  100% { transform: translateY(0) rotate(0deg) scale(1.01); }
+}
+.duckRipple {
+  position: absolute;
+  width: 44px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.86);
+  transform: translate(-50%, -50%) scale(0.3);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.duckRippleGo {
+  animation: duckRippleOut 1.3s ease-out forwards;
+}
+@keyframes duckRippleOut {
+  0% { opacity: 0.92; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(6.6); }
+}
+.ducklingNote {
+  left: 7%;
+  right: 7%;
+  bottom: 4.5%;
+  max-height: 48%;
+  padding: 16px 18px 14px;
+  border-radius: 14px;
+  background: linear-gradient(175deg, rgba(253, 254, 250, 0.95), rgba(242, 249, 248, 0.93));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(114, 168, 174, 0.52);
+  box-shadow:
+    0 18px 42px rgba(32, 68, 76, 0.2),
+    inset 0 0 0 5px rgba(255, 255, 252, 0.72),
+    inset 0 0 0 6px rgba(228, 186, 88, 0.34);
+  color: #2b444a;
+  transform: translateY(32px) scale(0.975);
+  transition:
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 820ms;
+}
+.open .ducklingNote {
+  transform: translateY(0) scale(1);
+  transition:
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+.ducklingNote .noteHeading { color: #2b626c; }
+.ducklingNote .signature { color: #b58424; }
+
 @media (prefers-reduced-motion: reduce) {
   .catLid,
   .otterFloat,
@@ -1241,7 +1489,11 @@
   .hedgehogSleepWrap,
   .hedgehogAwakeWrap,
   .hamsterScene,
-  .snailMailboxGlow {
+  .snailMailboxGlow,
+  .honeyArt,
+  .squirrelArt,
+  .ducklingArt,
+  .duckRipple {
     animation: none !important;
   }
   .catScene,
@@ -1265,6 +1517,11 @@
   .snailPip,
   .snailEnvelope,
   .snailMailboxGlow,
+  .honeyMover,
+  .honeyBlush,
+  .honeyGlow,
+  .squirrelMover,
+  .ducklingMover,
   .noteCard,
   .coverHeader,
   .coverPill {

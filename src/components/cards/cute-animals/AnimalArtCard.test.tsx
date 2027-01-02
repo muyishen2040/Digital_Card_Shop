@@ -101,8 +101,41 @@ describe("Cute Animal Atelier Gouache cards", () => {
     expect(html).toContain(">— Sam</p>");
   });
 
+  it("renders Honey Bear with rosy blush and golden glow layers, verbatim note, and no bottom pill", () => {
+    const html = renderToStaticMarkup(
+      <AnimalArtCard design="honey-bear" content={animalArtDemo["honey-bear"]} />,
+    );
+    expect(html).toContain(ANIMAL_ARTWORK_SRCS["honey-bear"]);
+    expect(html).toContain("Sweet wishes");
+    expect(html).not.toContain("coverPill");
+    expect(html).toContain(">Dear Alex,</h1>");
+    expect(html).toContain(">— Sam</p>");
+  });
+
+  it("renders Acorn Squirrel with artwork, cover title, verbatim note, and no bottom pill", () => {
+    const html = renderToStaticMarkup(
+      <AnimalArtCard design="acorn-squirrel" content={animalArtDemo["acorn-squirrel"]} />,
+    );
+    expect(html).toContain(ANIMAL_ARTWORK_SRCS["acorn-squirrel"]);
+    expect(html).toContain("Little treasures");
+    expect(html).not.toContain("coverPill");
+    expect(html).toContain(">Dear Alex,</h1>");
+    expect(html).toContain(">— Sam</p>");
+  });
+
+  it("renders Daisy Duckling with artwork, cover title, verbatim note, and no bottom pill", () => {
+    const html = renderToStaticMarkup(
+      <AnimalArtCard design="daisy-duckling" content={animalArtDemo["daisy-duckling"]} />,
+    );
+    expect(html).toContain(ANIMAL_ARTWORK_SRCS["daisy-duckling"]);
+    expect(html).toContain("Sunny days");
+    expect(html).not.toContain("coverPill");
+    expect(html).toContain(">Dear Alex,</h1>");
+    expect(html).toContain(">— Sam</p>");
+  });
+
   it("maps every cute animal slug to its cover artwork", () => {
-    expect(animalArtSlugs).toHaveLength(12);
+    expect(animalArtSlugs).toHaveLength(15);
     for (const slug of animalArtSlugs) {
       expect(ANIMAL_ARTWORK_SRCS[slug]).toBe(`/cards/cute-animals/${slug}.webp`);
     }

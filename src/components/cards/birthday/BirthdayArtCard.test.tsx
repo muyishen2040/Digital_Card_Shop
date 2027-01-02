@@ -20,6 +20,9 @@ const expectedSceneAsset: Readonly<Record<(typeof birthdayArtSlugs)[number], str
   "birthday-pinata": BIRTHDAY_ARTWORK_SRCS["birthday-pinata"],
   "cake-ribbon-pull": BIRTHDAY_ARTWORK_SRCS["cake-ribbon-pull"],
   "lucky-year-ticket": BIRTHDAY_ARTWORK_SRCS["lucky-year-ticket"],
+  "birthday-capsule": BIRTHDAY_ARTWORK_SRCS["birthday-capsule"],
+  "cherry-on-top": BIRTHDAY_SPRITE_SRCS.cherryOnTopCherry,
+  "birthday-fireworks": BIRTHDAY_ARTWORK_SRCS["birthday-fireworks"],
 };
 
 const content = {
@@ -112,5 +115,38 @@ describe("Atelier Gouache birthday recipient cards", () => {
     expect(html).toContain("Scratch the gold seal");
     expect(html).toContain("Happy Birthday!");
     expect(html).toContain("✦ Happy Birthday ✦");
+  });
+
+  it("renders Wish Capsule Machine with brass dial cue and verbatim recipient/sender", () => {
+    const html = renderToStaticMarkup(
+      createElement(BirthdayArtCard, { design: "birthday-capsule", content }),
+    );
+    expect(html).toContain("Turn the brass dial");
+    expect(html).toContain("↻");
+    expect(html).toContain(BIRTHDAY_ARTWORK_SRCS["birthday-capsule"]);
+    expect(html).not.toContain("Dear Jamie");
+    expect(html).not.toContain("— Taylor");
+  });
+
+  it("renders Cherry on Top with its floating cherry sprite, 1-tap hint, and verbatim recipient/sender", () => {
+    const html = renderToStaticMarkup(
+      createElement(BirthdayArtCard, { design: "cherry-on-top", content }),
+    );
+    expect(html).toContain("Tap to drop the cherry on top");
+    expect(html).toContain(BIRTHDAY_ARTWORK_SRCS["cherry-on-top"]);
+    expect(html).toContain(BIRTHDAY_SPRITE_SRCS.cherryOnTopCherry);
+    expect(html).not.toContain("Dear Jamie");
+    expect(html).not.toContain("— Taylor");
+  });
+
+  it("renders Midnight Fireworks with 3-firework sky counter, hint, and verbatim recipient/sender", () => {
+    const html = renderToStaticMarkup(
+      createElement(BirthdayArtCard, { design: "birthday-fireworks", content }),
+    );
+    expect(html).toContain("Tap the night sky (3 fireworks)");
+    expect(html).toContain("0 of 3 fireworks");
+    expect(html).toContain(BIRTHDAY_ARTWORK_SRCS["birthday-fireworks"]);
+    expect(html).not.toContain("Dear Jamie");
+    expect(html).not.toContain("— Taylor");
   });
 });

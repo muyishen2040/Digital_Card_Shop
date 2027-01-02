@@ -16,6 +16,9 @@ export const birthdayArtSlugs = [
   "birthday-pinata",
   "cake-ribbon-pull",
   "lucky-year-ticket",
+  "birthday-capsule",
+  "cherry-on-top",
+  "birthday-fireworks",
 ] as const;
 
 export type BirthdayArtSlug = (typeof birthdayArtSlugs)[number];
@@ -101,6 +104,21 @@ const details: Readonly<Record<BirthdayArtSlug, {
     title: "Lucky Year Ticket",
     description: "Scratch the brushed gold-leaf seal on a letterpress birthday ticket to reveal your birthday message.",
     message: "No luck needed—you already make every year brighter just by being in it. Wishing you the happiest day and year ahead!",
+  },
+  "birthday-capsule": {
+    title: "Wish Capsule Machine",
+    description: "Turn the brass dial on a pastel French capsule dispenser to tumble out and pop open a translucent birthday wish capsule.",
+    message: "You turned the brass dial and unlocked a whole new year of good surprises, warm coffee, and favorite people. Happy birthday!",
+  },
+  "cherry-on-top": {
+    title: "Cherry on Top",
+    description: "Drop a glossy painted ruby cherry onto a Parisian parlor ice cream sundae to burst sprinkles and light a birthday sparkler.",
+    message: "Wishing you the sweetest birthday—extra fudge, loud laughs, and every good thing piled right on top of this next chapter.",
+  },
+  "birthday-fireworks": {
+    title: "Midnight Fireworks",
+    description: "Tap three spots across a candlelit twilight harbor sky to burst luminous willow fireworks and unveil a starlit birthday note.",
+    message: "Here's to a year that lights up the whole sky. So grateful to celebrate another trip around the sun with you tonight!",
   },
 };
 

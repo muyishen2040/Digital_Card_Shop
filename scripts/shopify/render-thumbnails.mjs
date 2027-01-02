@@ -71,7 +71,20 @@ function findChrome() {
 
   const candidates = [];
   if (process.platform === "win32") {
-    const roots = [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA].filter(Boolean);
+    const roots = [
+      ...new Set(
+        [
+          env.ProgramFiles,
+          env.PROGRAMFILES,
+          env["ProgramFiles(x86)"],
+          env["PROGRAMFILES(X86)"],
+          env.LOCALAPPDATA,
+          env.LocalAppData,
+          "C:\\Program Files",
+          "C:\\Program Files (x86)",
+        ].filter(Boolean),
+      ),
+    ];
     for (const root of roots) {
       candidates.push(
         join(root, "Google", "Chrome", "Application", "chrome.exe"),

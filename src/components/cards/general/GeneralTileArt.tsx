@@ -96,7 +96,13 @@ export function GeneralTileArt({ slug }: { slug: GeneralArtSlug }) {
                 ? styles.morningPour
                 : slug === "sun-prism"
                   ? styles.sunPrism
-                  : styles.compass;
+                  : slug === "paper-plane"
+                    ? styles.paperPlane
+                    : slug === "dandelion-wish"
+                      ? styles.dandelion
+                      : slug === "little-sprout"
+                        ? styles.sprout
+                        : styles.compass;
 
   return (
     <div className={`${styles.tile} ${toneClass}`} aria-hidden="true">
