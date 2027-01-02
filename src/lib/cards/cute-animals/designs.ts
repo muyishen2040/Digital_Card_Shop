@@ -13,6 +13,9 @@ export const animalArtSlugs = [
   "hedgehog-hug",
   "hamster-stash",
   "snail-mail",
+  "honey-bear",
+  "acorn-squirrel",
+  "daisy-duckling",
 ] as const;
 
 export type AnimalArtSlug = (typeof animalArtSlugs)[number];
@@ -111,6 +114,27 @@ const details: Readonly<Record<AnimalArtSlug, {
     description: "Tap along mossy garden stepping stones to deliver a garden snail's wax-sealed envelope to the cottage mailbox.",
     occasions: ["friendship", "everyday"],
     message: "Sorry this took a scenic detour across the garden—just wanted you to know I'm thinking of you and can't wait to catch up soon.",
+  },
+  "honey-bear": {
+    title: "Honey Bear",
+    coverTitle: "Sweet wishes",
+    description: "Tap a plump meadow bear hugging a stoneware honey pot to swirl golden bees and reveal your note.",
+    occasions: ["friendship", "everyday"],
+    message: "Sending a spoonful of warm golden sweetness your way today. Hope your week feels cozy, unhurried, and full of little joys.",
+  },
+  "acorn-squirrel": {
+    title: "Acorn Squirrel",
+    coverTitle: "Little treasures",
+    description: "Tap a fluffy oak-branch squirrel cradling an acorn to scatter sunlit autumn leaves and open your letter.",
+    occasions: ["friendship", "encouragement"],
+    message: "Saved this tiny woodland treasure just for you. Thank you for always making ordinary days feel warmer and brighter.",
+  },
+  "daisy-duckling": {
+    title: "Daisy Duckling",
+    coverTitle: "Sunny days",
+    description: "Tap a daisy-crowned baby duckling in a sunlit pond to splash ripples and floating petals into your note.",
+    occasions: ["encouragement", "everyday"],
+    message: "Just splashing in to say I'm thinking of you today! Hope sunny skies, calm water, and good news float straight your way.",
   },
 };
 

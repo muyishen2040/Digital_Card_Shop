@@ -12,6 +12,9 @@ export const generalArtSlugs = [
   "between-the-pages",
   "morning-pour",
   "sun-prism",
+  "paper-plane",
+  "dandelion-wish",
+  "little-sprout",
 ] as const;
 
 export type GeneralArtSlug = (typeof generalArtSlugs)[number];
@@ -91,6 +94,24 @@ const details: Readonly<Record<GeneralArtSlug, {
     description: "Glide across a hanging crystal sun-catcher to drift warm rainbow light flecks across a sunlit archway.",
     occasions: ["encouragement", "celebration"],
     message: "Here's a little window prism for bright mornings and new beginnings. Wishing you warmth, ease, and quiet joy in every corner of this season.",
+  },
+  "paper-plane": {
+    title: "Paper Plane Post",
+    description: "Pull back and launch a folded cream paper airplane in a sweeping loop across golden-hour Parisian clouds to reveal your note.",
+    occasions: ["friendship", "travel", "everyday"],
+    message: "Folded this little note and sent it soaring across the evening clouds just to say I'm thinking of you and cheering you on.",
+  },
+  "dandelion-wish": {
+    title: "Dandelion Wish",
+    description: "Swipe across a golden-hour dandelion clock to send feathery seeds drifting across the meadow sky and uncover your note.",
+    occasions: ["encouragement", "friendship", "everyday"],
+    message: "Sending a whole hillside of good wishes into the breeze for you today. Wherever this next season carries you, I'm cheering for you.",
+  },
+  "little-sprout": {
+    title: "Little Sprout",
+    description: "Tilt a vintage brass watering can over a sunlit windowsill pot to grow chamomile daisies, cosmos, and buttercups into view.",
+    occasions: ["encouragement", "everyday"],
+    message: "Even the smallest beginnings bloom when given a little patience and light. So proud of how far you've grown this year.",
   },
 };
 

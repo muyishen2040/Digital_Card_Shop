@@ -144,7 +144,13 @@ export function BirthdayTileArt({ slug }: { slug: BirthdayArtSlug }) {
                       ? styles.pinata
                       : slug === "cake-ribbon-pull"
                         ? styles.cakeRibbon
-                        : styles.globe;
+                        : slug === "birthday-capsule"
+                          ? styles.capsule
+                          : slug === "cherry-on-top"
+                            ? styles.cherry
+                            : slug === "birthday-fireworks"
+                              ? styles.fireworks
+                              : styles.globe;
 
   return (
     <div className={`${styles.tile} ${toneClass}`} aria-hidden="true">

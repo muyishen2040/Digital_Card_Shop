@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-const ROOT = process.cwd();
+const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const PUBLIC_CARDS = path.join(ROOT, "public", "cards");
 const OUT_DIR = path.join(ROOT, "public", "email", "cards");
 
@@ -28,7 +28,10 @@ const CARD_SLUGS = [
   "between-the-pages",
   "morning-pour",
   "sun-prism",
-  // Birthday (16)
+  "paper-plane",
+  "dandelion-wish",
+  "little-sprout",
+  // Birthday (19)
   "make-a-wish",
   "velvet-encore",
   "birthday-bloom",
@@ -45,7 +48,10 @@ const CARD_SLUGS = [
   "birthday-pinata",
   "cake-ribbon-pull",
   "lucky-year-ticket",
-  // Cute Animals (12)
+  "birthday-capsule",
+  "cherry-on-top",
+  "birthday-fireworks",
+  // Cute Animals (15)
   "peek-a-boo-cat",
   "otters-pearl",
   "teacup-red-panda",
@@ -58,6 +64,9 @@ const CARD_SLUGS = [
   "hedgehog-hug",
   "hamster-stash",
   "snail-mail",
+  "honey-bear",
+  "acorn-squirrel",
+  "daisy-duckling",
   // City Postcards (17)
   "city-postcard-hong-kong",
   "city-postcard-taipei",

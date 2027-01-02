@@ -22,6 +22,9 @@ describe("GeneralArtCard", () => {
     ["between-the-pages", "Turn the sage linen sketchbook cover to uncover the pressed flowers and note", GENERAL_ARTWORK_SRCS["between-the-pages"], GENERAL_SPRITE_SRCS.betweenThePagesOpen] as const,
     ["morning-pour", "Pour warm amber tea into the porcelain cup to reveal the note", GENERAL_ARTWORK_SRCS["morning-pour"], GENERAL_SPRITE_SRCS.morningPourTeapot] as const,
     ["sun-prism", "Glide across the hanging crystal sun-catcher to cast rainbow light and read the note", GENERAL_ARTWORK_SRCS["sun-prism"], "sun-prism.webp"] as const,
+    ["paper-plane", "Pull back or tap to launch the paper airplane across the clouds and read the note", GENERAL_ARTWORK_SRCS["paper-plane"], "lmPlaneWingTop"] as const,
+    ["dandelion-wish", "Swipe across or tap the dandelion to scatter seeds into the breeze and read the note", GENERAL_ARTWORK_SRCS["dandelion-wish"], "Swipe across the dandelion (or tap)"] as const,
+    ["little-sprout", "Hold or tap to water the terracotta pot and bloom wildflowers to read the note", GENERAL_ARTWORK_SRCS["little-sprout"], GENERAL_SPRITE_SRCS.littleSproutWateringCan] as const,
   ])("renders %s with its painted scene, interactive layer, and accessible control", (slug, ariaLabel, sceneSrc, layerMarker) => {
     const html = renderToStaticMarkup(<GeneralArtCard design={slug} content={sample} />);
     expect(html).toContain(ariaLabel);
@@ -38,7 +41,7 @@ describe("GeneralArtCard", () => {
     expect(html).toContain(GENERAL_SPRITE_SRCS.heresToYouCork);
   });
 
-  it("wires the open spread and teapot sprites for Between the Pages and Morning Pour", () => {
+  it("wires the open spread, teapot, and Little Sprout sprites", () => {
     const pagesHtml = renderToStaticMarkup(<GeneralArtCard design="between-the-pages" content={sample} />);
     expect(pagesHtml).toContain(GENERAL_SPRITE_SRCS.betweenThePagesOpen);
     expect(pagesHtml).toContain(GENERAL_ARTWORK_SRCS["between-the-pages"]);
@@ -46,10 +49,27 @@ describe("GeneralArtCard", () => {
     const pourHtml = renderToStaticMarkup(<GeneralArtCard design="morning-pour" content={sample} />);
     expect(pourHtml).toContain(GENERAL_SPRITE_SRCS.morningPourTeapot);
     expect(pourHtml).toContain(GENERAL_ARTWORK_SRCS["morning-pour"]);
+
+    const sproutHtml = renderToStaticMarkup(<GeneralArtCard design="little-sprout" content={sample} />);
+    expect(sproutHtml).toContain(GENERAL_SPRITE_SRCS.littleSproutWateringCan);
+    expect(sproutHtml).toContain(GENERAL_ARTWORK_SRCS["little-sprout"]);
+    expect(GENERAL_SPRITE_SRCS.littleSproutBloomBlush).toBe("/cards/general/little-sprout-bloom-blush.webp");
+    expect(GENERAL_SPRITE_SRCS.littleSproutBloomCream).toBe("/cards/general/little-sprout-bloom-cream.webp");
+    expect(GENERAL_SPRITE_SRCS.littleSproutBloomRose).toBe("/cards/general/little-sprout-bloom-rose.webp");
+    expect(GENERAL_SPRITE_SRCS.littleSproutBloomDaisy).toBe("/cards/general/little-sprout-bloom-daisy.webp");
+    expect(GENERAL_SPRITE_SRCS.littleSproutBloomDaisy2).toBe("/cards/general/little-sprout-bloom-daisy-2.webp");
+    expect(GENERAL_SPRITE_SRCS.littleSproutBloomButtercup).toBe("/cards/general/little-sprout-bloom-buttercup.webp");
   });
 
   it("renders recipient and sender names verbatim without prepending greetings", () => {
-    for (const slug of ["between-the-pages", "morning-pour", "sun-prism"] as const) {
+    for (const slug of [
+      "between-the-pages",
+      "morning-pour",
+      "sun-prism",
+      "paper-plane",
+      "dandelion-wish",
+      "little-sprout",
+    ] as const) {
       const html = renderToStaticMarkup(
         <GeneralArtCard
           design={slug}

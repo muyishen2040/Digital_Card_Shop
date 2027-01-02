@@ -1017,6 +1017,283 @@
   box-shadow: 0 4px 16px rgba(106, 84, 52, 0.14);
 }
 
+/* ================================================================
+   SHARED HINT PILL & COTTON STATIONERY SHEET (9-11)
+   ================================================================ */
+.hintPill {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  z-index: 12;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(34, 26, 22, 0.72);
+  color: #fcf9f4;
+  font-family: var(--font-sunshine-reading), Georgia, serif;
+  font-size: clamp(11.5px, 2.6vw, 12.5px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+.open .hintPill,
+.hideHint .hintPill {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+.cottonInterior {
+  position: absolute;
+  left: 4.5%;
+  right: 4.5%;
+  bottom: 4%;
+  max-height: 55%;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(32px) scale(0.975);
+  transition:
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.open .cottonInterior {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.cottonSheetCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 14px;
+  background: rgba(252, 249, 244, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(41, 33, 29, 0.12);
+  box-shadow: 0 18px 42px rgba(32, 24, 20, 0.22);
+}
+
+.cottonNoteInner {
+  padding: clamp(16px, 3.6vw, 22px) clamp(17px, 3.8vw, 24px) clamp(15px, 3.2vw, 20px);
+  color: #3a2f2a;
+}
+.cottonNoteInner .noteHeading {
+  color: #a05036;
+}
+.cottonNoteInner .signature {
+  color: #594b43;
+}
+.cottonClose {
+  color: #7c6d64;
+}
+
+/* ================================================================
+   9. PAPER PLANE POST — Slingshot Origami Plane + Living Sky Glide
+   ================================================================ */
+.planeBackdrop {
+  background:
+    radial-gradient(ellipse 72% 58% at 50% 34%, rgba(246, 214, 182, 0.56), transparent 72%),
+    linear-gradient(180deg, #d7bca3 0%, #c8a68a 55%, #b18b70 100%);
+}
+.planeStage {
+  background: #efe2d2;
+}
+.planeCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+.planeEl {
+  position: absolute;
+  left: 26%;
+  top: 60%;
+  width: 25.5%;
+  aspect-ratio: 120 / 78;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  z-index: 10;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 16px rgba(56, 40, 30, 0.22));
+  will-change: transform, left, top;
+}
+.planeOpenBtn {
+  cursor: grab;
+  touch-action: none;
+}
+.planeOpenBtn:active {
+  cursor: grabbing;
+}
+
+/* ================================================================
+   10. DANDELION WISH — Golden-Hour Dandelion Clock + Drifting Seeds
+   ================================================================ */
+.dandelionBackdrop {
+  background:
+    radial-gradient(ellipse 70% 58% at 48% 36%, rgba(245, 214, 168, 0.5), transparent 72%),
+    linear-gradient(180deg, #cab28f 0%, #b59a74 55%, #9a7f5d 100%);
+}
+.dandelionStage {
+  background: #e2cfa9;
+}
+.dandelionSoften {
+  position: absolute;
+  left: 46%;
+  top: 34%;
+  width: 40%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 224, 194, 0.52) 0%, transparent 70%);
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+.dandelionProgress {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  width: 112px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.dandelionProgressFill {
+  height: 100%;
+  width: 0%;
+  background: #fcf9f4;
+  border-radius: 999px;
+  transition: width 140ms ease;
+}
+.open .dandelionProgress {
+  opacity: 0;
+}
+.dandelionCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+.dandelionOpenBtn {
+  cursor: grab;
+  touch-action: none;
+}
+.dandelionOpenBtn:active {
+  cursor: grabbing;
+}
+
+/* ================================================================
+   11. LITTLE SPROUT — Brass Watering Can + Stem-by-Stem Gouache Blooms
+   ================================================================ */
+.sproutBackdrop {
+  background:
+    radial-gradient(ellipse 70% 58% at 50% 42%, rgba(244, 232, 210, 0.56), transparent 72%),
+    linear-gradient(180deg, #d8cab6 0%, #c8b69d 55%, #b59f84 100%);
+}
+.sproutStage {
+  background: #efe6db;
+}
+.sproutSunbeam {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 52% 40%, rgba(255, 240, 198, 0.34), transparent 60%);
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+.sproutBloomed .sproutSunbeam {
+  opacity: 1;
+}
+.sproutSoilMoisture {
+  position: absolute;
+  left: 50%;
+  top: 64.5%;
+  width: 24%;
+  height: 4.2%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46, 30, 18, 0.46), transparent 72%);
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+.sproutCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+.sproutCanWrap {
+  position: absolute;
+  right: 5%;
+  top: 10%;
+  width: 38.5%;
+  transform: rotate(0deg);
+  transform-origin: 34% 60%;
+  z-index: 10;
+  filter: drop-shadow(0 12px 18px rgba(41, 33, 29, 0.2));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease;
+  pointer-events: none;
+}
+.sproutCanImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sproutPouring .sproutCanWrap {
+  transform: rotate(-28deg) translate(-11%, 9%);
+}
+.sproutBloomed .sproutCanWrap {
+  opacity: 0;
+  transform: rotate(-10deg) translate(15%, -12%);
+}
+.sproutWaterBar {
+  position: absolute;
+  top: 3%;
+  left: 4.2%;
+  z-index: 12;
+  width: 100px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(41, 33, 29, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+.sproutWaterFill {
+  height: 100%;
+  width: 0%;
+  background: #a05036;
+  border-radius: 999px;
+  transition: width 80ms linear;
+}
+.sproutBloomed .sproutWaterBar {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shutterPanel,
   .shuttersSunbeam,
@@ -1037,6 +1314,16 @@
   .morningInterior,
   .prismWarmth,
   .prismInterior,
+  .hintPill,
+  .cottonInterior,
+  .dandelionSoften,
+  .dandelionProgress,
+  .dandelionProgressFill,
+  .sproutSunbeam,
+  .sproutSoilMoisture,
+  .sproutCanWrap,
+  .sproutWaterBar,
+  .sproutWaterFill,
   .coverFor,
   .closeDisc {
     transition: none;
@@ -1093,27 +1380,35 @@
 
 :global([data-keepsake-frame]) .pagesNoteInner,
 :global([data-keepsake-frame]) .morningNoteInner,
-:global([data-keepsake-frame]) .prismNoteInner {
+:global([data-keepsake-frame]) .prismNoteInner,
+:global([data-keepsake-frame]) .cottonNoteInner {
   padding: clamp(12px, 3.6cqi, 24px) clamp(12px, 3.4cqi, 22px);
 }
 
 :global([data-keepsake-frame]) .pagesNoteInner .noteHeading,
 :global([data-keepsake-frame]) .morningNoteInner .noteHeading,
-:global([data-keepsake-frame]) .prismNoteInner .noteHeading {
+:global([data-keepsake-frame]) .prismNoteInner .noteHeading,
+:global([data-keepsake-frame]) .cottonNoteInner .noteHeading {
   font-size: calc(var(--card-text-scale, 1) * clamp(16px, 4.6cqi, 24px));
   padding-right: 30px;
 }
 
 :global([data-keepsake-frame]) .pagesNoteInner .bodyCopy,
 :global([data-keepsake-frame]) .morningNoteInner .bodyCopy,
-:global([data-keepsake-frame]) .prismNoteInner .bodyCopy {
+:global([data-keepsake-frame]) .prismNoteInner .bodyCopy,
+:global([data-keepsake-frame]) .cottonNoteInner .bodyCopy {
   font-size: calc(var(--card-text-scale, 1) * clamp(12px, 3.3cqi, 15px));
   line-height: 1.62;
 }
 
 :global([data-keepsake-frame]) .pagesNoteInner .signature,
 :global([data-keepsake-frame]) .morningNoteInner .signature,
-:global([data-keepsake-frame]) .prismNoteInner .signature {
+:global([data-keepsake-frame]) .prismNoteInner .signature,
+:global([data-keepsake-frame]) .cottonNoteInner .signature {
   font-size: calc(var(--card-text-scale, 1) * clamp(15px, 4.2cqi, 21px));
   margin-top: 12px;
+}
+
+:global([data-keepsake-frame]) .hintPill {
+  font-size: clamp(10.5px, 3cqi, 12.5px);
 }

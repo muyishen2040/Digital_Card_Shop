@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import type { CardPersonalization } from "@/types/card";
 import {
   getAnimalCoverTitle,
@@ -25,6 +25,9 @@ export const ANIMAL_ARTWORK_SRCS: Readonly<Record<AnimalArtSlug, string>> = {
   "hedgehog-hug": "/cards/cute-animals/hedgehog-hug.webp",
   "hamster-stash": "/cards/cute-animals/hamster-stash.webp",
   "snail-mail": "/cards/cute-animals/snail-mail.webp",
+  "honey-bear": "/cards/cute-animals/honey-bear.webp",
+  "acorn-squirrel": "/cards/cute-animals/acorn-squirrel.webp",
+  "daisy-duckling": "/cards/cute-animals/daisy-duckling.webp",
 };
 
 export const ANIMAL_SPRITE_SRCS = {
@@ -123,6 +126,24 @@ const LABELS: Readonly<Record<AnimalArtSlug, { card: string; open: string; close
     close: "Return to the garden snail path",
     status: "Wax-sealed letter arrived at the cottage mailbox. Message revealed.",
   },
+  "honey-bear": {
+    card: "Honey Bear greeting card",
+    open: "Tap the honey bear to swirl golden honey hearts and read the note",
+    close: "Close the honey bear note",
+    status: "Honey bear wiggled happily with golden honey hearts. Message revealed.",
+  },
+  "acorn-squirrel": {
+    card: "Acorn Squirrel greeting card",
+    open: "Tap the acorn squirrel to scatter autumn oak leaves and read the note",
+    close: "Close the acorn squirrel note",
+    status: "Acorn squirrel hopped in a swirl of autumn oak leaves. Message revealed.",
+  },
+  "daisy-duckling": {
+    card: "Daisy Duckling greeting card",
+    open: "Tap the daisy duckling to splash pond ripples and read the note",
+    close: "Close the daisy duckling note",
+    status: "Daisy duckling splashed watercolor ripples and petals across the pond. Message revealed.",
+  },
 };
 
 type BurstParticle = {
@@ -135,7 +156,20 @@ type BurstParticle = {
   color?: string;
   rot?: number;
   vrot?: number;
-  kind?: "feather" | "lavender" | "wax" | "petal" | "sparkle" | "chamomile" | "dew";
+  kind?:
+    | "feather"
+    | "lavender"
+    | "wax"
+    | "petal"
+    | "sparkle"
+    | "chamomile"
+    | "dew"
+    | "honeyHeart"
+    | "honeyMote"
+    | "leafAmbient"
+    | "leafBurst"
+    | "daisyPetal"
+    | "pondDrop";
   gold?: boolean;
 };
 
@@ -241,6 +275,9 @@ const ROOT_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "hedgehog-hug": styles.hedgehogRoot,
   "hamster-stash": styles.hamsterRoot,
   "snail-mail": styles.snailRoot,
+  "honey-bear": styles.honeyRoot,
+  "acorn-squirrel": styles.squirrelRoot,
+  "daisy-duckling": styles.ducklingRoot,
 };
 
 const STAGE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
@@ -256,6 +293,9 @@ const STAGE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "hedgehog-hug": styles.hedgehogStage,
   "hamster-stash": styles.hamsterStage,
   "snail-mail": styles.snailStage,
+  "honey-bear": styles.honeyStage,
+  "acorn-squirrel": styles.squirrelStage,
+  "daisy-duckling": styles.ducklingStage,
 };
 
 const PILL_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
@@ -271,6 +311,9 @@ const PILL_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "hedgehog-hug": "",
   "hamster-stash": "",
   "snail-mail": "",
+  "honey-bear": "",
+  "acorn-squirrel": "",
+  "daisy-duckling": "",
 };
 
 const HEADER_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
@@ -286,6 +329,9 @@ const HEADER_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "hedgehog-hug": styles.hdrHedgehog,
   "hamster-stash": styles.hdrHamster,
   "snail-mail": styles.hdrSnail,
+  "honey-bear": styles.hdrHoney,
+  "acorn-squirrel": styles.hdrSquirrel,
+  "daisy-duckling": styles.hdrDuckling,
 };
 
 const NOTE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
@@ -301,9 +347,12 @@ const NOTE_CLASS: Readonly<Record<AnimalArtSlug, string>> = {
   "hedgehog-hug": styles.hedgehogNote,
   "hamster-stash": styles.hamsterNote,
   "snail-mail": styles.snailNote,
+  "honey-bear": styles.honeyNote,
+  "acorn-squirrel": styles.squirrelNote,
+  "daisy-duckling": styles.ducklingNote,
 };
 
-/** Shared interactive Atelier Gouache renderer for all 12 Cute Animal cards. */
+/** Shared interactive Atelier Gouache renderer for all 15 Cute Animal cards. */
 export function AnimalArtCard({
   design,
   content,
@@ -321,6 +370,10 @@ export function AnimalArtCard({
   const [hedgehogWaking, setHedgehogWaking] = useState(false);
   const [hamsterSquishing, setHamsterSquishing] = useState(false);
   const [snailStep, setSnailStep] = useState(0);
+  const [honeyWiggling, setHoneyWiggling] = useState(false);
+  const [squirrelHopping, setSquirrelHopping] = useState(false);
+  const [ducklingSplashing, setDucklingSplashing] = useState(false);
+  const [duckRippleWave, setDuckRippleWave] = useState<{ id: number; x: number; y: number } | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -346,6 +399,12 @@ export function AnimalArtCard({
   const hamsterSquishingRef = useRef(false);
   const hamsterPointerHandledRef = useRef(false);
   const snailStepRef = useRef(0);
+  const honeyTimerRef = useRef<number | null>(null);
+  const honeyWigglingRef = useRef(false);
+  const squirrelTimerRef = useRef<number | null>(null);
+  const squirrelHoppingRef = useRef(false);
+  const ducklingTimerRef = useRef<number | null>(null);
+  const ducklingSplashingRef = useRef(false);
 
   const pigeonModeRef = useRef<"perched" | "takeoff" | "hover" | "flyby">("perched");
   const pigeonT0Ref = useRef(0);
@@ -397,6 +456,18 @@ export function AnimalArtCard({
   }, [snailStep]);
 
   useEffect(() => {
+    honeyWigglingRef.current = honeyWiggling;
+  }, [honeyWiggling]);
+
+  useEffect(() => {
+    squirrelHoppingRef.current = squirrelHopping;
+  }, [squirrelHopping]);
+
+  useEffect(() => {
+    ducklingSplashingRef.current = ducklingSplashing;
+  }, [ducklingSplashing]);
+
+  useEffect(() => {
     if (!hasInteracted.current) return;
     const reduced =
       typeof window !== "undefined" &&
@@ -418,6 +489,9 @@ export function AnimalArtCard({
       if (tumbleTimerRef.current) window.clearTimeout(tumbleTimerRef.current);
       if (hedgehogTimerRef.current) window.clearTimeout(hedgehogTimerRef.current);
       if (hamsterTimerRef.current) window.clearTimeout(hamsterTimerRef.current);
+      if (honeyTimerRef.current) window.clearTimeout(honeyTimerRef.current);
+      if (squirrelTimerRef.current) window.clearTimeout(squirrelTimerRef.current);
+      if (ducklingTimerRef.current) window.clearTimeout(ducklingTimerRef.current);
     };
   }, []);
 
@@ -587,12 +661,59 @@ export function AnimalArtCard({
             kind: i % 2 === 0 ? "dew" : "petal",
           });
         }
+      } else if (kind === "honey-bear") {
+        for (let i = 0; i < count; i += 1) {
+          const isHeart = i % 4 === 0;
+          burstsRef.current.push({
+            x: cx + (Math.random() - 0.5) * 0.3,
+            y: cy + (Math.random() - 0.5) * 0.16,
+            vx: (Math.random() - 0.5) * 0.0052,
+            vy: -0.0018 - Math.random() * 0.0038,
+            r: 2.2 + Math.random() * 3.2,
+            life: 1,
+            color: isHeart ? "#e89b35" : Math.random() > 0.3 ? "#f4b942" : "#fff3c4",
+            kind: isHeart ? "honeyHeart" : "honeyMote",
+          });
+        }
+      } else if (kind === "acorn-squirrel") {
+        const palette = ["#c97b3a", "#a84e2c", "#dfaa49", "#b96432", "#e5bc68"];
+        for (let i = 0; i < count; i += 1) {
+          burstsRef.current.push({
+            x: cx + (Math.random() - 0.5) * 0.28,
+            y: cy + (Math.random() - 0.5) * 0.14,
+            vx: (Math.random() - 0.5) * 0.011,
+            vy: -0.004 - Math.random() * 0.0052,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.1,
+            r: 6.5 + Math.random() * 5.2,
+            life: 1,
+            color: palette[i % palette.length],
+            kind: "leafBurst",
+          });
+        }
+      } else if (kind === "daisy-duckling") {
+        for (let i = 0; i < count; i += 1) {
+          const isPetal = i % 3 === 0;
+          const ang = -Math.PI * (0.12 + Math.random() * 0.76);
+          const spd = 0.0055 + Math.random() * 0.0088;
+          burstsRef.current.push({
+            x: cx + (Math.random() - 0.5) * 0.3,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd * 0.76,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.1,
+            r: isPetal ? 5 + Math.random() * 3 : 2.3 + Math.random() * 2.4,
+            life: 1,
+            kind: isPetal ? "daisyPetal" : "pondDrop",
+          });
+        }
       }
     },
     [],
   );
 
-  // Live canvas ambience + burst physics for all 12 animals
+  // Live canvas ambience + burst physics for all 15 animals
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -602,7 +723,11 @@ export function AnimalArtCard({
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isLightweightCanvas =
+      design === "honey-bear" ||
+      design === "acorn-squirrel" ||
+      design === "daisy-duckling";
+    const dpr = Math.min(window.devicePixelRatio || 1, isLightweightCanvas ? 1.25 : 2);
 
     function resize() {
       if (!canvas) return;
@@ -684,6 +809,12 @@ export function AnimalArtCard({
       r: 1.8 + (i % 3) * 0.9,
       ph: i * 0.95,
     }));
+    const meadowBees = [
+      { t: 0.4, cx: 0.68, cy: 0.3, rx: 0.08, ry: 0.026, spd: 0.026 },
+      { t: 3.1, cx: 0.28, cy: 0.35, rx: 0.058, ry: 0.022, spd: -0.022 },
+    ];
+    const autumnLeafPalette = ["#c97b3a", "#a84e2c", "#dfaa49", "#b96432", "#e5bc68"];
+    let animFrame = 0;
 
     function drawStaticPandaString() {
       if (!canvas || !ctx || design !== "teacup-red-panda" || openedRef.current) return;
@@ -1216,6 +1347,124 @@ export function AnimalArtCard({
           }
           return true;
         });
+      } else if (design === "honey-bear") {
+        animFrame += 1;
+        burstsRef.current = burstsRef.current.filter((m) => {
+          m.x += m.vx + Math.sin(animFrame * 0.07 + m.r) * 0.0008;
+          m.y += m.vy;
+          m.life -= 0.0085;
+          if (m.life <= 0) return false;
+          ctx.save();
+          ctx.globalAlpha = m.life;
+          ctx.translate(m.x * canvas.width, m.y * canvas.height);
+          if (m.kind === "honeyHeart") {
+            const s = dpr;
+            ctx.fillStyle = m.color ?? "#e89b35";
+            ctx.beginPath();
+            ctx.moveTo(0, 3.2 * s);
+            ctx.bezierCurveTo(-5.5 * s, -2 * s, -5.5 * s, -7.5 * s, 0, -3.5 * s);
+            ctx.bezierCurveTo(5.5 * s, -7.5 * s, 5.5 * s, -2 * s, 0, 3.2 * s);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = m.color ?? "#f4b942";
+            ctx.beginPath();
+            ctx.arc(0, 0, m.r * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          return true;
+        });
+        const beeBoost = isOpen || honeyWigglingRef.current ? 1.35 : 1;
+        const yLift = isOpen ? -0.1 : 0;
+        for (const b of meadowBees) {
+          b.t += b.spd * beeBoost;
+          const bx = (b.cx + Math.cos(b.t) * b.rx) * canvas.width;
+          const by = (b.cy + yLift + Math.sin(b.t * 2) * b.ry) * canvas.height;
+          ctx.save();
+          ctx.translate(bx, by);
+          const flap = Math.sin(animFrame * 0.85) * 2.5 * dpr;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
+          ctx.beginPath();
+          ctx.ellipse(-2 * dpr, -3.5 * dpr + flap * 0.25, 4.2 * dpr, 2.3 * dpr, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(2 * dpr, -3.5 * dpr - flap * 0.25, 4.2 * dpr, 2.3 * dpr, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#e5a62e";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.2 * dpr, 3.6 * dpr, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#3a281a";
+          ctx.fillRect(-1.3 * dpr, -3.2 * dpr, 1.7 * dpr, 6.4 * dpr);
+          ctx.restore();
+        }
+      } else if (design === "acorn-squirrel") {
+        animFrame += 1;
+        if (animFrame % 120 === 0 && burstsRef.current.length < 16) {
+          burstsRef.current.push({
+            x: 0.15 + Math.random() * 0.7,
+            y: -0.02,
+            vx: (Math.random() - 0.5) * 0.0014,
+            vy: 0.001 + Math.random() * 0.0008,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.04,
+            r: 5.5 + Math.random() * 3.5,
+            color: autumnLeafPalette[Math.floor(Math.random() * autumnLeafPalette.length)],
+            life: 0.85,
+            kind: "leafAmbient",
+          });
+        }
+        burstsRef.current = burstsRef.current.filter((l) => {
+          const isAmbient = l.kind === "leafAmbient";
+          l.vy += isAmbient ? 0.000004 : 0.00011;
+          l.vx *= 0.99;
+          l.x += l.vx + Math.sin(animFrame * 0.055 + l.r) * 0.0014;
+          l.y += l.vy;
+          l.rot = (l.rot ?? 0) + (l.vrot ?? 0);
+          if (!isAmbient) l.life -= 0.007;
+          if (l.y > 1.05 || l.life <= 0) return false;
+          ctx.save();
+          ctx.translate(l.x * canvas.width, l.y * canvas.height);
+          ctx.rotate(l.rot);
+          ctx.globalAlpha = l.life;
+          ctx.fillStyle = l.color ?? "#c97b3a";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, l.r * dpr, l.r * 0.48 * dpr, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(72, 38, 18, 0.35)";
+          ctx.lineWidth = 0.8 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(-l.r * 0.8 * dpr, 0);
+          ctx.lineTo(l.r * 0.8 * dpr, 0);
+          ctx.stroke();
+          ctx.restore();
+          return true;
+        });
+      } else if (design === "daisy-duckling") {
+        burstsRef.current = burstsRef.current.filter((d) => {
+          const isPetal = d.kind === "daisyPetal";
+          d.vy += isPetal ? 0.000072 : 0.00023;
+          d.x += d.vx;
+          d.y += d.vy;
+          d.rot = (d.rot ?? 0) + (d.vrot ?? 0);
+          d.life -= isPetal ? 0.0075 : 0.013;
+          if (d.life <= 0) return false;
+          ctx.save();
+          ctx.translate(d.x * canvas.width, d.y * canvas.height);
+          ctx.rotate(d.rot);
+          ctx.globalAlpha = d.life;
+          if (isPetal) {
+            ctx.fillStyle = "#fffdf9";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, d.r * 1.45 * dpr, d.r * 0.55 * dpr, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "rgba(218, 245, 252, 0.94)";
+            ctx.beginPath();
+            ctx.arc(0, 0, d.r * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          return true;
+        });
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -1261,10 +1510,74 @@ export function AnimalArtCard({
     spawnBurst("hamster-stash", 0.61, 0.5, 18);
   }, [spawnBurst, triggerPlayPulse]);
 
-  const handleOpen = useCallback(() => {
+  const handleOpen = useCallback((e?: MouseEvent<HTMLButtonElement>) => {
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (design === "honey-bear") {
+      if (openedRef.current || honeyWigglingRef.current) return;
+      hasInteracted.current = true;
+      if (reduced) {
+        setOpened(true);
+        return;
+      }
+      setHoneyWiggling(true);
+      spawnBurst("honey-bear", 0.55, 0.52, 28);
+      if (honeyTimerRef.current) window.clearTimeout(honeyTimerRef.current);
+      honeyTimerRef.current = window.setTimeout(() => {
+        honeyTimerRef.current = null;
+        setHoneyWiggling(false);
+        setOpened(true);
+      }, 920);
+      return;
+    }
+
+    if (design === "acorn-squirrel") {
+      if (openedRef.current || squirrelHoppingRef.current) return;
+      hasInteracted.current = true;
+      if (reduced) {
+        setOpened(true);
+        return;
+      }
+      setSquirrelHopping(true);
+      spawnBurst("acorn-squirrel", 0.52, 0.42, 24);
+      if (squirrelTimerRef.current) window.clearTimeout(squirrelTimerRef.current);
+      squirrelTimerRef.current = window.setTimeout(() => {
+        squirrelTimerRef.current = null;
+        setSquirrelHopping(false);
+        setOpened(true);
+      }, 900);
+      return;
+    }
+
+    if (design === "daisy-duckling") {
+      if (openedRef.current || ducklingSplashingRef.current) return;
+      hasInteracted.current = true;
+      if (reduced) {
+        setOpened(true);
+        return;
+      }
+      let rx = 50;
+      let ry = 64;
+      if (e && e.detail > 0 && stageRef.current) {
+        const rect = stageRef.current.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          rx = Math.max(22, Math.min(78, ((e.clientX - rect.left) / rect.width) * 100));
+          ry = Math.max(54, Math.min(76, ((e.clientY - rect.top) / rect.height) * 100));
+        }
+      }
+      setDucklingSplashing(true);
+      setDuckRippleWave((prev) => ({ id: (prev?.id ?? 0) + 1, x: rx, y: ry }));
+      spawnBurst("daisy-duckling", 0.5, 0.58, 32);
+      if (ducklingTimerRef.current) window.clearTimeout(ducklingTimerRef.current);
+      ducklingTimerRef.current = window.setTimeout(() => {
+        ducklingTimerRef.current = null;
+        setDucklingSplashing(false);
+        setOpened(true);
+      }, 940);
+      return;
+    }
 
     if (design === "hedgehog-hug") {
       if (openedRef.current || hedgehogWakingRef.current) return;
@@ -1365,7 +1678,20 @@ export function AnimalArtCard({
       window.clearTimeout(hamsterTimerRef.current);
       hamsterTimerRef.current = null;
     }
+    if (honeyTimerRef.current) {
+      window.clearTimeout(honeyTimerRef.current);
+      honeyTimerRef.current = null;
+    }
+    if (squirrelTimerRef.current) {
+      window.clearTimeout(squirrelTimerRef.current);
+      squirrelTimerRef.current = null;
+    }
+    if (ducklingTimerRef.current) {
+      window.clearTimeout(ducklingTimerRef.current);
+      ducklingTimerRef.current = null;
+    }
     hamsterPointerHandledRef.current = false;
+    burstsRef.current = [];
     setOpened(false);
     setPlayAnim(false);
     setShibaPetting(false);
@@ -1376,13 +1702,17 @@ export function AnimalArtCard({
     setHedgehogWaking(false);
     setHamsterSquishing(false);
     setSnailStep(0);
+    setHoneyWiggling(false);
+    setSquirrelHopping(false);
+    setDucklingSplashing(false);
+    setDuckRippleWave(null);
     pigeonModeRef.current = "perched";
     slideModeRef.current = "standing";
     shibaRubDistRef.current = 0;
     shibaLastXRef.current = null;
   }, []);
 
-  const handleStageReplayTap = useCallback(() => {
+  const handleStageReplayTap = useCallback((e?: MouseEvent<HTMLDivElement>) => {
     if (!opened) return;
     if (design === "peek-a-boo-cat") {
       triggerPlayPulse(440);
@@ -1441,6 +1771,25 @@ export function AnimalArtCard({
       triggerPlayPulse(520);
       spawnBurst("snail-mail", 0.56, 0.72, 12);
       spawnBurst("snail-mail", 0.75, 0.45, 18);
+    } else if (design === "honey-bear") {
+      triggerPlayPulse(860);
+      spawnBurst("honey-bear", 0.55, 0.38, 22);
+    } else if (design === "acorn-squirrel") {
+      triggerPlayPulse(820);
+      spawnBurst("acorn-squirrel", 0.52, 0.32, 18);
+    } else if (design === "daisy-duckling") {
+      let rx = 50;
+      let ry = 46;
+      if (e && e.detail > 0 && stageRef.current) {
+        const rect = stageRef.current.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          rx = Math.max(22, Math.min(78, ((e.clientX - rect.left) / rect.width) * 100));
+          ry = Math.max(36, Math.min(54, ((e.clientY - rect.top) / rect.height) * 100));
+        }
+      }
+      triggerPlayPulse(860);
+      setDuckRippleWave((prev) => ({ id: (prev?.id ?? 0) + 1, x: rx, y: ry }));
+      spawnBurst("daisy-duckling", 0.5, 0.44, 24);
     }
   }, [design, opened, spawnBurst, triggerPlayPulse, yuzuTumbling]);
 
@@ -1587,7 +1936,13 @@ export function AnimalArtCard({
                   ? styles.hamsterPop
                   : playAnim && design === "snail-mail"
                     ? styles.snailMailboxPulse
-                    : "";
+                    : playAnim && design === "honey-bear"
+                      ? styles.honeyWiggling
+                      : playAnim && design === "acorn-squirrel"
+                        ? styles.squirrelHopping
+                        : playAnim && design === "daisy-duckling"
+                          ? styles.ducklingSplashing
+                          : "";
 
   const stageClassName = [
     styles.sceneStage,
@@ -1600,6 +1955,9 @@ export function AnimalArtCard({
     design === "hamster-stash" && hamsterSquishing ? styles.hamsterSquishing : "",
     design === "snail-mail" && snailStep === 1 ? styles.snailStep1 : "",
     design === "snail-mail" && snailStep === 2 ? styles.snailStep2 : "",
+    design === "honey-bear" && honeyWiggling ? styles.honeyWiggling : "",
+    design === "acorn-squirrel" && squirrelHopping ? styles.squirrelHopping : "",
+    design === "daisy-duckling" && ducklingSplashing ? styles.ducklingSplashing : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -1999,6 +2357,75 @@ export function AnimalArtCard({
               <circle cx="32" cy="25" r="6" fill="#b93e38" stroke="#8b2824" strokeWidth="1.2" />
               <circle cx="30.5" cy="23.5" r="1.8" fill="rgba(255, 224, 214, 0.55)" />
             </svg>
+          </>
+        )}
+
+        {design === "honey-bear" && (
+          <div className={styles.honeyMover} aria-hidden="true">
+            <Image
+              src={ANIMAL_ARTWORK_SRCS["honey-bear"]}
+              alt=""
+              fill
+              sizes="(max-width: 600px) 100vw, 75vh"
+              className={`${styles.stageImg} ${styles.honeyArt}`}
+              priority
+              unoptimized
+            />
+            <span className={styles.honeyGlow} />
+            <span className={`${styles.honeyBlush} ${styles.honeyBlushLeft}`} />
+            <span className={`${styles.honeyBlush} ${styles.honeyBlushRight}`} />
+          </div>
+        )}
+
+        {design === "acorn-squirrel" && (
+          <div className={styles.squirrelMover} aria-hidden="true">
+            <Image
+              src={ANIMAL_ARTWORK_SRCS["acorn-squirrel"]}
+              alt=""
+              fill
+              sizes="(max-width: 600px) 100vw, 75vh"
+              className={`${styles.stageImg} ${styles.squirrelArt}`}
+              priority
+              unoptimized
+            />
+          </div>
+        )}
+
+        {design === "daisy-duckling" && (
+          <>
+            <div className={styles.ducklingMover} aria-hidden="true">
+              <Image
+                src={ANIMAL_ARTWORK_SRCS["daisy-duckling"]}
+                alt=""
+                fill
+                sizes="(max-width: 600px) 100vw, 75vh"
+                className={`${styles.stageImg} ${styles.ducklingArt}`}
+                priority
+                unoptimized
+              />
+            </div>
+            {duckRippleWave && (
+              <>
+                <span
+                  key={`${duckRippleWave.id}-0`}
+                  className={`${styles.duckRipple} ${styles.duckRippleGo}`}
+                  style={{ left: `${duckRippleWave.x}%`, top: `${duckRippleWave.y}%`, animationDelay: "0ms" }}
+                  aria-hidden="true"
+                />
+                <span
+                  key={`${duckRippleWave.id}-1`}
+                  className={`${styles.duckRipple} ${styles.duckRippleGo}`}
+                  style={{ left: "50%", top: `${Math.max(40, duckRippleWave.y - 1)}%`, animationDelay: "170ms" }}
+                  aria-hidden="true"
+                />
+                <span
+                  key={`${duckRippleWave.id}-2`}
+                  className={`${styles.duckRipple} ${styles.duckRippleGo}`}
+                  style={{ left: "56%", top: `${Math.max(40, duckRippleWave.y - 1)}%`, animationDelay: "340ms" }}
+                  aria-hidden="true"
+                />
+              </>
+            )}
           </>
         )}
 

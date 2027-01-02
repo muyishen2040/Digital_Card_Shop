@@ -18,7 +18,10 @@ export type BirthdaySceneSlug =
   | "starlight-globe"
   | "birthday-pinata"
   | "cake-ribbon-pull"
-  | "lucky-year-ticket";
+  | "lucky-year-ticket"
+  | "birthday-capsule"
+  | "cherry-on-top"
+  | "birthday-fireworks";
 
 export const BIRTHDAY_SCENE_ARTWORK_SRCS: Readonly<Record<BirthdaySceneSlug, string>> = {
   "patisserie-box": "/cards/birthday/patisserie-box.webp",
@@ -31,6 +34,9 @@ export const BIRTHDAY_SCENE_ARTWORK_SRCS: Readonly<Record<BirthdaySceneSlug, str
   "birthday-pinata": "/cards/birthday/birthday-pinata.webp",
   "cake-ribbon-pull": "/cards/birthday/cake-ribbon-pull.webp",
   "lucky-year-ticket": "/cards/birthday/lucky-year-ticket.webp",
+  "birthday-capsule": "/cards/birthday/birthday-capsule.webp",
+  "cherry-on-top": "/cards/birthday/cherry-on-top.webp",
+  "birthday-fireworks": "/cards/birthday/birthday-fireworks.webp",
 };
 
 export const BIRTHDAY_SCENE_SPRITE_SRCS = {
@@ -44,6 +50,7 @@ export const BIRTHDAY_SCENE_SPRITE_SRCS = {
   musicBoxKey: "/cards/birthday/music-box-key.webp",
   wishBalloonsProp: "/cards/birthday/wish-balloons-prop.webp",
   wishBalloonsSky: "/cards/birthday/wish-balloons-sky.webp",
+  cherryOnTopCherry: "/cards/birthday/cherry-on-top-cherry.webp",
 } as const;
 
 const LABELS: Readonly<Record<BirthdaySceneSlug, { card: string; open: string; close: string; status: string }>> = {
@@ -106,6 +113,24 @@ const LABELS: Readonly<Record<BirthdaySceneSlug, { card: string; open: string; c
     open: "Scratch or activate the brushed gold-leaf seal to reveal your birthday message",
     close: "Fold the letterpress birthday ticket closed",
     status: "Gold-leaf seal scratched open. Letterpress birthday message revealed.",
+  },
+  "birthday-capsule": {
+    card: "Wish Capsule Machine birthday greeting card",
+    open: "Turn the brass dial to tumble out and pop open a birthday wish capsule",
+    close: "Tuck the wish capsule birthday note away",
+    status: "Wish capsule popped open. Birthday message revealed.",
+  },
+  "cherry-on-top": {
+    card: "Cherry on Top birthday greeting card",
+    open: "Tap to drop the ruby cherry onto the sundae and light the birthday sparkler",
+    close: "Reset the Cherry on Top sundae",
+    status: "Cherry landed and sparkler lit. Birthday message revealed.",
+  },
+  "birthday-fireworks": {
+    card: "Midnight Fireworks birthday greeting card",
+    open: "Tap the night sky three times to launch birthday fireworks",
+    close: "Close the starlit birthday note",
+    status: "Midnight fireworks lit the harbor sky. Birthday message revealed.",
   },
 };
 
@@ -365,7 +390,7 @@ function GlobeSnowCanvas({ opened }: { opened: boolean }) {
   return <canvas ref={canvasRef} className={styles.globeSnowCanvas} aria-hidden="true" />;
 }
 
-/** Ten tactile Atelier Gouache birthday scene cards with bespoke physical reveals. */
+/** Thirteen tactile Atelier Gouache birthday scene cards with bespoke physical reveals. */
 export function BirthdaySceneCards({
   design,
   content,
@@ -382,12 +407,26 @@ export function BirthdaySceneCards({
   if (design === "lucky-year-ticket") {
     return <LuckyYearTicketSceneCard content={content} />;
   }
+  if (design === "birthday-capsule") {
+    return <BirthdayCapsuleSceneCard content={content} />;
+  }
+  if (design === "cherry-on-top") {
+    return <CherryOnTopSceneCard content={content} />;
+  }
+  if (design === "birthday-fireworks") {
+    return <BirthdayFireworksSceneCard content={content} />;
+  }
   return <ClassicSceneCard design={design} content={content} />;
 }
 
 type ClassicSceneSlug = Exclude<
   BirthdaySceneSlug,
-  "birthday-pinata" | "cake-ribbon-pull" | "lucky-year-ticket"
+  | "birthday-pinata"
+  | "cake-ribbon-pull"
+  | "lucky-year-ticket"
+  | "birthday-capsule"
+  | "cherry-on-top"
+  | "birthday-fireworks"
 >;
 
 function ClassicSceneCard({
@@ -2449,6 +2488,1387 @@ function LuckyYearTicketSceneCard({ content }: { content: CardPersonalization })
 
       <span className={styles.srOnly} role="status">
         {opened ? label.status : revealed ? "Happy Birthday revealed beneath the gold seal." : ""}
+      </span>
+    </main>
+  );
+}
+
+/* ================================================================
+   11. WISH CAPSULE MACHINE — Brass dial + 3D translucent wish capsule
+   ================================================================ */
+
+type CapsuleConfetti = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vr: number;
+  w: number;
+  h: number;
+  color: string;
+  a: number;
+};
+
+function traceRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+) {
+  const r = Math.min(radius, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawRealisticCapsule(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  R: number,
+  rot: number,
+  openAmt: number,
+  groundY: number,
+) {
+  const heightAbove = Math.max(0, groundY - y);
+  const shScale = Math.max(0.4, 1 - heightAbove / (R * 3.9));
+  const shAlpha = Math.max(0.08, 0.36 * shScale * (1 - openAmt * 0.85));
+
+  ctx.save();
+  ctx.fillStyle = `rgba(45, 34, 26, ${shAlpha.toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(x, groundY + R * 0.85, R * 0.95 * shScale, R * 0.24 * shScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const sep = openAmt * R * 1.06;
+  const topRot = rot - openAmt * 0.62;
+  const botRot = rot + openAmt * 0.45;
+  const shellAlpha = Math.max(0, 1 - Math.max(0, openAmt - 0.55) * 2.2);
+
+  // Glossy blush-rose lower cup with 3D stepped snap-rim & concave cavity
+  if (shellAlpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = shellAlpha;
+    ctx.translate(x + sep * 0.45, y + sep * 0.52);
+    ctx.rotate(botRot);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI, false);
+    ctx.closePath();
+    const botGrad = ctx.createRadialGradient(-R * 0.32, R * 0.2, R * 0.1, 0, R * 0.25, R * 1.15);
+    botGrad.addColorStop(0, "#F7D2D8");
+    botGrad.addColorStop(0.45, "#DF96A2");
+    botGrad.addColorStop(0.82, "#B96B78");
+    botGrad.addColorStop(1, "#8D4D58");
+    ctx.fillStyle = botGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(105, 58, 66, 0.55)";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.88, Math.PI * 0.18, Math.PI * 0.78);
+    ctx.strokeStyle = "rgba(255, 240, 224, 0.34)";
+    ctx.lineWidth = Math.max(1.8, R * 0.072);
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(0, 0, R, R * 0.26, 0, 0, Math.PI * 2);
+    const rimGrad = ctx.createLinearGradient(-R, 0, R, 0);
+    rimGrad.addColorStop(0, "#A8626E");
+    rimGrad.addColorStop(0.5, "#F5DBE0");
+    rimGrad.addColorStop(1, "#9E5864");
+    ctx.fillStyle = rimGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(98, 52, 60, 0.5)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(0, 0.5, R * 0.84, R * 0.18, 0, 0, Math.PI * 2);
+    const cavGrad = ctx.createRadialGradient(0, 2, 2, 0, 2, R * 0.85);
+    cavGrad.addColorStop(0, "#78404B");
+    cavGrad.addColorStop(1, "#B36F7B");
+    ctx.fillStyle = cavGrad;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Tiny rolled parchment wish scroll tied with a terracotta silk ribbon inside
+  const scrollScale = 1 + openAmt * 0.65;
+  const scrollY = y - R * 0.08 - openAmt * (R * 0.5);
+  const scrollAlpha = Math.max(0, 1 - Math.max(0, openAmt - 0.68) * 3.1);
+  if (scrollAlpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = scrollAlpha;
+    ctx.translate(x, scrollY);
+    ctx.rotate(-0.22 + openAmt * 0.18);
+    ctx.scale(scrollScale, scrollScale);
+
+    const sw = R * 1.05;
+    const sh = R * 0.44;
+    const pGrad = ctx.createLinearGradient(0, -sh / 2, 0, sh / 2);
+    pGrad.addColorStop(0, "#FFFDF8");
+    pGrad.addColorStop(0.55, "#F2E5CF");
+    pGrad.addColorStop(1, "#D7C1A1");
+    ctx.fillStyle = pGrad;
+    ctx.strokeStyle = "#9E8568";
+    ctx.lineWidth = 0.9;
+    traceRoundedRect(ctx, -sw / 2, -sh / 2, sw, sh, Math.max(2.5, R * 0.11));
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#C9B190";
+    ctx.beginPath();
+    ctx.ellipse(sw / 2 - R * 0.055, 0, R * 0.078, sh * 0.44, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bandW = R * 0.178;
+    ctx.fillStyle = "#A84E36";
+    ctx.fillRect(-bandW / 2, -sh / 2 - 0.5, bandW, sh + 1);
+    ctx.beginPath();
+    ctx.ellipse(-R * 0.11, -sh / 2 - R * 0.055, R * 0.11, R * 0.06, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(R * 0.11, -sh / 2 - R * 0.055, R * 0.11, R * 0.06, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Clear glossy acrylic upper dome with curved specular highlight arc
+  if (shellAlpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = shellAlpha;
+    ctx.translate(x - sep * 0.52, y - sep * 0.88);
+    ctx.rotate(topRot);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R, Math.PI, 0, false);
+    ctx.ellipse(0, 0, R, R * 0.24, 0, 0, Math.PI, false);
+    ctx.closePath();
+    const glassGrad = ctx.createRadialGradient(-R * 0.35, -R * 0.45, R * 0.08, 0, -R * 0.1, R * 1.05);
+    glassGrad.addColorStop(0, "rgba(255, 253, 246, 0.72)");
+    glassGrad.addColorStop(0.38, "rgba(250, 242, 224, 0.26)");
+    glassGrad.addColorStop(0.76, "rgba(222, 198, 162, 0.28)");
+    glassGrad.addColorStop(1, "rgba(165, 134, 96, 0.52)");
+    ctx.fillStyle = glassGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 251, 240, 0.82)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, R + 0.5, Math.PI, 0, false);
+    ctx.strokeStyle = "rgba(92, 72, 56, 0.42)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-R * 0.08, -R * 0.05, R * 0.74, Math.PI * 1.14, Math.PI * 1.46);
+    ctx.strokeStyle = "rgba(255, 255, 252, 0.88)";
+    ctx.lineWidth = Math.max(2.4, R * 0.116);
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+    ctx.beginPath();
+    ctx.ellipse(-R * 0.42, -R * 0.48, R * 0.14, R * 0.08, -0.65, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(0, 0, R, R * 0.24, 0, 0, Math.PI);
+    ctx.strokeStyle = "rgba(255, 249, 236, 0.75)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function BirthdayCapsuleSceneCard({ content }: { content: CardPersonalization }) {
+  const [turning, setTurning] = useState(false);
+  const [rattling, setRattling] = useState(false);
+  const [opened, setOpened] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const openBtnRef = useRef<HTMLButtonElement>(null);
+  const noteRef = useRef<HTMLElement>(null);
+  const rafRef = useRef<number>(0);
+  const rattleTimerRef = useRef<number>(0);
+  const hasInteracted = useRef(false);
+  const activeRef = useRef(false);
+
+  const note = toPreviewContent(content);
+  const label = LABELS["birthday-capsule"];
+
+  useEffect(() => {
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+      window.clearTimeout(rattleTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasInteracted.current) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => {
+      if (opened) {
+        noteRef.current?.focus({ preventScroll: true });
+      } else if (!turning) {
+        openBtnRef.current?.focus({ preventScroll: true });
+      }
+    }, reduced ? 0 : 420);
+    return () => window.clearTimeout(timer);
+  }, [opened, turning]);
+
+  function handleTurn() {
+    if (activeRef.current || opened) return;
+    hasInteracted.current = true;
+    activeRef.current = true;
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduced) {
+      setTurning(true);
+      setOpened(true);
+      return;
+    }
+
+    setTurning(true);
+    setRattling(true);
+    window.clearTimeout(rattleTimerRef.current);
+    rattleTimerRef.current = window.setTimeout(() => setRattling(false), 560);
+
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      setOpened(true);
+      return;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const h = Math.max(1, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const palette = ["#E8B963", "#E39BA7", "#A5C7B7", "#9EC1DA", "#FFF6E3"];
+    const chuteX = w * 0.575;
+    const chuteY = h * 0.74;
+    const landX = w * 0.52;
+    const landY = h * 0.84;
+    const minR = Math.max(11, w * 0.036);
+    const maxR = Math.max(28, w * 0.1);
+    const bounceAmp = h * 0.088;
+
+    let elapsed = 0;
+    let lastNow = performance.now();
+    let popped = false;
+    let confetti: CapsuleConfetti[] = [];
+
+    cancelAnimationFrame(rafRef.current);
+
+    function loop(now: number) {
+      const c = canvasRef.current;
+      const context = c?.getContext("2d");
+      if (!c || !context || !activeRef.current) {
+        rafRef.current = 0;
+        return;
+      }
+
+      const dtSec = Math.min(0.05, Math.max(0.004, (now - lastNow) / 1000));
+      lastNow = now;
+      const step = dtSec * 60;
+      elapsed += dtSec;
+
+      context.clearRect(0, 0, w, h);
+
+      if (elapsed > 0.34) {
+        const dt = elapsed - 0.34;
+        let cx = chuteX;
+        let cy = chuteY;
+        let R = minR;
+        let rot = 0;
+        let openAmt = 0;
+
+        if (dt < 0.62) {
+          const p = dt / 0.62;
+          const bounce = Math.abs(Math.sin(p * Math.PI * 1.65)) * (1 - p) * bounceAmp;
+          cx = chuteX + (landX - chuteX) * p;
+          cy = chuteY + (landY - chuteY) * Math.pow(p, 0.75) - bounce;
+          R = minR + p * (maxR - minR);
+          rot = -0.6 + p * 2.2;
+        } else if (dt < 0.92) {
+          const p = (dt - 0.62) / 0.3;
+          cx = landX;
+          cy = landY - Math.sin(p * Math.PI) * (h * 0.011);
+          R = maxR + Math.sin(p * Math.PI) * (maxR * 0.056);
+          rot = Math.sin(p * Math.PI * 4) * 0.14;
+        } else {
+          const p = Math.min(1, (dt - 0.92) / 0.52);
+          cx = landX;
+          cy = landY - h * 0.017;
+          R = maxR;
+          rot = 0;
+          openAmt = 1 - Math.pow(1 - p, 3);
+
+          if (!popped) {
+            popped = true;
+            setOpened(true);
+            const spdScale = w / 360;
+            for (let i = 0; i < 42; i += 1) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = (2.0 + Math.random() * 4.5) * spdScale;
+              confetti.push({
+                x: cx,
+                y: cy - maxR * 0.28,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd - 2.6 * spdScale,
+                rot: Math.random() * 6,
+                vr: (Math.random() - 0.5) * 0.22,
+                w: (4 + Math.random() * 4) * spdScale,
+                h: (2.2 + Math.random() * 2.4) * spdScale,
+                color: palette[i % palette.length],
+                a: 1,
+              });
+            }
+          }
+        }
+
+        drawRealisticCapsule(context, cx, cy, R, rot, openAmt, landY);
+      }
+
+      const grav = 0.105 * (h / 480) * step;
+      const drag = Math.pow(0.985, step);
+      confetti = confetti.filter((b) => {
+        b.vy += grav;
+        b.vx *= drag;
+        b.x += b.vx * step;
+        b.y += b.vy * step;
+        b.rot += b.vr * step;
+        b.a -= 0.013 * step;
+        if (b.a <= 0) return false;
+        context.save();
+        context.translate(b.x, b.y);
+        context.rotate(b.rot);
+        context.globalAlpha = b.a;
+        context.fillStyle = b.color;
+        context.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        context.restore();
+        return true;
+      });
+
+      if (elapsed < 3.2) {
+        rafRef.current = requestAnimationFrame(loop);
+      } else {
+        context.clearRect(0, 0, w, h);
+        rafRef.current = 0;
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(loop);
+  }
+
+  function handleClose() {
+    hasInteracted.current = true;
+    activeRef.current = false;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
+    window.clearTimeout(rattleTimerRef.current);
+
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    setTurning(false);
+    setRattling(false);
+    setOpened(false);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape" && opened) {
+      event.preventDefault();
+      handleClose();
+    }
+  }
+
+  return (
+    <main
+      className={`${styles.root} ${styles.capsuleBackdrop} ${opened ? styles.open : ""}`}
+      aria-label={label.card}
+      onKeyDown={onKeyDown}
+    >
+      <div
+        className={`${styles.sceneStage} ${styles.capsuleStage} ${turning ? styles.capsuleTurning : ""} ${rattling ? styles.capsuleRattling : ""} ${opened ? styles.open : ""}`}
+      >
+        <div className={styles.capsuleArtWrap} aria-hidden="true">
+          <Image
+            src={BIRTHDAY_SCENE_ARTWORK_SRCS["birthday-capsule"]}
+            alt=""
+            fill
+            sizes="(max-width: 560px) 100vw, 560px"
+            className={styles.stageImg}
+            priority
+            unoptimized
+          />
+        </div>
+
+        <span className={styles.capsuleDial} aria-hidden="true">
+          ↻
+        </span>
+
+        <canvas ref={canvasRef} className={styles.capsuleCanvas} aria-hidden="true" />
+
+        <button
+          ref={openBtnRef}
+          type="button"
+          className={styles.openBtn}
+          onClick={handleTurn}
+          disabled={opened}
+          aria-expanded={opened}
+          aria-label={opened ? label.close : label.open}
+        />
+
+        <span
+          className={`${styles.hintPill} ${turning || opened ? styles.hintPillHidden : ""}`}
+          aria-hidden="true"
+        >
+          Turn the brass dial
+        </span>
+
+        <section className={styles.capsuleInterior} aria-hidden={!opened} inert={!opened}>
+          <div className={styles.capsuleLetterCard}>
+            <article
+              ref={noteRef}
+              className={`${styles.scrollNote} ${styles.capsuleNoteInner}`}
+              data-card-text-region
+              style={cardTextStyle(note.textSize)}
+              tabIndex={-1}
+              aria-label={`Birthday message for ${note.recipientName}`}
+            >
+              <h1 className={styles.noteHeading}>{note.recipientName}</h1>
+              <p className={styles.bodyCopy}>{note.message}</p>
+              <p className={styles.signature}>{note.senderName}</p>
+            </article>
+            <button
+              type="button"
+              className={`${styles.closeDisc} ${styles.capsuleClose}`}
+              onClick={handleClose}
+              disabled={!opened}
+              aria-label={label.close}
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
+          </div>
+        </section>
+
+        <div className={styles.paperGrain} aria-hidden="true" />
+      </div>
+
+      <span className={styles.srOnly} role="status">
+        {opened ? label.status : turning ? "Turning the brass dial." : ""}
+      </span>
+    </main>
+  );
+}
+
+/* ================================================================
+   12. CHERRY ON TOP — 1-tap ruby cherry drop + sprinkles + sparkler
+   ================================================================ */
+
+type CherrySprinkle = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vr: number;
+  w: number;
+  h: number;
+  color: string;
+  a: number;
+};
+
+type CherrySpark = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+};
+
+function CherryOnTopSceneCard({ content }: { content: CardPersonalization }) {
+  const [landed, setLanded] = useState(false);
+  const [squished, setSquished] = useState(false);
+  const [opened, setOpened] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const openBtnRef = useRef<HTMLButtonElement>(null);
+  const noteRef = useRef<HTMLElement>(null);
+  const rafRef = useRef<number>(0);
+  const squishTimerRef = useRef<number>(0);
+  const revealTimerRef = useRef<number>(0);
+  const hasInteracted = useRef(false);
+  const openedRef = useRef(false);
+
+  const note = toPreviewContent(content);
+  const label = LABELS["cherry-on-top"];
+
+  useEffect(() => {
+    openedRef.current = opened;
+  }, [opened]);
+
+  useEffect(() => {
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+      window.clearTimeout(squishTimerRef.current);
+      window.clearTimeout(revealTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasInteracted.current) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => {
+      if (opened) {
+        noteRef.current?.focus({ preventScroll: true });
+      } else if (!landed) {
+        openBtnRef.current?.focus({ preventScroll: true });
+      }
+    }, reduced ? 0 : 420);
+    return () => window.clearTimeout(timer);
+  }, [opened, landed]);
+
+  function startSparklerAndSprinkles() {
+    // Only stop any prior rAF loop; never cancel the scheduled letter reveal timer.
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const h = Math.max(1, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const scale = w / 360;
+    const palette = ["#D94E5A", "#F3B755", "#82B99E", "#E88DA1", "#FFF3D1"];
+    const sprinkles: CherrySprinkle[] = Array.from({ length: 38 }, (_, i) => {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (1.6 + Math.random() * 4.2) * scale;
+      return {
+        x: w * 0.5,
+        y: h * 0.3,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2.2 * scale,
+        rot: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 0.2,
+        w: (3.5 + Math.random() * 4) * scale,
+        h: (2 + Math.random() * 2) * scale,
+        color: palette[i % palette.length],
+        a: 1,
+      };
+    });
+
+    let sparks: CherrySpark[] = [];
+    let elapsedFrames = 0;
+    let sparkAccum = 0;
+    let sparklerY = h * 0.285;
+    let lastNow = performance.now();
+
+    function loop(now: number) {
+      const c = canvasRef.current;
+      const context = c?.getContext("2d");
+      if (!c || !context) {
+        rafRef.current = 0;
+        return;
+      }
+
+      const dtSec = Math.min(0.05, Math.max(0.004, (now - lastNow) / 1000));
+      lastNow = now;
+      const step = dtSec * 60;
+      elapsedFrames += step;
+      sparkAccum += step;
+
+      context.clearRect(0, 0, w, h);
+
+      // Smoothly track the wafer biscuit position as the sundae shifts up on reveal
+      const targetSparklerY = openedRef.current ? h * 0.215 : h * 0.285;
+      sparklerY += (targetSparklerY - sparklerY) * Math.min(1, 0.08 * step);
+      const sx = w * 0.725;
+      const sy = sparklerY;
+
+      const glowR = (11 + Math.sin(now * 0.025) * 2) * scale;
+      context.fillStyle = "rgba(255, 224, 148, 0.36)";
+      context.beginPath();
+      context.arc(sx, sy, glowR, 0, Math.PI * 2);
+      context.fill();
+
+      context.fillStyle = "rgba(255, 252, 232, 0.92)";
+      context.beginPath();
+      context.arc(sx, sy, 3.5 * scale, 0, Math.PI * 2);
+      context.fill();
+
+      if (sparkAccum >= 2) {
+        sparkAccum = 0;
+        for (let i = 0; i < 2; i += 1) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = (0.8 + Math.random() * 2.2) * scale;
+          sparks.push({
+            x: sx,
+            y: sy,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 0.35 * scale,
+            life: 1,
+          });
+        }
+      }
+
+      sparks = sparks.filter((s) => {
+        s.x += s.vx * step;
+        s.y += (s.vy + 0.04 * scale) * step;
+        s.life -= 0.06 * step;
+        if (s.life <= 0) return false;
+        context.strokeStyle = `rgba(255, 232, 165, ${s.life.toFixed(3)})`;
+        context.lineWidth = 1.3 * scale;
+        context.lineCap = "round";
+        context.beginPath();
+        context.moveTo(s.x, s.y);
+        context.lineTo(s.x - s.vx * 2.2, s.y - s.vy * 2.2);
+        context.stroke();
+        return true;
+      });
+
+      const grav = 0.11 * scale * step;
+      const drag = Math.pow(0.985, step);
+      for (const b of sprinkles) {
+        if (b.a <= 0) continue;
+        b.vy += grav;
+        b.vx *= drag;
+        b.x += b.vx * step;
+        b.y += b.vy * step;
+        b.rot += b.vr * step;
+        if (elapsedFrames > 60) {
+          b.a = Math.max(0, b.a - 0.02 * step);
+        }
+        context.save();
+        context.translate(b.x, b.y);
+        context.rotate(b.rot);
+        context.globalAlpha = b.a;
+        context.fillStyle = b.color;
+        context.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        context.restore();
+      }
+
+      rafRef.current = requestAnimationFrame(loop);
+    }
+
+    rafRef.current = requestAnimationFrame(loop);
+  }
+
+  function handleDropCherry() {
+    if (landed) return;
+    hasInteracted.current = true;
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    setLanded(true);
+
+    if (reduced) {
+      setSquished(true);
+      setOpened(true);
+      return;
+    }
+
+    window.clearTimeout(squishTimerRef.current);
+    window.clearTimeout(revealTimerRef.current);
+
+    squishTimerRef.current = window.setTimeout(() => {
+      setSquished(true);
+      startSparklerAndSprinkles();
+    }, 340);
+
+    revealTimerRef.current = window.setTimeout(() => {
+      setOpened(true);
+    }, 900);
+  }
+
+  function handleClose() {
+    hasInteracted.current = true;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
+    window.clearTimeout(squishTimerRef.current);
+    window.clearTimeout(revealTimerRef.current);
+
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    setLanded(false);
+    setSquished(false);
+    setOpened(false);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape" && opened) {
+      event.preventDefault();
+      handleClose();
+    }
+  }
+
+  return (
+    <main
+      className={`${styles.root} ${styles.cherryBackdrop} ${opened ? styles.open : ""}`}
+      aria-label={label.card}
+      onKeyDown={onKeyDown}
+    >
+      <div
+        className={`${styles.sceneStage} ${styles.cherryStage} ${landed ? styles.cherryLanded : ""} ${squished ? styles.cherrySquished : ""} ${opened ? styles.open : ""}`}
+      >
+        <div className={styles.cherryArtWrap} aria-hidden="true">
+          <Image
+            src={BIRTHDAY_SCENE_ARTWORK_SRCS["cherry-on-top"]}
+            alt=""
+            fill
+            sizes="(max-width: 560px) 100vw, 560px"
+            className={styles.stageImg}
+            priority
+            unoptimized
+          />
+        </div>
+
+        <div className={styles.cherrySpriteWrap} aria-hidden="true">
+          <Image
+            src={BIRTHDAY_SCENE_SPRITE_SRCS.cherryOnTopCherry}
+            alt=""
+            width={256}
+            height={256}
+            className={styles.cherrySpriteImg}
+            priority
+            unoptimized
+          />
+        </div>
+
+        <canvas ref={canvasRef} className={styles.cherryCanvas} aria-hidden="true" />
+
+        <button
+          ref={openBtnRef}
+          type="button"
+          className={styles.openBtn}
+          onClick={handleDropCherry}
+          disabled={opened}
+          aria-expanded={opened}
+          aria-label={opened ? label.close : label.open}
+        />
+
+        <span
+          className={`${styles.hintPill} ${landed || opened ? styles.hintPillHidden : ""}`}
+          aria-hidden="true"
+        >
+          Tap to drop the cherry on top
+        </span>
+
+        <section className={styles.cherryInterior} aria-hidden={!opened} inert={!opened}>
+          <div className={styles.cherryLetterCard}>
+            <article
+              ref={noteRef}
+              className={`${styles.scrollNote} ${styles.cherryNoteInner}`}
+              data-card-text-region
+              style={cardTextStyle(note.textSize)}
+              tabIndex={-1}
+              aria-label={`Birthday message for ${note.recipientName}`}
+            >
+              <h1 className={styles.noteHeading}>{note.recipientName}</h1>
+              <p className={styles.bodyCopy}>{note.message}</p>
+              <p className={styles.signature}>{note.senderName}</p>
+            </article>
+            <button
+              type="button"
+              className={`${styles.closeDisc} ${styles.cherryClose}`}
+              onClick={handleClose}
+              disabled={!opened}
+              aria-label={label.close}
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
+          </div>
+        </section>
+
+        <div className={styles.paperGrain} aria-hidden="true" />
+      </div>
+
+      <span className={styles.srOnly} role="status">
+        {opened ? label.status : landed ? "Ruby cherry dropped onto the sundae." : ""}
+      </span>
+    </main>
+  );
+}
+
+/* ================================================================
+   13. MIDNIGHT FIREWORKS — 3 sky taps + 60fps willow bursts + harbor glow
+   ================================================================ */
+
+type FireworkPalette = {
+  core: string;
+  mid: string;
+  tail: string;
+  inner: string;
+  water: string;
+};
+
+type FireworkRocket = {
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+  t: number;
+  palette: FireworkPalette;
+  isAmbient: boolean;
+};
+
+type FireworkParticle = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  decay: number;
+  color: string;
+  r: number;
+  tailMul: number;
+  drag: number;
+  grav: number;
+  sparkle: boolean;
+};
+
+type FireworkFlash = {
+  x: number;
+  y: number;
+  life: number;
+  palette: FireworkPalette;
+  maxR: number;
+};
+
+const FIREWORK_PALETTES: readonly FireworkPalette[] = [
+  { core: "#FFFDF0", mid: "#FFD479", tail: "#F09348", inner: "#FFEBA8", water: "rgba(255, 212, 121, " },
+  { core: "#FFF6F8", mid: "#FF9AB5", tail: "#F8B978", inner: "#FFD4E0", water: "rgba(255, 154, 181, " },
+  { core: "#F2FFFD", mid: "#86EAD9", tail: "#FCE09B", inner: "#C7FFF4", water: "rgba(134, 234, 217, " },
+  { core: "#FFFDF2", mid: "#D5B4FF", tail: "#F6B28D", inner: "#EFE0FF", water: "rgba(213, 180, 255, " },
+];
+
+const KEYBOARD_SKY_TARGETS: ReadonlyArray<readonly [number, number]> = [
+  [0.32, 0.27],
+  [0.68, 0.23],
+  [0.5, 0.19],
+];
+
+const AMBIENT_SKY_ZONES: readonly number[] = [0.26, 0.72, 0.48, 0.34, 0.66];
+
+function BirthdayFireworksSceneCard({ content }: { content: CardPersonalization }) {
+  const [tapCount, setTapCount] = useState(0);
+  const [opened, setOpened] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const openBtnRef = useRef<HTMLButtonElement>(null);
+  const noteRef = useRef<HTMLElement>(null);
+
+  const rafRef = useRef<number>(0);
+  const lastNowRef = useRef<number>(0);
+  const revealTimerRef = useRef<number>(0);
+  const ambientDelayRef = useRef<number>(0);
+  const ambientIntervalRef = useRef<number>(0);
+  const ambientIdxRef = useRef<number>(0);
+  const paletteIdxRef = useRef<number>(0);
+  const openedRef = useRef(false);
+  const hasInteracted = useRef(false);
+
+  const rocketsRef = useRef<FireworkRocket[]>([]);
+  const particlesRef = useRef<FireworkParticle[]>([]);
+  const flashesRef = useRef<FireworkFlash[]>([]);
+  const sizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+
+  const note = toPreviewContent(content);
+  const label = LABELS["birthday-fireworks"];
+
+  useEffect(() => {
+    openedRef.current = opened;
+  }, [opened]);
+
+  useEffect(() => {
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+      window.clearTimeout(revealTimerRef.current);
+      window.clearTimeout(ambientDelayRef.current);
+      window.clearInterval(ambientIntervalRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasInteracted.current) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => {
+      if (opened) {
+        noteRef.current?.focus({ preventScroll: true });
+      } else if (tapCount === 0) {
+        openBtnRef.current?.focus({ preventScroll: true });
+      }
+    }, reduced ? 0 : 420);
+    return () => window.clearTimeout(timer);
+  }, [opened, tapCount]);
+
+  function syncCanvas(): { ctx: CanvasRenderingContext2D; w: number; h: number } | null {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    // Zero-lag 60fps canvas engine runs at dpr = 1
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    sizeRef.current = { w, h };
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function spawnGrandBurst(x: number, y: number, palette: FireworkPalette, isAmbient: boolean) {
+    const { w } = sizeRef.current;
+    const sizeScale = Math.max(0.75, w / 360);
+    const scale = (isAmbient ? 0.95 : 1.24) * sizeScale;
+
+    flashesRef.current.push({ x, y, life: 1, palette, maxR: 135 * scale });
+
+    const outerN = isAmbient ? 38 : 48;
+    for (let i = 0; i < outerN; i += 1) {
+      const ang = (Math.PI * 2 * i) / outerN + (Math.random() - 0.5) * 0.08;
+      const spd = (3.6 + Math.random() * 2.4) * scale;
+      particlesRef.current.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1,
+        decay: 0.0105 + Math.random() * 0.004,
+        color: i % 4 === 0 ? palette.core : palette.mid,
+        r: 2.3 * sizeScale,
+        tailMul: 6.2,
+        drag: 0.958,
+        grav: 0.048 * sizeScale,
+        sparkle: i % 3 === 0,
+      });
+    }
+
+    const innerN = isAmbient ? 16 : 22;
+    for (let i = 0; i < innerN; i += 1) {
+      const ang = (Math.PI * 2 * i) / innerN + (Math.random() - 0.5) * 0.12;
+      const spd = (1.6 + Math.random() * 1.4) * scale;
+      particlesRef.current.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1,
+        decay: 0.014 + Math.random() * 0.004,
+        color: palette.inner,
+        r: 1.9 * sizeScale,
+        tailMul: 4.0,
+        drag: 0.952,
+        grav: 0.034 * sizeScale,
+        sparkle: true,
+      });
+    }
+  }
+
+  function startLoop() {
+    if (rafRef.current) return;
+    lastNowRef.current = performance.now();
+
+    function tick(now: number) {
+      const info = syncCanvas();
+      if (!info) {
+        rafRef.current = 0;
+        return;
+      }
+      const { ctx, w, h } = info;
+      const step = Math.min(2, Math.max(0.4, (now - lastNowRef.current) / 16.667));
+      lastNowRef.current = now;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+
+      flashesRef.current = flashesRef.current.filter((fl) => {
+        fl.life -= 0.024 * step;
+        if (fl.life <= 0) return false;
+        const g = ctx.createRadialGradient(fl.x, fl.y, 4, fl.x, fl.y, fl.maxR);
+        g.addColorStop(0, `${fl.palette.water}${(fl.life * 0.42).toFixed(3)})`);
+        g.addColorStop(0.5, `${fl.palette.water}${(fl.life * 0.16).toFixed(3)})`);
+        g.addColorStop(1, `${fl.palette.water}0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, fl.maxR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const wy = h * 0.72;
+        ctx.globalAlpha = fl.life * 0.48;
+        ctx.fillStyle = fl.palette.mid;
+        for (let k = 0; k < 5; k += 1) {
+          const rw = (50 - k * 7) * fl.life * Math.max(0.75, w / 360);
+          ctx.fillRect(fl.x - rw / 2 + Math.sin(k * 2 + fl.life * 14) * 4, wy + k * 4.5, rw, 2);
+        }
+        ctx.globalAlpha = 1;
+        return true;
+      });
+
+      rocketsRef.current = rocketsRef.current.filter((r) => {
+        const prevEase = 1 - Math.pow(1 - Math.min(1, r.t), 2.4);
+        const px = r.x + (r.tx - r.x) * prevEase;
+        const py = r.y + (r.ty - r.y) * prevEase;
+        r.t += 0.052 * step;
+        const ease = 1 - Math.pow(1 - Math.min(1, r.t), 2.4);
+        const cx = r.x + (r.tx - r.x) * ease;
+        const cy = r.y + (r.ty - r.y) * ease;
+
+        ctx.strokeStyle = "rgba(255, 236, 188, 0.85)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - (cx - px) * 3.8, cy - (cy - py) * 3.8);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        ctx.fillStyle = "#FFFDF2";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (r.t >= 1) {
+          spawnGrandBurst(r.tx, r.ty, r.palette, r.isAmbient);
+          return false;
+        }
+        return true;
+      });
+
+      particlesRef.current = particlesRef.current.filter((p) => {
+        const drag = Math.pow(p.drag, step);
+        p.vx *= drag;
+        p.vy = p.vy * drag + p.grav * step;
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+        p.life -= p.decay * step;
+        if (p.life <= 0) return false;
+
+        const twinkle = p.sparkle && p.life < 0.52 ? (Math.sin(p.life * 70) > 0 ? 1 : 0.25) : 1;
+        const alpha = Math.max(0, p.life * twinkle);
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = alpha * 0.72;
+        ctx.lineWidth = p.r * (0.55 + p.life * 0.55);
+        ctx.beginPath();
+        ctx.moveTo(p.x - p.vx * p.tailMul, p.y - p.vy * p.tailMul);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.life > 0.65 ? "#FFFDF5" : p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * (0.65 + p.life * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+        return true;
+      });
+
+      ctx.restore();
+
+      if (
+        rocketsRef.current.length > 0 ||
+        particlesRef.current.length > 0 ||
+        flashesRef.current.length > 0
+      ) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        rafRef.current = 0;
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(tick);
+  }
+
+  function launchFirework(tx: number, ty: number, palette: FireworkPalette, isAmbient: boolean) {
+    const info = syncCanvas();
+    if (!info) return;
+    const { w, h } = info;
+    // Push the rocket into the queue BEFORE starting the rAF loop so the 1st tap fires instantaneously.
+    rocketsRef.current.push({
+      x: w * (0.24 + Math.random() * 0.52),
+      y: h * 0.72,
+      tx,
+      ty,
+      t: 0,
+      palette,
+      isAmbient,
+    });
+    startLoop();
+  }
+
+  function startAmbientFireworks() {
+    window.clearTimeout(ambientDelayRef.current);
+    window.clearInterval(ambientIntervalRef.current);
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const fireOne = () => {
+      if (!openedRef.current) return;
+      if (particlesRef.current.length > 130) return;
+      const info = syncCanvas();
+      if (!info) return;
+      const { w, h } = info;
+      const idx = ambientIdxRef.current;
+      const tx = w * (AMBIENT_SKY_ZONES[idx % AMBIENT_SKY_ZONES.length] + (Math.random() - 0.5) * 0.08);
+      const ty = h * (0.16 + Math.random() * 0.21);
+      launchFirework(tx, ty, FIREWORK_PALETTES[idx % FIREWORK_PALETTES.length], true);
+      ambientIdxRef.current = idx + 1;
+    };
+
+    ambientDelayRef.current = window.setTimeout(fireOne, 400);
+    ambientIntervalRef.current = window.setInterval(fireOne, 2200);
+  }
+
+  function fireAtEvent(event: MouseEvent<HTMLElement>, countBefore: number) {
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const info = syncCanvas();
+    const canvas = canvasRef.current;
+    if (!info || !canvas) return;
+
+    const { w, h } = info;
+    const rect = canvas.getBoundingClientRect();
+    let tx: number;
+    let ty: number;
+
+    if (event.detail === 0 || (event.clientX === 0 && event.clientY === 0)) {
+      const preset = KEYBOARD_SKY_TARGETS[countBefore % KEYBOARD_SKY_TARGETS.length];
+      tx = w * preset[0];
+      ty = h * preset[1];
+    } else {
+      tx = Math.min(Math.max(event.clientX - rect.left, w * 0.18), w * 0.82);
+      ty = Math.min(
+        Math.max(event.clientY - rect.top, h * 0.14),
+        h * (openedRef.current ? 0.4 : 0.46),
+      );
+    }
+
+    const palette = FIREWORK_PALETTES[paletteIdxRef.current % FIREWORK_PALETTES.length];
+    paletteIdxRef.current += 1;
+    launchFirework(tx, ty, palette, false);
+  }
+
+  function handleSkyTrigger(event: MouseEvent<HTMLButtonElement>) {
+    if (opened) return;
+    hasInteracted.current = true;
+    fireAtEvent(event, tapCount);
+
+    const nextCount = Math.min(3, tapCount + 1);
+    setTapCount(nextCount);
+
+    if (nextCount >= 3 && tapCount < 3) {
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      window.clearTimeout(revealTimerRef.current);
+      if (reduced) {
+        openedRef.current = true;
+        setOpened(true);
+      } else {
+        revealTimerRef.current = window.setTimeout(() => {
+          openedRef.current = true;
+          setOpened(true);
+          startAmbientFireworks();
+        }, 1050);
+      }
+    }
+  }
+
+  function handleOpenSkyBonusClick(event: MouseEvent<HTMLDivElement>) {
+    if (!opened) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest(`.${styles.fwInterior}`)) return;
+    fireAtEvent(event, paletteIdxRef.current);
+  }
+
+  function handleClose() {
+    hasInteracted.current = true;
+    openedRef.current = false;
+
+    window.clearTimeout(revealTimerRef.current);
+    window.clearTimeout(ambientDelayRef.current);
+    window.clearInterval(ambientIntervalRef.current);
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
+
+    rocketsRef.current = [];
+    particlesRef.current = [];
+    flashesRef.current = [];
+    ambientIdxRef.current = 0;
+    paletteIdxRef.current = 0;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    setTapCount(0);
+    setOpened(false);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape" && opened) {
+      event.preventDefault();
+      handleClose();
+    }
+  }
+
+  const remaining = Math.max(0, 3 - tapCount);
+  const hintText =
+    tapCount === 0
+      ? "Tap the night sky (3 fireworks)"
+      : remaining > 0
+        ? remaining === 1
+          ? "Tap 1 more spot in the sky"
+          : `Tap ${remaining} more spots in the sky`
+        : "Make a wish...";
+
+  const statusText = opened
+    ? label.status
+    : tapCount === 1
+      ? "First firework launched into the twilight harbor sky. Two more taps to reveal the birthday message."
+      : tapCount === 2
+        ? "Second firework launched. One more tap to reveal the birthday message."
+        : tapCount >= 3
+          ? "Third firework launched. Unveiling the birthday message."
+          : "";
+
+  return (
+    <main
+      className={`${styles.root} ${styles.fwBackdrop} ${opened ? styles.open : ""}`}
+      aria-label={label.card}
+      onKeyDown={onKeyDown}
+    >
+      <div
+        className={`${styles.sceneStage} ${styles.fwStage} ${opened ? styles.open : ""}`}
+        onClick={handleOpenSkyBonusClick}
+      >
+        <Image
+          src={BIRTHDAY_SCENE_ARTWORK_SRCS["birthday-fireworks"]}
+          alt=""
+          fill
+          sizes="(max-width: 560px) 100vw, 560px"
+          className={styles.stageImg}
+          priority
+          unoptimized
+        />
+
+        <div className={styles.fwCandleHalo} aria-hidden="true" />
+
+        <div className={styles.fwCounter} aria-hidden="true">
+          {[1, 2, 3].map((step) => (
+            <span
+              key={step}
+              className={`${styles.fwDot} ${tapCount >= step ? styles.fwDotLit : ""}`}
+            />
+          ))}
+        </div>
+
+        <canvas ref={canvasRef} className={styles.fwCanvas} aria-hidden="true" />
+
+        <button
+          ref={openBtnRef}
+          type="button"
+          className={`${styles.openBtn} ${styles.fwOpenBtn}`}
+          onClick={handleSkyTrigger}
+          disabled={opened}
+          aria-expanded={opened}
+          aria-label={
+            opened
+              ? label.close
+              : `${label.open} (${tapCount} of 3 fireworks)`
+          }
+        />
+
+        <span
+          className={`${styles.hintPill} ${opened ? styles.hintPillHidden : ""}`}
+          aria-hidden="true"
+        >
+          {hintText}
+        </span>
+
+        <section className={styles.fwInterior} aria-hidden={!opened} inert={!opened}>
+          <div className={styles.fwLetterCard}>
+            <article
+              ref={noteRef}
+              className={`${styles.scrollNote} ${styles.fwNoteInner}`}
+              data-card-text-region
+              style={cardTextStyle(note.textSize)}
+              tabIndex={-1}
+              aria-label={`Birthday message for ${note.recipientName}`}
+            >
+              <h1 className={styles.noteHeading}>{note.recipientName}</h1>
+              <p className={styles.bodyCopy}>{note.message}</p>
+              <p className={styles.signature}>{note.senderName}</p>
+            </article>
+            <button
+              type="button"
+              className={`${styles.closeDisc} ${styles.fwClose}`}
+              onClick={handleClose}
+              disabled={!opened}
+              aria-label={label.close}
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
+          </div>
+        </section>
+
+        <div className={`${styles.paperGrain} ${styles.paperGrainDark}`} aria-hidden="true" />
+      </div>
+
+      <span className={styles.srOnly} role="status">
+        {statusText}
       </span>
     </main>
   );

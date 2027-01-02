@@ -91,6 +91,24 @@ const approvedCardArtwork = [
     sha256: "88186b28380d72414127a0491ff7edf0bf9ee138661f7813f6586ac85902a431",
   },
   {
+    collection: "general",
+    slug: "paper-plane",
+    url: GENERAL_ARTWORK_SRCS["paper-plane"],
+    sha256: "2d6b8353fb1b0aa56649cc87c7d3ccb54b5022c3a819152bd96c1c39d264f8e6",
+  },
+  {
+    collection: "general",
+    slug: "dandelion-wish",
+    url: GENERAL_ARTWORK_SRCS["dandelion-wish"],
+    sha256: "b654ba14bbb99df8d3c9213f8a25880d43ebe64e24408e0747a3b00a3c6d7a10",
+  },
+  {
+    collection: "general",
+    slug: "little-sprout",
+    url: GENERAL_ARTWORK_SRCS["little-sprout"],
+    sha256: "350c462a7b22350f99908258e5701fb5edb4a635c190840295a76010ba438c38",
+  },
+  {
     collection: "birthday",
     slug: "make-a-wish",
     url: WISH_ARTWORK_SRC,
@@ -187,6 +205,24 @@ const approvedCardArtwork = [
     sha256: "1c6116bdb41b74ee01880c10af1e6c99494a0c9e757a7ef88d266f74eb9e5d70",
   },
   {
+    collection: "birthday",
+    slug: "birthday-capsule",
+    url: BIRTHDAY_ARTWORK_SRCS["birthday-capsule"],
+    sha256: "74c03996bff2e9c7208382e69b9d09619984f4b500e5de0b087543822f2ca743",
+  },
+  {
+    collection: "birthday",
+    slug: "cherry-on-top",
+    url: BIRTHDAY_ARTWORK_SRCS["cherry-on-top"],
+    sha256: "4347a52e3331e201ba59dcbe952cf96365134a9cf102ece656b3ad4e0955e0e5",
+  },
+  {
+    collection: "birthday",
+    slug: "birthday-fireworks",
+    url: BIRTHDAY_ARTWORK_SRCS["birthday-fireworks"],
+    sha256: "ead46029c99b67cf4c5a1e77d1ed2974762043c25de4e24e791b2c9a5faf4cbc",
+  },
+  {
     collection: "cute-animals",
     slug: "peek-a-boo-cat",
     url: ANIMAL_ARTWORK_SRCS["peek-a-boo-cat"],
@@ -257,6 +293,24 @@ const approvedCardArtwork = [
     slug: "snail-mail",
     url: ANIMAL_ARTWORK_SRCS["snail-mail"],
     sha256: "56a1c7b79fe203880d52a59640d90c3c631163707c65b8fc64ce35d9c80d7f4b",
+  },
+  {
+    collection: "cute-animals",
+    slug: "honey-bear",
+    url: ANIMAL_ARTWORK_SRCS["honey-bear"],
+    sha256: "78a45a772b40c17ca78e44a8f79cd34d5aa54838934d796ee3f8afc9edf4dd75",
+  },
+  {
+    collection: "cute-animals",
+    slug: "acorn-squirrel",
+    url: ANIMAL_ARTWORK_SRCS["acorn-squirrel"],
+    sha256: "0fcea8ea01aa29e38600f4516110f864768ce40e413e5278bba3a017942cac59",
+  },
+  {
+    collection: "cute-animals",
+    slug: "daisy-duckling",
+    url: ANIMAL_ARTWORK_SRCS["daisy-duckling"],
+    sha256: "bc4d3ca3c93de314582bdd110d1a23c2f758cfd6a626653d3a057c3e00d39be2",
   },
 ] as const;
 
@@ -373,6 +427,41 @@ const approvedForegroundSprites = [
     sha256: "139c4548be481c90eb9c9fc10636bf0327754d44d3a231818a7dc92c895380ce",
   },
   {
+    name: "little-sprout-watering-can",
+    url: GENERAL_SPRITE_SRCS.littleSproutWateringCan,
+    sha256: "4c4fa489ec93c5553edad10072c65f48db9e27f9faf028d05ff42832387b5b6f",
+  },
+  {
+    name: "little-sprout-bloom-blush",
+    url: GENERAL_SPRITE_SRCS.littleSproutBloomBlush,
+    sha256: "f5a18e4913fef2e8d8676413b5bc8a825679200665b52cf969b03604c209833f",
+  },
+  {
+    name: "little-sprout-bloom-cream",
+    url: GENERAL_SPRITE_SRCS.littleSproutBloomCream,
+    sha256: "8fe00a4106946e860d805e7cd37d1d4bf52da91e9319716935f738d2d65f8474",
+  },
+  {
+    name: "little-sprout-bloom-rose",
+    url: GENERAL_SPRITE_SRCS.littleSproutBloomRose,
+    sha256: "5afbd05711bd2e9251bbaba32c93e826317e99944ad6e812539d003fb50a1b1e",
+  },
+  {
+    name: "little-sprout-bloom-daisy",
+    url: GENERAL_SPRITE_SRCS.littleSproutBloomDaisy,
+    sha256: "014d286eeaaa4ca789af330aa61d76fb867f079b653fa194522077ab4ccc5541",
+  },
+  {
+    name: "little-sprout-bloom-daisy-2",
+    url: GENERAL_SPRITE_SRCS.littleSproutBloomDaisy2,
+    sha256: "c78cf7588435ccf6058e9ef8b83d330ac65cdf1ecd539a75b038d1f2f1a663d3",
+  },
+  {
+    name: "little-sprout-bloom-buttercup",
+    url: GENERAL_SPRITE_SRCS.littleSproutBloomButtercup,
+    sha256: "7b5fc4ed29259800ba43c43c96bc2b7946eedc4c974606ab20e5159194e2a582",
+  },
+  {
     name: "patisserie-box-lid",
     url: BIRTHDAY_SPRITE_SRCS.patisserieBoxLid,
     sha256: "0ca460e4896b4536b882f3a7c8422d4d84d4a7411d6727a51fb9eb6278835c79",
@@ -421,6 +510,11 @@ const approvedForegroundSprites = [
     name: "wish-balloons-sky",
     url: BIRTHDAY_SPRITE_SRCS.wishBalloonsSky,
     sha256: "e6d6c0225dd6f84a0d5b230df0e601ee6bedda46daac5b16bd96fdb91c324322",
+  },
+  {
+    name: "cherry-on-top-cherry",
+    url: BIRTHDAY_SPRITE_SRCS.cherryOnTopCherry,
+    sha256: "cb4169fcbe89809f21c44a640544bb5608558fbd612f44d8039328df0b6c1db6",
   },
   {
     name: "peek-a-boo-cat-wall",
